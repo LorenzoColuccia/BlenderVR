@@ -34,7 +34,7 @@ class SculptToolTests(unittest.TestCase):
     def test_stroke_on_the_ray_hit_with_spacing_and_one_undo_entry(self):
         spacing = sculpt.SPACING * self.session.sculpt.radius
         self.step(0, pen(0.0))
-        self.assertEqual(self.session.view()["brushes"][0][2], "ready")
+        self.assertEqual(self.session.view()["brushes"][0]["state"], "ready")
         self.step(1, pen(0.0, trigger=0.8))
         self.assertEqual(self.scene.sculpt_calls, ["begin"])
         points, _, _, origin = self.scene.dabs[0]
@@ -56,7 +56,7 @@ class SculptToolTests(unittest.TestCase):
         self.assertEqual(self.notes, [("stroke", {"hand": "right", "dabs": 2, "failed": 0})])
         self.assertEqual(self.scene.selection, [])
         self.step(5, pen(0.0))
-        self.assertTrue(mathx.distance(self.session.view()["brushes"][0][0], (0.0, 0.0, -4.0)) < 1e-9)
+        self.assertTrue(mathx.distance(self.session.view()["brushes"][0]["center"], (0.0, 0.0, -4.0)) < 1e-9)
 
     def test_direction_brush_gets_previous_point(self):
         self.scene.brush_kind = "CLAY_STRIPS"
@@ -78,9 +78,22 @@ class SculptToolTests(unittest.TestCase):
     def test_miss_shows_default_reach(self):
         self.scene.hit_distance = None
         self.step(0, pen(0.0))
-        center, _, state = self.session.view()["brushes"][0]
-        self.assertEqual(state, "miss")
-        self.assertTrue(mathx.distance(center, (0.0, 0.0, 1.0 - sculpt.DEFAULT_REACH)) < 1e-9)
+        brush = self.session.view()["brushes"][0]
+        self.assertEqual(brush["state"], "miss")
+        self.assertTrue(mathx.distance(brush["center"], (0.0, 0.0, 1.0 - sculpt.DEFAULT_REACH)) < 1e-9)
+        self.assertTrue(mathx.distance(brush["normal"], (0.0, 0.0, 1.0)) < 1e-9)
+
+    def test_circle_follows_surface_normal_and_keeps_it_while_stroking(self):
+        self.scene.hit_normal = (1.0, 0.0, 0.0)
+        self.step(0, pen(0.0))
+        self.assertEqual(self.session.view()["brushes"][0]["normal"], (1.0, 0.0, 0.0))
+        self.step(1, pen(0.0, trigger=1.0))
+        self.scene.hit_normal = (0.0, 1.0, 0.0)
+        self.step(2, pen(0.1, trigger=1.0))
+        self.assertEqual(self.session.view()["brushes"][0]["normal"], (1.0, 0.0, 0.0))
+        self.step(3, pen(0.1))
+        self.step(4, pen(0.1))
+        self.assertEqual(self.session.view()["brushes"][0]["normal"], (0.0, 1.0, 0.0))
 
     def test_failed_dabs_are_not_undo_steps(self):
         self.scene.dab_ok = False
@@ -127,7 +140,7 @@ class SculptToolTests(unittest.TestCase):
 
     def test_active_brush_state(self):
         self.step(0, pen(0.0, trigger=1.0))
-        self.assertEqual(self.session.view()["brushes"][0][2], "active")
+        self.assertEqual(self.session.view()["brushes"][0]["state"], "active")
 
     def test_commands_add_undo_steps(self):
         self.scene.sculpt_object = None

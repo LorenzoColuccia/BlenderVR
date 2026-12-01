@@ -15,13 +15,13 @@ COLORS = {
     "brush_active": (1.0, 0.35, 0.35, 1.0),
     "brush_miss": (0.55, 0.55, 0.6, 0.5),
 }
-CIRCLE_SEGMENTS = 24
+CIRCLE_SEGMENTS = 32
 BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
              (0, 4), (1, 5), (2, 6), (3, 7))
 SIM_HELP = (
     "Mouse: point  |  Wheel: push/pull hand  |  Ctrl+Wheel: zoom view",
     "Left click: trigger (select, drag)  |  Right click: grip (near grab)",
-    "Ctrl+Z: undo  |  Tab: switch hand  |  Esc: stop simulator",
+    "Ctrl+Z: undo  |  Tab: switch hand  |  M: menu (left hand)  |  Esc: stop simulator",
 )
 
 
@@ -66,10 +66,16 @@ def circle_lines(center, radius, axis_a, axis_b):
     return coords
 
 
-def brush_lines(center, radius):
-    x, y, z = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
-    return (circle_lines(center, radius, x, y) + circle_lines(center, radius, x, z)
-            + circle_lines(center, radius, y, z))
+def tangent_axes(normal):
+    normal = mathx.normalize(normal)
+    helper = (1.0, 0.0, 0.0) if abs(normal[0]) < 0.9 else (0.0, 1.0, 0.0)
+    first = mathx.normalize(mathx.cross(normal, helper))
+    return first, mathx.cross(normal, first)
+
+
+def brush_lines(center, normal, radius):
+    first, second = tangent_axes(normal)
+    return circle_lines(center, radius, first, second)
 
 
 def segments(view):
@@ -78,12 +84,13 @@ def segments(view):
     for side in HANDS:
         hand = frame.hand(side)
         if hand.active:
-            out.append((COLORS[hand_state(view, side)], hand_lines(hand, frame.scale())))
+            out.append((COLORS[hand_state(view, side)], hand_lines(hand, frame.scale()), True))
     for state, corners in view.get("boxes", ()):
         if corners:
-            out.append((COLORS[state], box_lines(corners)))
-    for center, radius, state in view.get("brushes", ()):
-        out.append((COLORS["brush_" + state], brush_lines(center, radius)))
+            out.append((COLORS[state], box_lines(corners), True))
+    for brush in view.get("brushes", ()):
+        out.append((COLORS["brush_" + brush["state"]],
+                    brush_lines(brush["center"], brush["normal"], brush["radius"]), False))
     return out
 
 

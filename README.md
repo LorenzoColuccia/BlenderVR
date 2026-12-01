@@ -22,20 +22,27 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Stick sinistro | Voli: avanti/indietro dove punta il controller sinistro, di lato a destra/sinistra |
 | Stick destro a destra/sinistra | Giri di 30 gradi |
 | Click dello stick | Torni al punto di partenza e alla scala normale |
-| A / B | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
+| A / B destro | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
+| B sinistro, o palmo sinistro girato verso di te | Apre il menu sul polso (vedi sotto) |
 
 Nel pannello: "Grab Boost" (0 = mondo sempre 1:1 con la mano), "Fly Speed" (metri al secondo), "Scale World" (scala del mondo con due mani, spenta di default).
 
-### Scultura (0.3.2, prototipo)
-Metti un oggetto in modalita' scultura sul PC (Ctrl+Tab) e scegli il pennello in Blender, poi in VR:
+### Scultura (0.4.0, prototipo)
+Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab), poi in VR:
 
 | Comando | Cosa fa |
 |---|---|
-| Grilletto | Scolpisci con il pennello attivo dove il raggio del controller colpisce la mesh (sfera bianca; rossa mentre scolpisci, grigia se manchi l'oggetto) |
+| Grilletto | Scolpisci con il pennello attivo dove il raggio del controller colpisce la mesh (cerchio appoggiato alla superficie: bianco; rosso mentre scolpisci, grigio se manchi l'oggetto) |
 | Stick destro su/giu' | Raggio del pennello |
 | A / B | Annulla / ripeti l'ultimo tratto intero o l'ultimo spostamento dell'oggetto; mentre tieni l'oggetto, A lo rimette dov'era |
 | Grip vicino all'oggetto | Lo prendi in mano: lo sposti e lo ruoti; con il grip dell'altra mano lo scali |
 | Grip lontano dall'oggetto | Afferri il mondo |
+
+### Menu sul polso (0.4.0)
+Gira il palmo sinistro verso di te (il menu resta finche' lo tieni girato) oppure premi B sinistro (resta aperto finche' non lo ripremi). Punta con la mano destra e premi il grilletto.
+- In scultura: pennelli preferiti, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z, "Object mode".
+- In modalita' oggetto: "Sculpt mode" sull'oggetto attivo (se e' una mesh).
+- Annulla e ripeti non sono nel menu: A e B destro.
 
 Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano, raggio viola quando tieni il mondo.
 
@@ -57,7 +64,7 @@ Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale
 Scheda "VR Modeler" > Simulate Controllers, poi con il mouse sopra la vista 3D:
 - mouse: punta il controller; rotella: avvicina o allontana la mano; Ctrl+rotella: zoom della vista
 - tasto sinistro: grilletto (seleziona, tenendo premuto trascina); tasto destro: grip (presa da vicino)
-- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; Tab: cambia mano; Esc: chiude il simulatore
+- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; M: tasto B (sulla mano sinistra apre il menu); Tab: cambia mano; Esc: chiude il simulatore
 - Nel simulatore non ci si muove nella scena: la navigazione funziona solo in VR.
 
 ## Registrazioni

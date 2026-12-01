@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.4.0
+Menu sul polso e disegno piu' pulito.
+
+- Pannello sul polso sinistro: si apre girando il palmo sinistro verso di te (resta finche' lo tieni girato) o con B sinistro (resta aperto finche' non lo ripremi). Si usa con il raggio della mano destra e il grilletto.
+- Nel pannello: 12 pennelli preferiti, raggio e forza come cursori, direzione del pennello (Add/Subtract, Inflate/Deflate...), simmetria X/Y/Z, passaggio tra modalita' oggetto e scultura, fps.
+- Annulla e ripeti restano su A e B destro (B sinistro ora apre il menu).
+- Il pennello e' un cerchio appoggiato alla superficie, orientato come la superficie nel punto puntato, invece della sfera.
+- Raggi dei controller e riquadri degli oggetti ora spariscono dietro gli oggetti; il cerchio del pennello e il pannello restano sempre visibili.
+- Scritta piccola sopra il controller sinistro in scultura: pennello, raggio, fps.
+- Simulatore: M = B (con Tab sulla mano sinistra apre il menu).
+
 ## 0.3.2
 Pennelli che mancavano e presa dell'oggetto in scultura.
 

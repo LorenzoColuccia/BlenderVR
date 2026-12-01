@@ -6,6 +6,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 
 from ..core import overlay
+from . import panel_draw
 
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
@@ -18,21 +19,40 @@ def current():
     return None if provider is None else provider()
 
 
-def draw_lines():
-    view = current()
-    if view is None:
-        return
+def draw_lines(view):
     shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
     viewport = gpu.state.viewport_get()
-    gpu.state.blend_set("ALPHA")
-    for color, coords in overlay.segments(view):
+    gpu.state.depth_mask_set(False)
+    for color, coords, depth in overlay.segments(view):
+        gpu.state.depth_test_set("LESS_EQUAL" if depth else "NONE")
         batch = batch_for_shader(shader, "LINES", {"pos": coords})
         shader.bind()
         shader.uniform_float("viewportSize", (viewport[2], viewport[3]))
         shader.uniform_float("lineWidth", LINE_WIDTH)
         shader.uniform_float("color", color)
         batch.draw(shader)
-    gpu.state.blend_set("NONE")
+
+
+def draw_scene():
+    view = current()
+    if view is None:
+        return
+    depth_test = gpu.state.depth_test_get()
+    depth_mask = gpu.state.depth_mask_get()
+    gpu.state.blend_set("ALPHA")
+    try:
+        if view.get("panel") is not None:
+            gpu.state.depth_test_set("ALWAYS")
+            gpu.state.depth_mask_set(True)
+            panel_draw.draw_panel(view["panel"])
+        draw_lines(view)
+        if view.get("badge") is not None:
+            gpu.state.depth_test_set("NONE")
+            panel_draw.draw_badge(view["badge"])
+    finally:
+        gpu.state.depth_test_set(depth_test)
+        gpu.state.depth_mask_set(depth_mask)
+        gpu.state.blend_set("NONE")
 
 
 def draw_hud():
@@ -55,8 +75,8 @@ def enable(provider):
     if HANDLES:
         return
     space = bpy.types.SpaceView3D
-    HANDLES.append(space.draw_handler_add(draw_lines, (), "WINDOW", "POST_VIEW"))
-    HANDLES.append(space.draw_handler_add(draw_lines, (), "XR", "POST_VIEW"))
+    HANDLES.append(space.draw_handler_add(draw_scene, (), "WINDOW", "POST_VIEW"))
+    HANDLES.append(space.draw_handler_add(draw_scene, (), "XR", "POST_VIEW"))
     HANDLES.append(space.draw_handler_add(draw_hud, (), "WINDOW", "POST_PIXEL"))
 
 

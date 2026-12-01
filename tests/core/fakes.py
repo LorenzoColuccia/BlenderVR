@@ -20,7 +20,12 @@ class FakeScene:
         self.sculpt_calls = []
         self.dab_ok = True
         self.hit_distance = None
+        self.hit_normal = (0.0, 0.0, 1.0)
         self.brush_kind = "DRAW"
+        self.brush = {"name": "Draw", "strength": 0.5, "direction": "ADD",
+                      "mirror": [False, False, False]}
+        self.mode_ok = True
+        self.panel_calls = []
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -90,8 +95,38 @@ class FakeScene:
     def sculpt_brush(self):
         return self.brush_kind
 
+    def panel_state(self):
+        if self.sculpt_object is None:
+            return {"mode": "OBJECT", "can_sculpt": bool(self.selection)}
+        return {"mode": "SCULPT", "brush": self.brush["name"], "strength": self.brush["strength"],
+                "direction": self.brush["direction"], "mirror": tuple(self.brush["mirror"])}
+
+    def set_brush(self, name):
+        self.panel_calls.append(("brush", name))
+        self.brush["name"] = name
+        return True
+
+    def set_strength(self, value):
+        self.brush["strength"] = value
+
+    def flip_direction(self):
+        self.brush["direction"] = "SUBTRACT" if self.brush["direction"] == "ADD" else "ADD"
+        return True
+
+    def set_mirror(self, axis, on):
+        self.brush["mirror"][axis] = on
+
+    def set_mode(self, mode):
+        self.panel_calls.append(("mode", mode))
+        if not self.mode_ok:
+            return False
+        self.sculpt_object = (self.selection or ["Blob"])[0] if mode == "SCULPT" else None
+        return True
+
     def sculpt_hit(self, origin, direction):
-        return self.hit_distance
+        if self.hit_distance is None:
+            return None
+        return self.hit_distance, self.hit_normal
 
     def sculpt_begin(self):
         self.sculpt_calls.append("begin")

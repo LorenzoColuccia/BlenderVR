@@ -52,11 +52,12 @@ class SculptBridge:
         inverse = world.inverted_safe()
         local_origin = inverse @ Vector(origin)
         local_direction = (inverse.to_3x3() @ Vector(direction)).normalized()
-        found, location, _, _ = obj.ray_cast(local_origin, local_direction,
-                                             depsgraph=bpy.context.evaluated_depsgraph_get())
+        found, location, normal, _ = obj.ray_cast(local_origin, local_direction,
+                                                  depsgraph=bpy.context.evaluated_depsgraph_get())
         if not found:
             return None
-        return (world @ location - Vector(origin)).length
+        world_normal = (inverse.transposed().to_3x3() @ normal).normalized()
+        return (world @ location - Vector(origin)).length, tuple(world_normal)
 
     def paint(self):
         return bpy.context.scene.tool_settings.sculpt

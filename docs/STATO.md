@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.2, scultura in VR (ramo `scultura-vr`).
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronta da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3, provata nel visore). In prova: 0.4.0, menu sul polso (ramo `menu-polso`, sopra `scultura-vr`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -37,9 +37,11 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 
 - 0.3.1 [visore]: "funziona molto meglio"; Clay Strips e Clay Thumb non funzionavano (causa e correzione in D18, 0.3.2). Richiesta: prendere e ruotare l'oggetto con il grip in scultura (0.3.2).
 - 0.3.2, verifica nel Blender dell'utente (con permesso, scena temporanea poi rimossa, pennelli Essentials, senza visore): tratto di 16 tocchi su una sfera da 10.242 vertici con la regola vecchia e con la nuova. Con la vecchia non deformavano nulla Clay Strips, Clay Thumb, Flatten/Contrast, Fill/Deepen, Scrape/Fill, Pinch/Magnify, Scrape Multiplane e Relax Slide; con la nuova deformano tutti. Draw, Clay, Smooth, Inflate, Layer, Crease, Grab e Snake Hook uguali con le due regole. Clay Thumb 3,2 ms per tocco (max 6,2). Oggetto spostato e ruotato in scultura: il tocco cade dove punta il raggio (picco a 1 cm), trasformazione rimessa com'era. Scena dell'utente intatta (ancora in scultura, vista e pennelli com'erano).
+- 0.3.2 [visore]: "funziona tutto" (pennelli con direzione, presa e rotazione dell'oggetto in scultura).
+- 0.4.0, verifica nella vista 3D del PC dell'utente (con permesso, disegno temporaneo poi tolto): pannello con testo `blf` in 3D leggibile, raggio con depth test che si ferma sul bordo della sfera, scritta sotto il pannello. Nessun errore.
 
 ## Non ancora provato
-- 0.3.2 nel visore: pennelli con direzione (Clay Strips, Plane, Pinch...), Clay Thumb, presa dell'oggetto in scultura e annulla degli spostamenti (`docs/PROVE.md`).
+- 0.4.0 nel visore: menu sul polso (gesto e B sinistro), testo nel visore, cerchio del pennello, linee dietro gli oggetti (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 

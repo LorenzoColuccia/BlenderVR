@@ -1,6 +1,7 @@
 import bpy
 
 from . import runtime
+from ..core.actionspec import LEFT
 from ..core.commands import set_transforms
 
 
@@ -40,6 +41,12 @@ class VRMODELER_OT_redo(bpy.types.Operator):
     bl_idname = "vrmodeler.redo"
     bl_label = "VR Redo"
     bl_description = "Redo the last undone VR action; a whole sculpt stroke counts as one"
+
+    def invoke(self, context, event):
+        xr = getattr(event, "xr", None)
+        if xr is not None and xr.user_path == LEFT:
+            return {"CANCELLED"}
+        return self.execute(context)
 
     def execute(self, context):
         run("redo", bpy.ops.ed.redo)

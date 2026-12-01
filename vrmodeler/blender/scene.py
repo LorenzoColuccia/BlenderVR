@@ -1,6 +1,7 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
+from .brush_settings import BrushSettings
 from .sculpt_bridge import SculptBridge
 
 
@@ -17,12 +18,31 @@ def box_distance(obj, point):
 class BlenderScene:
     def __init__(self):
         self.bridge = SculptBridge()
+        self.settings = BrushSettings()
 
     def sculpt_target(self):
         return self.bridge.target()
 
     def sculpt_brush(self):
         return self.bridge.brush_kind()
+
+    def panel_state(self):
+        return self.settings.state()
+
+    def set_brush(self, name):
+        return self.settings.set_brush(name)
+
+    def set_strength(self, value):
+        self.settings.set_strength(value)
+
+    def flip_direction(self):
+        return self.settings.flip_direction()
+
+    def set_mirror(self, axis, on):
+        self.settings.set_mirror(axis, on)
+
+    def set_mode(self, mode):
+        return self.settings.set_mode(mode)
 
     def sculpt_hit(self, origin, direction):
         return self.bridge.hit(origin, direction)
