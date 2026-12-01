@@ -47,8 +47,6 @@ class BrushSettingsTests(unittest.TestCase):
         self.assertIsNone(opposite("DEFAULT"))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class IconAndLineTests(unittest.TestCase):
@@ -91,3 +89,29 @@ class IconAndLineTests(unittest.TestCase):
         cube.scale = (0.5, 0.5, 0.5)
         bpy.context.view_layer.update()
         self.assertAlmostEqual(object_scale(cube), 0.5, places=5)
+
+
+class SurfaceArrayTests(unittest.TestCase):
+    def test_mesh_arrays_with_and_without_mask(self):
+        from vrmodeler.blender import surface
+        bl.reset_scene()
+        cube = bpy.data.objects["Box"]
+        bpy.context.view_layer.objects.active = cube
+        positions, mask, triangles = surface.mesh_arrays(cube)
+        self.assertEqual(positions.shape, (len(cube.data.vertices), 3))
+        self.assertEqual(triangles.shape, (12, 3))
+        self.assertFalse(mask.any())
+        attribute = cube.data.attributes.new(surface.MASK_NAME, "FLOAT", "POINT")
+        attribute.data[0].value = 0.5
+        self.assertEqual(float(surface.read_mask(cube)[0]), 0.5)
+        version = surface.STATE["version"]
+        surface.mark_changed()
+        self.assertEqual(surface.STATE["version"], version + 1)
+        cut = surface.pick_cut({"blades": [{"side": "left", "state": "ready"},
+                                           {"side": "right", "state": "ready"}]})
+        self.assertEqual(cut["side"], "right")
+        self.assertIsNone(surface.pick_cut({}))
+
+
+if __name__ == "__main__":
+    unittest.main()

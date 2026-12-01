@@ -1,6 +1,6 @@
 import bpy
 
-from . import runtime
+from . import runtime, surface
 from ..core.actionspec import LEFT
 from ..core.commands import set_transforms
 
@@ -16,6 +16,7 @@ def repeat(op, count):
 
 
 def run(kind, op):
+    surface.mark_changed()
     current = runtime.current()
     if current is None:
         repeat(op, 1)

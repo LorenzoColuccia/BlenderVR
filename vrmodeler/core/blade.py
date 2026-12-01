@@ -1,4 +1,4 @@
-from . import cutplane, mathx
+from . import mathx
 from .inputs import HANDS
 from .toolstate import LINE_TOOLS, ToolState
 
@@ -46,19 +46,9 @@ class BladeTool:
             elif event.hand in self.armed:
                 self.armed.discard(event.hand)
                 self.cut(frame, event.hand)
-        corners = self.scene.box(self.scene.sculpt_target())
-        self.blades = {}
-        for side in HANDS:
-            if frame.hand(side).active:
-                self.blades[side] = self.preview(blade(frame.hand(side), frame.scale()), corners)
+        self.blades = {side: blade(frame.hand(side), frame.scale())
+                       for side in HANDS if frame.hand(side).active}
         return rest
-
-    def preview(self, shape, corners):
-        if len(corners) != 8:
-            return dict(shape, section=[], affected=[])
-        args = (shape["origin"], shape["side"])
-        return dict(shape, affected=cutplane.affected_edges(corners, *args),
-                    section=cutplane.section(corners, *args, shape["forward"], shape["up"]))
 
     def cut(self, frame, side):
         hand = frame.hand(side)

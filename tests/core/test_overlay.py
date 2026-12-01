@@ -91,8 +91,6 @@ class OverlayTests(unittest.TestCase):
         self.assertFalse(any(line in overlay.SIM_HELP for line in xr_lines))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class BladeOverlayTests(unittest.TestCase):
@@ -106,19 +104,5 @@ class BladeOverlayTests(unittest.TestCase):
         self.assertGreater(tick_end[0], tick_start[0])
 
 
-class CutPlaneTests(unittest.TestCase):
-    def test_section_and_affected_part_of_a_box(self):
-        from vrmodeler.core import cutplane
-        corners = [(-0.5, -0.5, -0.5), (-0.5, -0.5, 0.5), (-0.5, 0.5, 0.5), (-0.5, 0.5, -0.5),
-                   (0.5, -0.5, -0.5), (0.5, -0.5, 0.5), (0.5, 0.5, 0.5), (0.5, 0.5, -0.5)]
-        origin, normal = (0.2, -2.0, 0.0), (1.0, 0.0, 0.0)
-        loop = cutplane.section(corners, origin, normal, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
-        self.assertEqual(len(loop), 4)
-        self.assertTrue(all(abs(p[0] - 0.2) < 1e-12 for p in loop))
-        for a, b in zip(loop, loop[1:] + loop[:1]):
-            self.assertAlmostEqual(sum((x - y) ** 2 for x, y in zip(a, b)), 1.0)
-        edges = cutplane.affected_edges(corners, origin, normal)
-        self.assertEqual(len(edges), 16)
-        self.assertTrue(all(p[0] >= 0.2 - 1e-12 for p in edges))
-        self.assertEqual(cutplane.section(corners, (2.0, 0.0, 0.0), normal, (0, 1, 0), (0, 0, 1)), [])
-        self.assertEqual(cutplane.affected_edges(corners, (2.0, 0.0, 0.0), normal), [])
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import icons, line_tools
+from . import icons, line_tools, surface
 from .brush_settings import BrushSettings
 from .sculpt_bridge import SculptBridge
 
@@ -31,6 +31,7 @@ class BlenderScene:
         return icons.load()
 
     def line_gesture(self, tool, origin, forward, up):
+        surface.mark_changed()
         return line_tools.apply(tool, origin, forward, up)
 
     def panel_state(self):
@@ -58,6 +59,7 @@ class BlenderScene:
         self.bridge.begin()
 
     def sculpt_dab(self, points, pressure, radius, origin):
+        surface.mark_changed()
         return self.bridge.dab(points, pressure, radius, origin)
 
     def sculpt_end(self):
