@@ -8,7 +8,7 @@ from gpu_extras.batch import batch_for_shader
 MASK_NAME = ".sculpt_mask"
 MIN_REBUILD = 0.25
 REFRESH = 2.0
-XR_MASK_STRENGTH = 0.6
+XR_MASK_STRENGTH = 0.75
 DEPTH_BIAS = 0.00015
 LINE_COLOR = (1.0, 0.85, 0.15, 1.0)
 SIDE_COLOR = {"ready": (1.0, 0.2, 0.2, 0.22), "armed": (1.0, 0.15, 0.15, 0.4)}

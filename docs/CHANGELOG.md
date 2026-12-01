@@ -1,5 +1,11 @@
 # Novita'
 
+## 0.5.2
+Maschera visibile nel visore e linea di taglio sulla superficie.
+
+- La maschera ora si vede nel visore: la vista VR di Blender riparte ogni frame con le impostazioni di sovrimpressione a zero, quindi l'opacita' della maschera e' sempre 0. Il componente la ridisegna scurendo le parti mascherate (come sul PC, 0,75).
+- Con Line Project/Trim/Mask: linea gialla esattamente dove la lama incontra la superficie e lato che cambiera' colorato di rosso (piu' acceso mentre tieni premuto il grilletto). Sostituisce la sezione del riquadro della 0.5.1, che restava nascosta dentro l'oggetto.
+
 ## 0.5.1
 Annulla che funziona e lama che mostra cosa taglia.
 
