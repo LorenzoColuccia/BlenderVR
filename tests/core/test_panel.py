@@ -99,6 +99,9 @@ class PanelToolsTests(unittest.TestCase):
         view = self.session.view()
         self.assertEqual(view["brushes"], [])
         self.assertEqual([b["state"] for b in view["blades"]], ["ready", "ready"])
+        right = view["blades"][1]
+        self.assertEqual(len(right["section"]), 4)
+        self.assertTrue(right["affected"])
         aim.trigger = 1.0
         self.step(4, aim)
         self.assertEqual(self.scene.dabs, [])

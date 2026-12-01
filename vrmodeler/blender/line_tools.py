@@ -34,9 +34,10 @@ def apply(tool, origin, forward, up):
         operator = getattr(getattr(bpy.ops, spec[0]), spec[1])
         with bpy.context.temp_override(window=window, area=area, region=region):
             if operator.poll():
-                result = operator(xstart=x, xend=x, ystart=region.height // 4,
-                                  yend=region.height * 3 // 4, flip=False,
-                                  use_front_faces_only=False, use_limit_to_segment=False)
+                result = operator("EXEC_DEFAULT", True, xstart=x, xend=x,
+                                  ystart=region.height // 4, yend=region.height * 3 // 4,
+                                  flip=False, use_front_faces_only=False,
+                                  use_limit_to_segment=False)
     finally:
         (rv3d.view_location, rv3d.view_rotation, rv3d.view_distance,
          rv3d.view_perspective) = saved

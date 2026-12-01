@@ -117,8 +117,8 @@ class SculptBridge:
             self.look_at(rv3d, origin, points[-1])
         elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]
         with bpy.context.temp_override(window=window, area=area, region=region):
-            result = bpy.ops.sculpt.brush_stroke(stroke=elements, mode="NORMAL",
-                                                 override_location=True)
+            result = bpy.ops.sculpt.brush_stroke("EXEC_DEFAULT", True, stroke=elements,
+                                                 mode="NORMAL", override_location=True)
         return "FINISHED" in result
 
     def end(self):

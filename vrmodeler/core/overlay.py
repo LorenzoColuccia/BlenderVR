@@ -16,6 +16,8 @@ COLORS = {
     "brush_miss": (0.55, 0.55, 0.6, 0.5),
     "blade_ready": (1.0, 0.65, 0.25, 0.75),
     "blade_armed": (1.0, 0.3, 0.2, 1.0),
+    "cut_section": (1.0, 0.8, 0.3, 0.95),
+    "cut_affected": (1.0, 0.25, 0.25, 0.95),
 }
 TICKS = (0.25, 0.5, 0.75)
 CIRCLE_SEGMENTS = 32
@@ -111,6 +113,12 @@ def segments(view):
             out.append((COLORS[state], box_lines(corners), True))
     for shape in view.get("blades", ()):
         out.append((COLORS["blade_" + shape["state"]], blade_lines(shape), True))
+        loop = shape.get("section", [])
+        if loop:
+            ring = [p for i in range(len(loop)) for p in (loop[i], loop[(i + 1) % len(loop)])]
+            out.append((COLORS["cut_section"], ring, False))
+        if shape.get("affected"):
+            out.append((COLORS["cut_affected"], shape["affected"], False))
     for brush in view.get("brushes", ()):
         out.append((COLORS["brush_" + brush["state"]],
                     brush_lines(brush["center"], brush["normal"], brush["radius"]), False))

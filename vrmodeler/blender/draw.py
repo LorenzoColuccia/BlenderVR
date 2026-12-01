@@ -47,12 +47,31 @@ def blade_matrix(shape):
     return matrix
 
 
+SECTION_FILL = (("NONE", (1.0, 0.75, 0.3, 0.12)), ("LESS_EQUAL", (1.0, 0.75, 0.3, 0.3)))
+
+
+def fan(points):
+    return [p for i in range(1, len(points) - 1) for p in (points[0], points[i], points[i + 1])]
+
+
+def draw_section(points):
+    shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+    batch = batch_for_shader(shader, "TRIS", {"pos": fan(points)})
+    shader.bind()
+    for test, color in SECTION_FILL:
+        gpu.state.depth_test_set(test)
+        shader.uniform_float("color", color)
+        batch.draw(shader)
+
+
 def draw_blades(view):
-    gpu.state.depth_test_set("LESS_EQUAL")
     gpu.state.depth_mask_set(False)
     for shape in view.get("blades", ()):
+        gpu.state.depth_test_set("LESS_EQUAL")
         rect = (0.0, -shape["half_height"], shape["length"], shape["half_height"])
         panel_draw.fill(blade_matrix(shape), [(rect, BLADE_FILL[shape["state"]], 0.0)])
+        if len(shape.get("section", ())) >= 3:
+            draw_section(shape["section"])
 
 
 def draw_scene():
