@@ -6,8 +6,6 @@ from ..core import mathx
 
 UNDO_STEPS = 256
 MIN_VIEW_DISTANCE = 0.2
-DRAG_TYPES = {"GRAB", "SNAKE_HOOK", "THUMB", "ELASTIC_DEFORM", "POSE", "ROTATE", "BOUNDARY",
-              "CLOTH", "NUDGE"}
 
 
 def view3d():
@@ -63,6 +61,11 @@ class SculptBridge:
     def paint(self):
         return bpy.context.scene.tool_settings.sculpt
 
+    def brush_kind(self):
+        paint = self.paint()
+        brush = paint.brush if paint else None
+        return "" if brush is None else brush.sculpt_brush_type
+
     def begin(self):
         found = view3d()
         if found is not None:
@@ -104,8 +107,6 @@ class SculptBridge:
         paint.unified_paint_settings.unprojected_size = radius * 2.0
         if self.align_view:
             self.look_at(rv3d, origin, points[-1])
-        if brush.sculpt_brush_type not in DRAG_TYPES:
-            points = points[-1:]
         elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]
         with bpy.context.temp_override(window=window, area=area, region=region):
             result = bpy.ops.sculpt.brush_stroke(stroke=elements, mode="NORMAL",

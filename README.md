@@ -26,15 +26,16 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 
 Nel pannello: "Grab Boost" (0 = mondo sempre 1:1 con la mano), "Fly Speed" (metri al secondo), "Scale World" (scala del mondo con due mani, spenta di default).
 
-### Scultura (0.3.0, prototipo)
+### Scultura (0.3.2, prototipo)
 Metti un oggetto in modalita' scultura sul PC (Ctrl+Tab) e scegli il pennello in Blender, poi in VR:
 
 | Comando | Cosa fa |
 |---|---|
 | Grilletto | Scolpisci con il pennello attivo dove il raggio del controller colpisce la mesh (sfera bianca; rossa mentre scolpisci, grigia se manchi l'oggetto) |
 | Stick destro su/giu' | Raggio del pennello |
-| A / B | Annulla / ripeti l'ultimo tratto intero |
-| Grip | Afferri il mondo (gli oggetti non si prendono in scultura) |
+| A / B | Annulla / ripeti l'ultimo tratto intero o l'ultimo spostamento dell'oggetto; mentre tieni l'oggetto, A lo rimette dov'era |
+| Grip vicino all'oggetto | Lo prendi in mano: lo sposti e lo ruoti; con il grip dell'altra mano lo scali |
+| Grip lontano dall'oggetto | Afferri il mondo |
 
 Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano, raggio viola quando tieni il mondo.
 

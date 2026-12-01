@@ -26,7 +26,7 @@ class Session:
         self.undo_log = UndoLog()
         self.commands.undo_listeners.append(lambda label: self.undo_log.push("step", 1))
         self.buttons = Buttons()
-        self.grab = GrabTool(scene, self.commands, haptics)
+        self.grab = GrabTool(scene, self.commands, haptics, log=self.undo_log)
         self.undo_watch = UndoWatch(self.grab)
         self.settings = {**DEFAULT_SETTINGS, **(settings or {})}
         self.navigation = NavigationTool(navigator, haptics,
@@ -58,6 +58,11 @@ class Session:
         if self.recorder is not None:
             self.recorder.frame(frame, work)
         return events
+
+    def history(self, kind):
+        if self.grab.interrupt():
+            return ("none", None)
+        return self.undo_log.plan(kind)
 
     def fail(self, text):
         self.errors += 1

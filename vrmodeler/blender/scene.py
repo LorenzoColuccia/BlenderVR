@@ -21,6 +21,9 @@ class BlenderScene:
     def sculpt_target(self):
         return self.bridge.target()
 
+    def sculpt_brush(self):
+        return self.bridge.brush_kind()
+
     def sculpt_hit(self, origin, direction):
         return self.bridge.hit(origin, direction)
 
@@ -60,6 +63,10 @@ class BlenderScene:
         if obj is None:
             return
         obj.matrix_world = Matrix.LocRotScale(Vector(loc), Quaternion(rot), Vector(scale))
+
+    def gap(self, name, point):
+        obj = bpy.data.objects.get(name)
+        return float("inf") if obj is None else box_distance(obj, Vector(point))
 
     def nearest(self, point, radius):
         point = Vector(point)
@@ -118,7 +125,9 @@ class BlenderScene:
         return True
 
     def undo_push(self, label):
-        self.run_in_window(bpy.ops.ed.undo_push, message=label)
+        if self.bridge.target() is not None:
+            return False
+        return self.run_in_window(bpy.ops.ed.undo_push, message=label)
 
     def snapshot(self):
         return [{"name": o.name, "m": [list(row) for row in o.matrix_world]}

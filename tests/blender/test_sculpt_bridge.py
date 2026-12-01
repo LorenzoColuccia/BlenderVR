@@ -63,6 +63,30 @@ class SculptBridgeTests(unittest.TestCase):
         self.assertIsNone(current.session.undo_log.last())
         bpy.ops.object.mode_set(mode="OBJECT")
 
+    def test_brush_kind_gap_and_no_blender_undo_in_sculpt_mode(self):
+        scene = BlenderScene()
+        self.assertAlmostEqual(scene.gap("Box", (0.0, 3.0, 1.5)), 1.0, places=5)
+        self.assertEqual(scene.gap("Missing", (0.0, 0.0, 0.0)), float("inf"))
+        bpy.ops.object.mode_set(mode="SCULPT")
+        self.assertEqual(scene.sculpt_brush(), "DRAW")
+        self.assertFalse(scene.undo_push("VR Move"))
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    def test_vr_undo_restores_a_sculpt_mode_move(self):
+        bpy.ops.object.mode_set(mode="SCULPT")
+        current = runtime.start(SimSource(), record=False)
+        before = [["Box", [0.0, 3.0, 0.0], [1.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]]
+        after = [["Box", [1.0, 3.0, 0.0], [1.0, 0.0, 0.0, 0.0], [2.0, 2.0, 2.0]]]
+        current.scene.set_transform("Box", *after[0][1:])
+        current.session.undo_log.push_transforms(before, after)
+        self.assertEqual(bpy.ops.vrmodeler.undo(), {"FINISHED"})
+        self.assertEqual(bl.location("Box"), (0.0, 3.0, 0.0))
+        self.assertEqual(bpy.ops.vrmodeler.redo(), {"FINISHED"})
+        self.assertAlmostEqual(self.cube.matrix_world.to_scale()[0], 2.0, places=5)
+        runtime.stop("done")
+        self.assertEqual(self.cube.mode, "SCULPT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+
     def test_vr_undo_operators_are_safe_without_history(self):
         self.assertEqual(bpy.ops.vrmodeler.undo(), {"FINISHED"})
         self.assertEqual(bpy.ops.vrmodeler.redo(), {"FINISHED"})

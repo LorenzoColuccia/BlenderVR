@@ -1,14 +1,7 @@
 import bpy
 
 from . import runtime
-
-
-def steps(kind):
-    current = runtime.current()
-    if current is None:
-        return 1
-    log = current.session.undo_log
-    return log.undo_steps() if kind == "undo" else log.redo_steps()
+from ..core.commands import set_transforms
 
 
 def repeat(op, count):
@@ -21,13 +14,25 @@ def repeat(op, count):
     return done
 
 
+def run(kind, op):
+    current = runtime.current()
+    if current is None:
+        repeat(op, 1)
+        return
+    action, value = current.session.history(kind)
+    if action == "blender":
+        repeat(op, value)
+    elif action == "transforms":
+        set_transforms(current.scene, value)
+
+
 class VRMODELER_OT_undo(bpy.types.Operator):
     bl_idname = "vrmodeler.undo"
     bl_label = "VR Undo"
     bl_description = "Undo the last VR action; a whole sculpt stroke counts as one"
 
     def execute(self, context):
-        repeat(bpy.ops.ed.undo, steps("undo"))
+        run("undo", bpy.ops.ed.undo)
         return {"FINISHED"}
 
 
@@ -37,7 +42,7 @@ class VRMODELER_OT_redo(bpy.types.Operator):
     bl_description = "Redo the last undone VR action; a whole sculpt stroke counts as one"
 
     def execute(self, context):
-        repeat(bpy.ops.ed.redo, steps("redo"))
+        run("redo", bpy.ops.ed.redo)
         return {"FINISHED"}
 
 

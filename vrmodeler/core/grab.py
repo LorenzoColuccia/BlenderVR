@@ -1,32 +1,20 @@
 import math
-from dataclasses import dataclass, field
 
-from . import mathx, twohand
+from . import holds, mathx, twohand
+from .holds import Hold, hand_pose
 from .inputs import HANDS
 
 PUSH_DEADZONE = 0.2
 PUSH_RATE = 1.5
-MOVE_TOLERANCE = 1e-4
-
-
-@dataclass
-class Hold:
-    button: str
-    items: list = field(default_factory=list)
-    last_t: float = 0.0
-    scaled: bool = False
-
-
-def hand_pose(hand, button):
-    return hand.grip if button == "squeeze" else hand.aim
 
 
 class GrabTool:
-    def __init__(self, scene, commands, haptics=None, reach=0.12):
+    def __init__(self, scene, commands, haptics=None, reach=0.12, log=None):
         self.scene = scene
         self.commands = commands
         self.haptics = haptics
         self.reach = reach
+        self.log = log
         self.held = {}
         self.pair = None
         self.near = {}
@@ -36,23 +24,24 @@ class GrabTool:
         return {item[0] for hold in self.held.values() for item in hold.items}
 
     def update(self, frame, events):
-        if not self.held and self.scene.sculpt_target() is not None:
-            self.near.clear()
-            self.ray.clear()
-            return events
-        rest = []
-        for event in events:
-            if not self.handle(frame, event):
-                rest.append(event)
+        target = self.scene.sculpt_target()
+        rest = [event for event in events if not self.handle(frame, event, target)]
         for side, hold in self.held.items():
             if self.pair is not None and self.pair.holder == side:
                 self.follow_pair(frame)
             else:
                 self.follow(frame, side, hold)
-        self.hover(frame)
+        self.hover(frame, target)
         return rest
 
-    def handle(self, frame, event):
+    def reachable(self, frame, side, target):
+        point = frame.hand(side).grip[0]
+        limit = self.reach * frame.scale()
+        if target is None:
+            return self.scene.nearest(point, limit)
+        return target if self.scene.gap(target, point) <= limit else None
+
+    def handle(self, frame, event, target):
         side = event.hand
         hand = frame.hand(side)
         if event.button == "squeeze" and self.pair is not None and self.pair.helper == side:
@@ -61,10 +50,10 @@ class GrabTool:
             return True
         if event.pressed and side not in self.held:
             if event.button == "squeeze":
-                name = self.scene.nearest(hand.grip[0], self.reach * frame.scale())
+                name = self.reachable(frame, side, target)
                 if self.held and self.pair is None and (name is None or name in self.held_names()):
                     return self.start_pair(frame, side)
-                return name is not None and self.start(frame, side, "squeeze", name)
+                return name is not None and self.start(frame, side, "squeeze", name, target)
             if event.button == "trigger":
                 name = self.scene.pick(hand.aim[0], mathx.pose_forward(hand.aim))
                 if name is None:
@@ -80,16 +69,16 @@ class GrabTool:
             return True
         return False
 
-    def start(self, frame, side, button, name):
+    def start(self, frame, side, button, name, target=None):
         if name in self.held_names():
             return False
-        selection = self.scene.selected()
+        selection = [name] if target is not None else self.scene.selected()
         if name not in selection:
             self.commands.run("select.only", name=name)
             selection = [name]
         busy = self.held_names()
         inverse = mathx.pose_inv(hand_pose(frame.hand(side), button))
-        hold = Hold(button, last_t=frame.t)
+        hold = Hold(button, last_t=frame.t, local=target is not None)
         for item in selection:
             if item in busy:
                 continue
@@ -143,28 +132,19 @@ class GrabTool:
     def finish(self, frame, side):
         if self.pair is not None and self.pair.holder == side:
             self.pair = None
-        hold = self.held.pop(side)
-        current = [(n, self.scene.get_pose(n), start) for n, _, start, _ in hold.items]
-        if hold.scaled:
-            items = [[n, list(p[0]), list(p[1]), list(self.scene.get_scale(n))] for n, p, _ in current]
-            self.commands.run("object.set_transforms", items=items)
-        elif any(not mathx.pose_close(p, start, MOVE_TOLERANCE) for _, p, start in current):
-            items = [[n, list(p[0]), list(p[1])] for n, p, _ in current]
-            self.commands.run("object.set_poses", items=items)
-        else:
-            for name, _, start in current:
-                self.scene.set_pose(name, start)
+        holds.commit(self.scene, self.commands, self.log, self.held.pop(side))
         self.pulse(side, 0.2)
 
-    def hover(self, frame):
+    def hover(self, frame, target):
         for side in HANDS:
             hand = frame.hand(side)
             if side in self.held or not hand.active:
                 self.near.pop(side, None)
                 self.ray.pop(side, None)
                 continue
-            near = self.scene.nearest(hand.grip[0], self.reach * frame.scale())
-            ray = self.scene.pick(hand.aim[0], mathx.pose_forward(hand.aim))
+            near = self.reachable(frame, side, target)
+            ray = None if target is not None else self.scene.pick(hand.aim[0],
+                                                                    mathx.pose_forward(hand.aim))
             for store, name in ((self.near, near), (self.ray, ray)):
                 if name is None:
                     store.pop(side, None)
@@ -177,6 +157,13 @@ class GrabTool:
     def drop(self):
         self.held.clear()
         self.pair = None
+
+    def interrupt(self):
+        if any(hold.local for hold in self.held.values()):
+            self.cancel()
+            return True
+        self.drop()
+        return False
 
     def cancel(self):
         for hold in self.held.values():

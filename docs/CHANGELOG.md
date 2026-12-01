@@ -1,5 +1,13 @@
 # Novita'
 
+## 0.3.2
+Pennelli che mancavano e presa dell'oggetto in scultura.
+
+- Clay Strips, Flatten/Fill/Scrape (tipo Plane), Pinch, Multiplane Scrape, Slide, Paint e Smear non facevano nulla: Blender salta il primo punto di ogni tratto o ha bisogno della direzione dal punto precedente, e ogni tocco VR era un tratto di un solo punto. Ora ricevono anche il punto precedente.
+- Clay Thumb accumula argilla lungo il tratto (inclinazione che cresce, pressione mediata sugli ultimi 10 punti): ogni tocco VR ora porta con se' un "riscaldamento" sul punto precedente che riproduce in parte questo accumulo.
+- In scultura il grip vicino all'oggetto lo prende in mano: lo sposti e lo ruoti; con la seconda mano lo scali. Lontano dall'oggetto il grip afferra il mondo come prima.
+- Blender in scultura non registra gli spostamenti degli oggetti nella sua cronologia: A/B li annullano e ripetono dal registro VR. A mentre tieni l'oggetto annulla lo spostamento in corso.
+
 ## 0.3.1
 Scultura che tocca davvero la superficie.
 

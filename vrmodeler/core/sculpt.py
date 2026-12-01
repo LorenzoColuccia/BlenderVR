@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass
 
-from . import mathx
+from . import brushes, mathx
 from .inputs import HANDS
 
 DEFAULT_REACH = 0.5
@@ -68,7 +68,7 @@ class SculptTool:
             tip = ray_point(frame.hand(side), stroke.reach)
             self.tips[side] = tip
             if mathx.distance(tip, stroke.last) >= SPACING * self.world_radius():
-                self.dab(frame, side, [stroke.last, tip])
+                self.dab(frame, side, tip)
                 stroke.last = tip
         return rest
 
@@ -102,13 +102,15 @@ class SculptTool:
         reach = self.reach.get(side, DEFAULT_REACH * self.scale)
         tip = ray_point(frame.hand(side), reach)
         self.strokes[side] = Stroke(last=tip, reach=reach)
-        self.dab(frame, side, [tip, tip])
+        self.dab(frame, side, tip)
 
-    def dab(self, frame, side, points):
+    def dab(self, frame, side, tip):
         hand = frame.hand(side)
-        pressure = max(MIN_PRESSURE, hand.trigger)
-        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), hand.aim[0])
         stroke = self.strokes[side]
+        pressure = max(MIN_PRESSURE, hand.trigger)
+        points = brushes.points(self.scene.sculpt_brush(), stroke.last, tip,
+                                stroke.dabs + stroke.failed)
+        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), hand.aim[0])
         if ok:
             stroke.dabs += 1
             self.total_dabs += 1

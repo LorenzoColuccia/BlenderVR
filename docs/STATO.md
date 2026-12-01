@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.1, scultura in VR (ramo `scultura-vr`).
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.2, scultura in VR (ramo `scultura-vr`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -35,8 +35,10 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - 0.3.0: "premere il grilletto non fa nulla". Registrazione: 73 tratti, 1.299 tocchi eseguiti da Blender, nessuno fallito, ma la punta era quasi sempre lontana dalla superficie. Corretto in 0.3.1 (D17).
 - 0.3.1, verifica nel Blender dell'utente (con permesso, scena temporanea, codice nuovo caricato al volo, senza visore): raggio sulla sfera trovato a 1,0 m, 30 tocchi su 30 riusciti, mesh deformata (pennello Draw, 3 cm, sfera da 10.242 vertici), vista e pennello rimessi come prima.
 
+- 0.3.1 [visore]: "funziona molto meglio"; Clay Strips e Clay Thumb non funzionavano (causa e correzione in D18, 0.3.2). Richiesta: prendere e ruotare l'oggetto con il grip in scultura (0.3.2).
+
 ## Non ancora provato
-- 0.3.1 nel visore: scultura con il raggio, annulla di un tratto intero con A, pennelli che trascinano (`docs/PROVE.md`).
+- 0.3.2 nel visore: pennelli con direzione (Clay Strips, Plane, Pinch...), Clay Thumb, presa dell'oggetto in scultura e annulla degli spostamenti (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 

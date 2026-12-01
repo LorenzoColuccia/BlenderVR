@@ -1,4 +1,18 @@
+from dataclasses import dataclass
+
 LIMIT = 512
+
+
+def freeze(items):
+    return tuple((item[0], *(tuple(value) for value in item[1:])) for item in items)
+
+
+@dataclass(frozen=True)
+class Entry:
+    kind: str
+    steps: int = 0
+    before: tuple = ()
+    after: tuple = ()
 
 
 class UndoLog:
@@ -7,27 +21,40 @@ class UndoLog:
         self.done = []
         self.undone = []
 
-    def push(self, kind, steps):
-        if steps <= 0:
-            return
-        self.done.append((kind, steps))
+    def add(self, entry):
+        self.done.append(entry)
         self.undone.clear()
         if len(self.done) > self.limit:
             del self.done[0]
 
-    def undo_steps(self):
+    def push(self, kind, steps):
+        if steps > 0:
+            self.add(Entry(kind, steps))
+
+    def push_transforms(self, before, after):
+        self.add(Entry("transforms", 0, freeze(before), freeze(after)))
+
+    def undo(self):
         if not self.done:
-            return 1
+            return None
         entry = self.done.pop()
         self.undone.append(entry)
-        return entry[1]
+        return entry
 
-    def redo_steps(self):
+    def redo(self):
         if not self.undone:
-            return 1
+            return None
         entry = self.undone.pop()
         self.done.append(entry)
-        return entry[1]
+        return entry
+
+    def plan(self, kind):
+        entry = self.undo() if kind == "undo" else self.redo()
+        if entry is None:
+            return ("blender", 1)
+        if entry.before:
+            return ("transforms", entry.before if kind == "undo" else entry.after)
+        return ("blender", entry.steps)
 
     def last(self):
         return self.done[-1] if self.done else None
