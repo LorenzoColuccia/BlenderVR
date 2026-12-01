@@ -5,11 +5,16 @@ from vrmodeler.core import overlay
 from vrmodeler.core.perf import FrameStats
 
 
-def view(kind="sim", held=None, hover=None, errors=0, progress=None):
+def view(kind="sim", held=None, near=None, ray=None, errors=0, progress=None,
+         world=(), boxes=(), nav_scale=None):
     return {
         "frame": fakes.frame(0, right=fakes.hand_at((0.0, 0.0, 0.0))),
         "held": held or {},
-        "hover": hover or {},
+        "near": near or {},
+        "ray": ray or {},
+        "world_hands": list(world),
+        "nav_scale": nav_scale,
+        "boxes": list(boxes),
         "stats": FrameStats().summary(),
         "errors": errors,
         "last_error": "ValueError: boom",
@@ -28,19 +33,42 @@ class OverlayTests(unittest.TestCase):
         self.assertEqual(len(coords), 8)
         self.assertEqual(coords[1], (0.0, 0.0, -overlay.RAY_LENGTH))
 
+    def test_ray_scales_with_navigation(self):
+        v = view()
+        v["frame"].nav = ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 2.0)
+        self.assertEqual(overlay.segments(v)[0][1][1], (0.0, 0.0, -2.0 * overlay.RAY_LENGTH))
+
     def test_state_colors(self):
-        self.assertEqual(overlay.segments(view(hover={"right": "Cube"}))[0][0],
-                         overlay.COLORS["hover"])
-        self.assertEqual(overlay.segments(view(held={"right": "Cube"}))[0][0],
-                         overlay.COLORS["held"])
+        cases = [
+            (view(ray={"right": "Cube"}), "hover"),
+            (view(near={"right": "Cube"}), "hover"),
+            (view(held={"right": ["Cube"]}), "held"),
+            (view(world=["right"]), "world"),
+        ]
+        for v, state in cases:
+            self.assertEqual(overlay.segments(v)[0][0], overlay.COLORS[state])
+
+    def test_boxes(self):
+        scene = fakes.FakeScene()
+        scene.add("Cube", (0.0, 0.0, 0.0), radius=1.0)
+        out = overlay.segments(view(boxes=[("selected", scene.box("Cube"))]))
+        color, coords = out[1]
+        self.assertEqual(color, overlay.COLORS["selected"])
+        self.assertEqual(len(coords), 24)
+        for a, b in zip(coords[::2], coords[1::2]):
+            self.assertEqual(sum(1 for i in range(3) if a[i] != b[i]), 1)
 
     def test_hud_lines(self):
-        lines = overlay.hud_lines(view(held={"right": "Cube"}, errors=2, progress=0.5))
-        self.assertIn("right: held Cube", lines)
+        held = {"right": ["A", "B", "C", "D", "E"]}
+        lines = overlay.hud_lines(view(held=held, errors=2, progress=0.5, nav_scale=0.5,
+                                       world=["left"]))
+        self.assertIn("right: holding A, B, C +2", lines)
+        self.assertIn("navigation scale 0.500  |  world held by: left", lines)
         self.assertTrue(any(line.startswith("errors: 2") for line in lines))
         self.assertIn("replay 50%", lines)
         self.assertEqual(lines[-4:-1], list(overlay.SIM_HELP))
-        xr_lines = overlay.hud_lines(view(kind="xr"))
+        xr_lines = overlay.hud_lines(view(kind="xr", ray={"right": "Far"}))
+        self.assertIn("right: pointing Far", xr_lines)
         self.assertFalse(any(line in overlay.SIM_HELP for line in xr_lines))
 
 

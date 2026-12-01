@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from .inputs import Frame, Hand
 
-VERSION = 1
+VERSION = 2
 FLUSH_EVERY = 90
 
 
@@ -37,17 +37,23 @@ def hand_from_dict(d):
 
 
 def frame_to_dict(frame):
-    return {
+    data = {
         "t": round(frame.t, 6),
         "h": _pose(frame.head),
         "l": hand_to_dict(frame.left),
         "r": hand_to_dict(frame.right),
     }
+    if frame.nav is not None:
+        data["n"] = _pose(frame.nav[:2]) + [round(frame.nav[2], 7)]
+    return data
 
 
 def frame_from_dict(d):
     head = (tuple(d["h"][0]), tuple(d["h"][1]))
-    return Frame(d["t"], head, hand_from_dict(d["l"]), hand_from_dict(d["r"]))
+    nav = None
+    if "n" in d:
+        nav = (tuple(d["n"][0]), tuple(d["n"][1]), d["n"][2])
+    return Frame(d["t"], head, hand_from_dict(d["l"]), hand_from_dict(d["r"]), nav)
 
 
 class Recorder:

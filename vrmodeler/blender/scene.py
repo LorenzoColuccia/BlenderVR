@@ -48,7 +48,11 @@ class BlenderScene:
             return None
         return original.name
 
-    def select(self, name):
+    def selected(self):
+        layer = bpy.context.view_layer
+        return [o.name for o in layer.objects if o.select_get()]
+
+    def select_only(self, name):
         layer = bpy.context.view_layer
         for obj in layer.objects:
             if obj.select_get():
@@ -57,12 +61,36 @@ class BlenderScene:
         target.select_set(True)
         layer.objects.active = target
 
-    def undo_push(self, label):
+    def deselect_all(self):
+        for obj in bpy.context.view_layer.objects:
+            if obj.select_get():
+                obj.select_set(False)
+
+    def box(self, name):
+        obj = bpy.data.objects.get(name)
+        if obj is None:
+            return []
+        world = obj.matrix_world
+        return [tuple(world @ Vector(c)) for c in obj.bound_box]
+
+    def run_in_window(self, op, **kwargs):
         windows = bpy.context.window_manager.windows
         if bpy.app.background or not windows:
-            return
+            return False
         with bpy.context.temp_override(window=windows[0]):
-            bpy.ops.ed.undo_push(message=label)
+            if not op.poll():
+                return False
+            op(**kwargs)
+        return True
+
+    def undo_push(self, label):
+        self.run_in_window(bpy.ops.ed.undo_push, message=label)
+
+    def undo(self):
+        return self.run_in_window(bpy.ops.ed.undo)
+
+    def redo(self):
+        return self.run_in_window(bpy.ops.ed.redo)
 
     def snapshot(self):
         return [{"name": o.name, "m": [list(row) for row in o.matrix_world]}

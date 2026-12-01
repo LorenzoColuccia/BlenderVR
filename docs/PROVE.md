@@ -1,17 +1,18 @@
-# Cosa provare (0.1.0)
+# Cosa provare (0.2.0)
 
-Annota per ogni punto: funziona / non funziona / cosa hai visto. Alla fine manda il file della registrazione (pannello > Copy Recording Path).
+Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine manda la registrazione (pannello > Copy Recording Path) o dimmi di leggerla da Blender.
 
-## Sul PC, senza visore
-1. Installa `vrmodeler-0.1.0.zip` (README). Nella vista 3D, N > scheda "VR Modeler": compare il pannello?
-2. Simulate Controllers. Muovi il mouse sul cubo: il raggio diventa giallo? In alto a sinistra compaiono fps e tempi?
-3. Tieni premuto il tasto sinistro sul cubo e muovi il mouse: il cubo segue? Rilascia, poi Ctrl+Z: torna indietro di un solo passo?
-4. Esc per chiudere. Replay Recording sull'ultima registrazione: il cubo rifa' lo stesso movimento?
+## Sul PC, con il simulatore
+1. Tasto sinistro su un oggetto: compare un riquadro arancione (selezionato)? Tenendo premuto e muovendo il mouse, l'oggetto si sposta? Tasto sinistro nel vuoto: si deseleziona?
+2. Prima di avviare il simulatore seleziona due oggetti (Shift+clic in Blender). Trascinane uno: si muovono insieme? Ctrl+Z li rimette a posto in un passo solo?
 
 ## Nel visore
-5. SteamVR come runtime OpenXR, Frame collegato, Start VR Session. Vedi la scena?
-6. Vedi un raggio blu che esce dalla punta di ogni controller, in avanti come un puntatore? Se esce all'indietro o di lato, dimmelo: e' il dato piu' importante.
-7. Punta il cubo: il raggio diventa giallo? Tieni premuto il grip: diventa verde e il cubo segue la mano? Senti una vibrazione quando afferri e quando rilasci?
-8. Avvicina il controller al cubo fino a toccarlo e premi il grip: lo afferri anche senza puntarlo?
-9. Guarda sul monitor la riga degli fps (in alto a sinistra nella vista 3D): che numeri vedi?
-10. Ferma la sessione. Sul PC, Ctrl+Z annulla gli spostamenti uno alla volta?
+3. Punta un oggetto: riquadro giallo? Premi il grilletto: diventa arancione (selezionato)? Tieni premuto e muovi il braccio: l'oggetto ti segue a distanza? Con lo stick su/giu', sempre tenendo il grilletto, si allontana e si avvicina?
+4. Tocca un oggetto con il controller e premi il grip: lo prendi in mano (verde)?
+5. Grip nel vuoto (nessun oggetto vicino): il raggio diventa viola e muovendo la mano trascini il mondo? Ti da' fastidio o nausea?
+6. Grip nel vuoto con tutte e due le mani: allargando e stringendo le mani il mondo si rimpicciolisce e si ingrandisce? Ruotando le mani gira? Il mondo resta "attaccato" alle mani o scivola?
+7. Stick a destra o a sinistra: giri di 30 gradi, una sola volta per ogni spinta?
+8. Click dello stick: torni al punto di partenza e alla scala normale?
+9. A annulla l'ultima azione, B la ripete?
+10. Rimpicciolisci il mondo (diventi un gigante) e prendi un oggetto con il grip: la distanza di presa e la lunghezza del raggio sono comode?
+11. Sul monitor, fps e frame p95 mentre ti muovi: a 90 Hz e a 144 Hz.

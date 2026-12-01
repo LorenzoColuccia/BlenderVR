@@ -32,6 +32,7 @@ class Frame:
     head: tuple = mathx.IDENTITY_POSE
     left: Hand = field(default_factory=Hand)
     right: Hand = field(default_factory=Hand)
+    nav: tuple = None
 
     def hand(self, side):
         if side == "left":
@@ -42,7 +43,10 @@ class Frame:
 
     def copy(self, t=None):
         return Frame(self.t if t is None else t, self.head,
-                     self.left.copy(), self.right.copy())
+                     self.left.copy(), self.right.copy(), self.nav)
+
+    def scale(self):
+        return 1.0 if self.nav is None else self.nav[2]
 
 
 @dataclass(frozen=True, slots=True)

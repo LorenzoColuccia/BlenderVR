@@ -7,7 +7,8 @@ Nucleo testabile senza Blender, set di azioni OpenXR, ciclo per frame, comandi c
 Esito: 10 prove su 10 nel visore (Steam Frame, 72 Hz), add-on a 0,11 ms per frame.
 
 ## Fase 2: interazione di base
-- 0.2.0: muoversi nella scena (presa del mondo con una e due mani: sposta, ruota, scala), rotazione a scatti, ritorno al punto di partenza; selezione con il grilletto; spostamento di tutta la selezione; annulla e ripeti dai controller; riquadri colorati sugli oggetti.
+- 0.2.0 (in prova): muoversi nella scena (presa del mondo con una e due mani: sposta, ruota, scala), rotazione a scatti, ritorno al punto di partenza; selezione con il grilletto e trascinamento a distanza; spostamento di tutta la selezione; annulla e ripeti dai controller; riquadri colorati sugli oggetti.
+- Da decidere dopo le prove: aggiungere oggetti alla selezione (oggi solo da Blender o dal menu che verra').
 - 0.3.0: primo menu sul polso, con testo disegnato nel visore.
 Traguardo: 30 minuti di lavoro senza nausea ne' frustrazione, frame stabili alla frequenza del visore.
 

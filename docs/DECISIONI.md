@@ -18,8 +18,17 @@ JSON Lines compresso con gzip, scaricato su disco ogni 90 righe (dopo un crash s
 ## D6. Direzione del raggio
 Il raggio esce lungo -Z della posa aim, come fa Blender nel suo disegno dei controller (`wm_xr_draw`: `madd_v3_v3v3fl(ray, mat[3], mat[2], -scale)`).
 
-## D7. Afferrare
-Prima l'oggetto piu' vicino alla mano (distanza dal suo riquadro, entro 12 cm), altrimenti quello colpito dal raggio. Un oggetto si tiene con una mano sola. Se la sessione finisce mentre si tiene qualcosa, l'oggetto resta dove si trova e si registra il comando.
+## D7. Afferrare (aggiornata in 0.2.0)
+Il grip prende solo oggetti vicini alla mano (entro 12 cm fisici dal loro riquadro); il grilletto lavora con il raggio (seleziona, e tenendo premuto trascina). In 0.1.0 il grip prendeva anche con il raggio: in una scena piena di oggetti il raggio colpisce quasi sempre qualcosa e non si potrebbe mai afferrare il mondo. Se l'oggetto preso e' selezionato insieme ad altri, si sposta tutta la selezione (come in Blender). Un oggetto si tiene con una mano sola. Se la sessione finisce mentre si tiene qualcosa, l'oggetto resta dove si trova e si registra il comando. Un clic senza movimento non crea un passo "Move".
 
 ## D8. Licenza e nome
 GPL-3.0-or-later, come richiesto di fatto per le extension di Blender in Python. Nome provvisorio "VR Modeler", id `vrmodeler`.
+
+## D9. Navigazione: come Blender compone le trasformazioni (0.2.0)
+Dal sorgente di Blender (`wm_xr_session.cc`): posa nel mondo = navigazione * posa base * posa del visore, e la scala della navigazione moltiplica la matrice. La navigazione e' quindi la trasformazione piu' esterna, in coordinate del mondo: per spostare il mondo si calcola una correzione D (traslazione, rotazione attorno a Z, scala uniforme) che riporta i punti attuali delle mani sui punti dove hanno afferrato, e si applica D * navigazione. Nel ciclo principale l'aggiornamento delle azioni XR avviene prima dei timer Python, quindi le pose lette nel timer sono gia' calcolate con l'ultima navigazione impostata (nessuna doppia correzione). Blender limita la scala tra `clip_start` e `clip_end` delle impostazioni XR: usiamo gli stessi limiti.
+
+## D10. Comodita'
+Rotazione solo orizzontale (niente rollio o beccheggio del mondo). Rotazione a scatti di 30 gradi attorno alla testa, una per spinta dello stick, e mai mentre si tiene il mondo. La distanza di presa e la lunghezza del raggio seguono la scala del mondo, cosi' restano uguali in centimetri fisici.
+
+## D11. Comandi e annulla
+Nuovi comandi: `object.set_poses` (un solo passo di annulla per tutta la selezione), `select.only`, `select.none`, `edit.undo`, `edit.redo`. A e B sono ignorati mentre si tiene un oggetto. Gli strumenti sono in catena: presa, cronologia, navigazione; ogni strumento consuma i suoi eventi e passa gli altri.

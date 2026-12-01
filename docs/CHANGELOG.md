@@ -1,5 +1,17 @@
 # Novita'
 
+## 0.2.0
+Fase 2, prima parte: muoversi nella scena e selezionare.
+
+- Grip nel vuoto: afferri il mondo e lo sposti. Con due mani lo sposti, lo ruoti in orizzontale e lo scali.
+- Stick a destra o a sinistra: rotazione a scatti di 30 gradi. Click dello stick: ritorno al punto di partenza.
+- Grilletto su un oggetto: lo selezioni; tenendolo premuto lo trascini a distanza, e con lo stick su/giu' lo allontani o lo avvicini. Grilletto nel vuoto: deselezioni tutto.
+- Grip vicino a un oggetto: lo prendi in mano. Se l'oggetto e' selezionato insieme ad altri, si sposta tutta la selezione.
+- A annulla, B ripete.
+- Riquadri colorati: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano; raggio viola quando tieni il mondo.
+- Presa e raggio seguono la scala del mondo.
+- Le registrazioni salvano anche la navigazione (formato 2).
+
 ## 0.1.0
 Prima versione: le fondamenta.
 

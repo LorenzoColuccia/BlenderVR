@@ -41,7 +41,7 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(len(rec.frames), 4)
         self.assertEqual(rec.frames[2].right.grip[0], (0.5, 0.25, 0.95))
         self.assertTrue(rec.frames[1].right.active)
-        self.assertEqual(rec.commands[0]["name"], "object.set_pose")
+        self.assertEqual([c["name"] for c in rec.commands], ["select.only", "object.set_poses"])
         self.assertEqual(len(rec.errors), 1)
         self.assertEqual(rec.notes[-1]["k"], "summary")
         self.assertEqual(scene.get_pose("Cube")[0], (0.5, 0.25, 1.0))
@@ -55,6 +55,12 @@ class RecordingTests(unittest.TestCase):
         rec = recording.read(self.path)
         self.assertTrue(rec.truncated)
         self.assertEqual(rec.header["source"], "test")
+
+    def test_nav_roundtrip(self):
+        f = fakes.frame(0.5)
+        self.assertNotIn("n", recording.frame_to_dict(f))
+        f.nav = ((1.0, 2.0, 3.0), (1.0, 0.0, 0.0, 0.0), 0.25)
+        self.assertEqual(recording.frame_from_dict(recording.frame_to_dict(f)).nav, f.nav)
 
     def test_frame_dict_roundtrip(self):
         f = fakes.frame(1.5, right=fakes.hand_at((1, 2, 3), squeeze=0.5))

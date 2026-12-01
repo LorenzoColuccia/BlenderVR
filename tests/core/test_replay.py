@@ -25,7 +25,7 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(again.get_pose("Cube"), live.get_pose("Cube"))
         self.assertEqual(result["frames"], 5)
         self.assertEqual(result["errors"], 0)
-        self.assertEqual(len(result["commands"]), 1)
+        self.assertEqual(len(result["commands"]), 2)
         recorded = replay.recorded_stats(rec)
         self.assertEqual(recorded["frames"], 5)
         self.assertAlmostEqual(recorded["fps"], 90.0, places=2)
@@ -33,7 +33,7 @@ class ReplayTests(unittest.TestCase):
     def test_replay_counts_errors(self):
         scene = fakes.FakeScene()
         scene.add("Cube", (0.0, 0.0, 1.0))
-        scene.select = None
+        scene.select_only = None
         rec = recording.Recording(frames=[
             fakes.frame(0, right=fakes.hand_at((0.0, 0.0, 0.95), squeeze=1.0)),
             fakes.frame(1, right=fakes.hand_at((0.0, 0.0, 0.95), squeeze=1.0)),
