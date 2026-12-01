@@ -18,8 +18,29 @@ JSON Lines compresso con gzip, scaricato su disco ogni 90 righe (dopo un crash s
 ## D6. Direzione del raggio
 Il raggio esce lungo -Z della posa aim, come fa Blender nel suo disegno dei controller (`wm_xr_draw`: `madd_v3_v3v3fl(ray, mat[3], mat[2], -scale)`).
 
-## D7. Afferrare
-Prima l'oggetto piu' vicino alla mano (distanza dal suo riquadro, entro 12 cm), altrimenti quello colpito dal raggio. Un oggetto si tiene con una mano sola. Se la sessione finisce mentre si tiene qualcosa, l'oggetto resta dove si trova e si registra il comando.
+## D7. Afferrare (aggiornata in 0.2.0)
+Il grip prende solo oggetti vicini alla mano (entro 12 cm fisici dal loro riquadro); il grilletto lavora con il raggio (seleziona, e tenendo premuto trascina). In 0.1.0 il grip prendeva anche con il raggio: in una scena piena di oggetti il raggio colpisce quasi sempre qualcosa e non si potrebbe mai afferrare il mondo. Se l'oggetto preso e' selezionato insieme ad altri, si sposta tutta la selezione (come in Blender). Un oggetto si tiene con una mano sola. Se la sessione finisce mentre si tiene qualcosa, l'oggetto resta dove si trova e si registra il comando. Un clic senza movimento non crea un passo "Move".
 
 ## D8. Licenza e nome
 GPL-3.0-or-later, come richiesto di fatto per le extension di Blender in Python. Nome provvisorio "VR Modeler", id `vrmodeler`.
+
+## D9. Navigazione: come Blender compone le trasformazioni (0.2.0)
+Dal sorgente di Blender (`wm_xr_session.cc`): posa nel mondo = navigazione * posa base * posa del visore, e la scala della navigazione moltiplica la matrice. La navigazione e' quindi la trasformazione piu' esterna, in coordinate del mondo: per spostare il mondo si calcola una correzione D (traslazione, rotazione attorno a Z, scala uniforme) che riporta i punti attuali delle mani sui punti dove hanno afferrato, e si applica D * navigazione. Nel ciclo principale l'aggiornamento delle azioni XR avviene prima dei timer Python, quindi le pose lette nel timer sono gia' calcolate con l'ultima navigazione impostata (nessuna doppia correzione). Blender limita la scala tra `clip_start` e `clip_end` delle impostazioni XR: usiamo gli stessi limiti.
+
+## D10. Comodita'
+Rotazione solo orizzontale (niente rollio o beccheggio del mondo). Rotazione a scatti di 30 gradi attorno alla testa, una per spinta dello stick, e mai mentre si tiene il mondo. La distanza di presa e la lunghezza del raggio seguono la scala del mondo, cosi' restano uguali in centimetri fisici.
+
+## D11. Comandi e annulla
+Nuovi comandi: `object.set_poses` (un solo passo di annulla per tutta la selezione), `select.only`, `select.none`. Gli strumenti sono in catena: presa, cronologia, navigazione; ogni strumento consuma i suoi eventi e passa gli altri.
+
+## D12. Mai annullare da un timer (0.2.1)
+In 0.2.0 A chiamava `bpy.ops.ed.undo()` dal timer Python e Blender si chiudeva (crash in `BKE_main_view_layers_synced_ensure`, dentro `wm_event_do_notifiers`). I timer Python girano dentro `wm_event_do_notifiers`, che dopo il timer continua a usare la scena di prima, mentre l'annulla l'ha ricaricata. Il percorso sicuro e' quello delle azioni VR di Blender: le voci `a` e `b` del nostro set di azioni chiamano `ed.undo` ed `ed.redo` (modo PRESS), e Blender le esegue nel gestore degli eventi XR, che riallinea scena e dati dopo l'annulla (`wm_event_handle_xrevent`). Il nostro codice vede solo la pressione e interrompe le prese in corso, senza rimettere a posto gli oggetti. `tools/check.py` blocca ogni chiamata a `ops.ed.undo(` o `ops.ed.redo(` nel codice dell'extension.
+
+## D13. Spostarsi piu' lontano (0.2.2)
+Prova dell'utente sulla 0.2.0: "all'inizio il movimento e' minimo anche se muovo la mano di molto, poi scalando aumenta". Le registrazioni mostrano che la presa del mondo era corretta (1:1, la mano resta attaccata al mondo entro 1-2 cm), ma la sessione parte dalla camera della scena, a circa 10 m dagli oggetti: 30 cm di trascinamento si notano appena. Due rimedi:
+- Accelerazione della presa a una mano: guadagno = 1 + boost * 3 * max(0, velocita' - 0,3 m/s), massimo 6, velocita' fisica della mano media su qualche frame. I movimenti lenti restano 1:1 (precisione), quelli veloci viaggiano di piu'. Con guadagno diverso da 1 la mano scivola sul mondo di (guadagno - 1) volte il movimento: il punto di presa si aggiorna ogni frame. La presa a due mani resta esatta.
+- Volo con lo stick sinistro, nella direzione del controller sinistro (anche in alto e in basso), di lato in orizzontale; curva quadratica con zona morta 0,15; velocita' in proporzione alla scala del mondo. Disattivo mentre si tiene il mondo o mentre la mano sinistra tiene un oggetto. Per questo la rotazione a scatti resta solo sullo stick destro.
+Da valutare dopo le prove: vignettatura durante il volo se da' nausea.
+
+## D14. Due mani: si scala l'oggetto, non il mondo (0.2.3)
+Richiesta dell'utente dopo la 0.2.2. Se una mano tiene degli oggetti e l'altra preme il grip nel vuoto (o sugli stessi oggetti), la seconda mano si unisce alla presa: trasformazione di similitudine dai due punti di presa iniziali ai due attuali, con scala uniforme = distanza attuale / distanza iniziale, rotazione minima che porta il vettore tra le mani iniziale su quello attuale (in 3D, senza rollio attorno all'asse tra le mani), traslazione del punto medio. Quando la seconda mano lascia, la prima continua da dove si trova l'oggetto, senza salti. Alla fine un solo comando `object.set_transforms` con posizione, rotazione e scala. Se la seconda mano tocca un altro oggetto, lo prende come presa separata. La presa del mondo a due mani resta per spostare e ruotare; la scala del mondo e' un'opzione ("Scale World", spenta).

@@ -3,24 +3,35 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from vrmodeler.core import mathx
+from vrmodeler.core import mathx, navigation
 from vrmodeler.core.inputs import Frame, Hand
+
+CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
+           (1, -1, -1), (1, -1, 1), (1, 1, 1), (1, 1, -1))
 
 
 class FakeScene:
     def __init__(self):
         self.objects = {}
-        self.undo = []
-        self.selected = []
+        self.undo_steps = []
+        self.selection = []
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
-        self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius}
+        self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
+                              "scale": (1.0, 1.0, 1.0)}
 
     def get_pose(self, name):
         return self.objects[name]["pose"]
 
     def set_pose(self, name, pose):
         self.objects[name]["pose"] = (tuple(pose[0]), tuple(pose[1]))
+
+    def get_scale(self, name):
+        return self.objects[name]["scale"]
+
+    def set_transform(self, name, loc, rot, scale):
+        self.objects[name]["pose"] = (tuple(loc), tuple(rot))
+        self.objects[name]["scale"] = tuple(scale)
 
     def nearest(self, point, radius):
         best = None
@@ -43,16 +54,65 @@ class FakeScene:
                     best = (along, name)
         return None if best is None else best[1]
 
-    def select(self, name):
-        self.selected.append(name)
+    def selected(self):
+        return list(self.selection)
+
+    def select_only(self, name):
+        self.selection = [name]
+
+    def deselect_all(self):
+        self.selection = []
+
+    def box(self, name):
+        center = self.objects[name]["pose"][0]
+        r = self.objects[name]["radius"]
+        return [mathx.add(center, mathx.mul(c, r)) for c in CORNERS]
 
     def undo_push(self, label):
-        self.undo.append(label)
+        self.undo_steps.append(label)
 
 
-def hand_at(loc, rot=mathx.IDENTITY_Q, squeeze=0.0, trigger=0.0, aim=None):
+class FakeNavigator:
+    def __init__(self, limits=(0.05, 50.0), enabled=True):
+        self.sim = navigation.IDENTITY
+        self.low_high = limits
+        self.enabled = enabled
+        self.sets = 0
+
+    def get(self):
+        return self.sim if self.enabled else None
+
+    def set(self, sim):
+        self.sim = sim
+        self.sets += 1
+
+    def limits(self):
+        return self.low_high
+
+
+class Rig:
+    def __init__(self, navigator, head=(0.0, 0.0, 1.6)):
+        self.navigator = navigator
+        self.head = head
+
+    def world(self, local, rot=mathx.IDENTITY_Q):
+        sim = self.navigator.sim
+        return (navigation.sim_apply(sim, local), mathx.q_normalize(mathx.q_mul(sim[1], rot)))
+
+    def hand(self, local, squeeze=0.0, stick=(0.0, 0.0), stick_click=0.0, rot=mathx.IDENTITY_Q):
+        pose = self.world(local, rot)
+        return Hand(grip=pose, aim=pose, squeeze=squeeze, stick=stick,
+                    stick_click=stick_click, active=True)
+
+    def frame(self, t, left=None, right=None):
+        return Frame(t=t, head=self.world(self.head), left=left or Hand(),
+                     right=right or Hand(), nav=self.navigator.sim)
+
+
+def hand_at(loc, rot=mathx.IDENTITY_Q, squeeze=0.0, trigger=0.0, aim=None, stick=(0.0, 0.0)):
     pose = (tuple(loc), tuple(rot))
-    return Hand(grip=pose, aim=aim or pose, squeeze=squeeze, trigger=trigger, active=True)
+    return Hand(grip=pose, aim=aim or pose, squeeze=squeeze, trigger=trigger,
+                stick=stick, active=True)
 
 
 def frame(t, right=None, left=None):

@@ -4,6 +4,7 @@ import unittest
 import bl
 from bl import bpy
 from vrmodeler.blender import actionmap, draw, runtime
+from vrmodeler.blender.scene import BlenderScene
 from vrmodeler.blender.sources import ReplaySource, SimSource, XrSource
 from vrmodeler.core import mathx, recording
 
@@ -24,10 +25,10 @@ class RuntimeTests(unittest.TestCase):
         sim.point(head, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
         steps = [(None, False), (None, True), ((1.0, 0.0, 0.0), True),
                  ((1.0, 0.0, 0.0), True), ((1.0, 0.0, 0.0), False)]
-        for origin, squeeze in steps:
+        for origin, pressed in steps:
             if origin is not None:
                 sim.point(head, origin, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
-            sim.set_button("squeeze", squeeze)
+            sim.set_button("trigger", pressed)
             self.assertIsNotNone(current.tick())
         runtime.stop("test done")
         return current
@@ -36,13 +37,14 @@ class RuntimeTests(unittest.TestCase):
         current = self.drive_sim()
         self.assertEqual(current.session.errors, 0)
         self.assertTrue(mathx.distance(bl.location("Box"), (1.0, 3.0, 0.0)) < 1e-6)
-        self.assertEqual(current.session.commands.history[-1]["name"], "object.set_pose")
+        self.assertEqual(current.session.commands.history[-1]["name"], "object.set_poses")
+        self.assertEqual(BlenderScene().selected(), ["Box"])
         self.assertTrue(os.path.exists(current.path))
         self.assertIsNone(current.tick())
         rec = recording.read(current.path)
         self.assertEqual(rec.header["source"], "sim")
         self.assertEqual(len(rec.frames), 5)
-        self.assertEqual(len(rec.commands), 1)
+        self.assertEqual([c["name"] for c in rec.commands], ["select.only", "object.set_poses"])
         self.assertIn("Box", [o["name"] for o in rec.header["scene"]])
 
     def test_replay_reproduces_sim_session(self):
@@ -88,6 +90,12 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(len(draw.HANDLES), 3)
         runtime.stop()
         self.assertIsNone(draw.current())
+
+    def test_navigator_without_session(self):
+        self.assertIsNone(XrSource().navigator.get())
+        XrSource().navigator.set(((1.0, 0.0, 0.0), mathx.IDENTITY_Q, 1.0))
+        low, high = XrSource().navigator.limits()
+        self.assertLess(low, high)
 
     def test_unregister_clears_handlers(self):
         bl.unregister()

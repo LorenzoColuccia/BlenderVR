@@ -48,11 +48,29 @@ class SceneTests(unittest.TestCase):
         missing = self.scene.restore(snap + [{"name": "Gone", "m": snap[0]["m"]}])
         self.assertEqual(missing, ["Gone"])
         self.assertTrue(mathx.distance(bl.location("Box"), (0.0, 3.0, 0.0)) < 1e-6)
-        self.scene.select("Ball")
+        self.scene.select_only("Ball")
         self.assertEqual(bpy.context.view_layer.objects.active.name, "Ball")
-        self.assertFalse(self.cube.select_get())
+        self.assertEqual(self.scene.selected(), ["Ball"])
+        self.cube.select_set(True)
+        self.assertEqual(sorted(self.scene.selected()), ["Ball", "Box"])
+        self.scene.deselect_all()
+        self.assertEqual(self.scene.selected(), [])
         self.scene.undo_push("noop")
+        self.scene.set_pose("Gone", ((1.0, 1.0, 1.0), mathx.IDENTITY_Q))
 
+    def test_transform_with_scale(self):
+        turn = mathx.q_from_axis_angle((0.0, 0.0, 1.0), 0.4)
+        self.scene.set_transform("Box", (1.0, 1.0, 1.0), turn, (2.0, 2.0, 2.0))
+        self.assertTrue(mathx.distance(self.scene.get_scale("Box"), (2.0, 2.0, 2.0)) < 1e-5)
+        self.assertLess(mathx.q_angle(self.scene.get_pose("Box")[1], turn), 1e-5)
+        self.scene.set_transform("Gone", (0.0, 0.0, 0.0), mathx.IDENTITY_Q, (1.0, 1.0, 1.0))
+
+    def test_box_corners_in_world(self):
+        corners = self.scene.box("Box")
+        self.assertEqual(len(corners), 8)
+        self.assertTrue(mathx.distance(corners[0], (-0.5, 2.5, -0.5)) < 1e-6)
+        self.assertTrue(mathx.distance(corners[6], (0.5, 3.5, 0.5)) < 1e-6)
+        self.assertEqual(self.scene.box("Missing"), [])
 
 if __name__ == "__main__":
     unittest.main()

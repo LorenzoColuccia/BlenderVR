@@ -11,7 +11,8 @@ from . import paths, runtime
 from .scene import BlenderScene
 from .sources import ReplaySource, SimSource
 
-KEYS = {"T": "trigger", "A": "a", "B": "b", "S": "stick_click"}
+KEYS = {"S": "stick_click"}
+MOUSE = {"LEFTMOUSE": "trigger", "RIGHTMOUSE": "squeeze"}
 WHEEL = {"WHEELUPMOUSE": 1.15, "WHEELDOWNMOUSE": 1.0 / 1.15}
 
 
@@ -68,8 +69,8 @@ class VRMODELER_OT_simulate(bpy.types.Operator):
             return {"PASS_THROUGH"}
         if view_under_mouse(context, event)[0] is None:
             return {"PASS_THROUGH"}
-        if event.type == "LEFTMOUSE" and event.value in {"PRESS", "RELEASE"}:
-            sim.set_button("squeeze", event.value == "PRESS")
+        if event.type in MOUSE and event.value in {"PRESS", "RELEASE"}:
+            sim.set_button(MOUSE[event.type], event.value == "PRESS")
             return {"RUNNING_MODAL"}
         if event.type in KEYS and event.value in {"PRESS", "RELEASE"}:
             sim.set_button(KEYS[event.type], event.value == "PRESS")

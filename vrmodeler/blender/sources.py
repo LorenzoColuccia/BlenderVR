@@ -7,6 +7,7 @@ from ..core.inputs import HANDS, Frame
 from ..core.replay import ReplayFeed
 from ..core.simhand import SimState
 from . import actionmap
+from .navigator import XrNavigator
 
 WAIT_LIMIT = 60.0
 ORIGIN = (0.0, 0.0, 0.0)
@@ -41,6 +42,7 @@ class XrSource:
         self.finished = False
         self.build_error = build_error
         self.activated = False
+        self.navigator = XrNavigator()
 
     def state(self, context):
         if not bpy.types.XrSessionState.is_running(context):
@@ -61,6 +63,7 @@ class XrSource:
                                    tuple(state.viewer_pose_rotation)))
         for index, side in enumerate(HANDS):
             read_hand(state, context, index, frame.hand(side))
+        frame.nav = self.navigator.get()
         return frame
 
     def pulse(self, context, side, amplitude, duration):
@@ -84,6 +87,7 @@ class SimSource:
     kind = "sim"
     interval = 1.0 / 90.0
     wait_interval = 1.0 / 90.0
+    navigator = None
 
     def __init__(self):
         self.sim = SimState()
@@ -105,6 +109,7 @@ class ReplaySource:
     kind = "replay"
     interval = 0.0
     wait_interval = 0.002
+    navigator = None
 
     def __init__(self, recording, realtime=True):
         self.feed = ReplayFeed(recording.frames, realtime)

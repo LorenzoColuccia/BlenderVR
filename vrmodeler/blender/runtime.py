@@ -22,10 +22,12 @@ class Runtime:
         if record:
             self.path = paths.new_recording_path(source.kind)
             recorder = Recorder(self.path, paths.header(source.kind, self.scene))
-        self.session = Session(self.scene, recorder=recorder, haptics=self.pulse)
+        self.session = Session(self.scene, recorder=recorder, haptics=self.pulse,
+                               navigator=source.navigator, settings=paths.settings())
         self.active = True
         self.status = "waiting"
         self.timer = self.tick
+        self.cached_view = None
         for note in source.notes():
             self.note(note)
 
@@ -52,6 +54,7 @@ class Runtime:
                 for note in self.source.notes():
                     self.note(note)
             self.session.step(frame)
+            self.cached_view = None
         except Exception:
             text = traceback.format_exc()
             print(text)
@@ -70,6 +73,11 @@ class Runtime:
         draw.tag_redraw(force=True)
 
     def view(self):
+        if self.cached_view is None:
+            self.cached_view = self.build_view()
+        return self.cached_view
+
+    def build_view(self):
         data = self.session.view()
         data["kind"] = self.source.kind
         data["status"] = self.status

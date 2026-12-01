@@ -3,14 +3,19 @@ import traceback
 
 from .commands import Commands, register_builtin
 from .grab import GrabTool
+from .history import UndoWatch
 from .inputs import Buttons, Frame
+from .navtool import NavigationTool
 from .perf import FrameStats
 
 MAX_ERRORS_IN_A_ROW = 20
+MAX_SELECTED_BOXES = 32
+DEFAULT_SETTINGS = {"grab_boost": 1.2, "fly_speed": 6.5, "scale_world": False}
 
 
 class Session:
-    def __init__(self, scene, recorder=None, haptics=None, clock=time.perf_counter):
+    def __init__(self, scene, recorder=None, haptics=None, navigator=None,
+                 settings=None, clock=time.perf_counter):
         self.scene = scene
         self.recorder = recorder
         self.clock = clock
@@ -18,7 +23,14 @@ class Session:
         register_builtin(self.commands)
         self.buttons = Buttons()
         self.grab = GrabTool(scene, self.commands, haptics)
-        self.tools = [self.grab]
+        self.undo_watch = UndoWatch(self.grab)
+        self.settings = {**DEFAULT_SETTINGS, **(settings or {})}
+        self.navigation = NavigationTool(navigator, haptics,
+                                         boost=self.settings["grab_boost"],
+                                         fly_speed=self.settings["fly_speed"],
+                                         busy=lambda side: side in self.grab.held,
+                                         scale_world=self.settings["scale_world"])
+        self.tools = [self.undo_watch, self.grab, self.navigation]
         self.stats = FrameStats()
         self.last_frame = None
         self.errors = 0
@@ -32,7 +44,7 @@ class Session:
         start = self.clock()
         events = self.buttons.update(frame)
         for tool in self.tools:
-            tool.update(frame, events)
+            events = tool.update(frame, events)
         work = self.clock() - start
         self.last_frame = frame
         self.stats.add(frame.t, work)
@@ -49,8 +61,22 @@ class Session:
             self.recorder.error(text)
         return self.errors_in_a_row < MAX_ERRORS_IN_A_ROW
 
+    def boxes(self, grab):
+        states = {}
+        for name in self.scene.selected()[:MAX_SELECTED_BOXES]:
+            states[name] = "selected"
+        for store in (grab["ray"], grab["near"]):
+            for name in store.values():
+                states[name] = "hover"
+        for names in grab["held"].values():
+            for name in names:
+                states[name] = "held"
+        return [(state, self.scene.box(name)) for name, state in states.items()]
+
     def view(self):
         data = self.grab.view()
+        data.update(self.navigation.view())
+        data["boxes"] = self.boxes(data)
         data["stats"] = self.stats.summary()
         data["errors"] = self.errors
         data["last_error"] = self.last_error
@@ -65,7 +91,7 @@ class Session:
             if commit and self.last_frame is not None:
                 events = self.buttons.release_all()
                 for tool in self.tools:
-                    tool.update(self.last_frame, events)
+                    events = tool.update(self.last_frame, events)
             for tool in self.tools:
                 tool.cancel()
         except Exception:

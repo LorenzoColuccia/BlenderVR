@@ -1,5 +1,38 @@
 # Novita'
 
+## 0.2.3
+Scalare gli oggetti, non il mondo.
+
+- Tieni un oggetto con una mano e premi il grip con l'altra (nel vuoto o sullo stesso oggetto): allargando e stringendo le mani lo scali, ruotandole lo giri, muovendole lo sposti. Vale per tutta la selezione presa. Un solo passo di annulla ("VR Transform").
+- Il mondo con due mani ora si sposta e gira, ma non si scala piu'. Per riavere la scala del mondo: "Scale World" nel pannello.
+- Se con la seconda mano tocchi un altro oggetto, prendi quello (come prima).
+- Valori predefiniti presi dalle tue prove: Grab Boost 1,2 e Fly Speed 6,5.
+
+## 0.2.2
+Muoversi piu' lontano.
+
+- Afferrare il mondo con una mano spostava troppo poco all'inizio: ora i movimenti veloci portano piu' lontano (fino a 6 volte), quelli lenti restano 1:1. Regolabile con "Grab Boost" nel pannello (0 = sempre 1:1).
+- Stick sinistro: si vola avanti e indietro dove punta il controller sinistro, e di lato. Velocita' in "Fly Speed", in proporzione alla scala del mondo.
+- La rotazione a scatti ora e' solo sullo stick destro.
+
+## 0.2.1
+Correzioni dopo la prima prova della 0.2.0.
+
+- A e B (annulla e ripeti) facevano chiudere Blender: l'annulla veniva chiamato da un timer Python, e Blender subito dopo usava dati della scena non piu' validi. Ora A e B passano dal sistema di azioni VR di Blender, che gestisce l'annulla in modo sicuro. Se tieni un oggetto quando premi A o B, la presa si interrompe.
+- Nel simulatore annulla e ripeti si fanno con Ctrl+Z e Ctrl+Shift+Z.
+
+## 0.2.0
+Fase 2, prima parte: muoversi nella scena e selezionare.
+
+- Grip nel vuoto: afferri il mondo e lo sposti. Con due mani lo sposti, lo ruoti in orizzontale e lo scali.
+- Stick a destra o a sinistra: rotazione a scatti di 30 gradi. Click dello stick: ritorno al punto di partenza.
+- Grilletto su un oggetto: lo selezioni; tenendolo premuto lo trascini a distanza, e con lo stick su/giu' lo allontani o lo avvicini. Grilletto nel vuoto: deselezioni tutto.
+- Grip vicino a un oggetto: lo prendi in mano. Se l'oggetto e' selezionato insieme ad altri, si sposta tutta la selezione.
+- A annulla, B ripete.
+- Riquadri colorati: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano; raggio viola quando tieni il mondo.
+- Presa e raggio seguono la scala del mondo.
+- Le registrazioni salvano anche la navigazione (formato 2).
+
 ## 0.1.0
 Prima versione: le fondamenta.
 
