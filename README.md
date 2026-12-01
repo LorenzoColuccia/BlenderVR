@@ -45,7 +45,7 @@ Gira il palmo sinistro verso di te (il menu resta finche' lo tieni girato) oppur
 - Annulla e ripeti non sono nel menu: A e B destro.
 
 ### Strumenti a lama (Line Project, Line Trim, Line Mask)
-Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Cambia il lato a destra del controller, indicato dalle tacche sul piano: ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.
+Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Sull'oggetto vedi dove taglia (sezione gialla) e quale parte cambiera' (spigoli rossi). Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Cambia il lato a destra del controller, indicato dalle tacche sul piano: ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.
 
 Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano, raggio viola quando tieni il mondo.
 

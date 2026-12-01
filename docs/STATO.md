@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronta da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3, provata nel visore). In prova: 0.5.0, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, sopra `scultura-vr`, pull request #4).
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronta da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3, provata nel visore). In prova: 0.5.1, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, sopra `scultura-vr`, pull request #4).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -43,9 +43,11 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - 0.4.0 [visore]: "mi sta piacendo molto". Richieste: icone di Blender e pannello ingrandibile con tutti i pennelli, raggio e forza sbagliati dopo aver rimpicciolito l'oggetto, pannello attaccato al polso, strumenti tipo Line Project con il controller come lama (0.5.0).
 - 0.5.0, incidente durante la verifica: Blender dell'utente caduto per i nomi dei pennelli letti con `bpy.data.temp_data()` (D20). Il file era salvato. Corretto: icone incluse nell'add-on.
 - 0.5.0, verifica nel Blender dell'utente dopo la correzione (con permesso, a passi, tutto rimosso alla fine): un'icona e poi i due pannelli (normale e "All brushes") disegnati senza errori; Line Project appiattisce il lato a destra della lama esattamente sul piano (0,3 ms), Line Trim lo taglia (18 ms, 10.242 vertici), Line Mask lo maschera (1 a destra, 0 a sinistra); raggio 4,95 cm per 5 cm chiesti su un oggetto a scala 0,5. Blender rimasto aperto, scena dell'utente intatta.
+- 0.5.0 [visore]: "con Line Project non vedo cosa sto facendo"; "con A non va indietro nello sculpting", dopo Line Project A non ha annullato solo quella azione. Causa: nessun tocco o taglio dalla VR era un passo di annulla (D21). Corretto in 0.5.1, con anteprima del taglio.
+- 0.5.1, verifica nel Blender dell'utente (con permesso, scena temporanea poi rimossa): tre tocchi = tre passi "Draw" nella cronologia; Ctrl+Z premuto dall'utente dopo Line Project ha tolto solo il taglio. Anteprima della lama non ancora vista (solo test).
 
 ## Non ancora provato
-- 0.5.0 nel visore: pannello attaccato al polso, icone e schede, raggio sugli oggetti scalati, strumenti a lama (`docs/PROVE.md`).
+- 0.5.1 nel visore: pannello attaccato al polso, icone e schede, raggio sugli oggetti scalati, strumenti a lama (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 

@@ -1,5 +1,11 @@
 # Novita'
 
+## 0.5.1
+Annulla che funziona e lama che mostra cosa taglia.
+
+- A non annullava la scultura: Blender non registra nella cronologia gli operatori chiamati da Python, a meno che la chiamata non lo chieda. I tocchi e i tagli della VR non diventavano passi di annulla, e A annullava passi vecchi che non c'entravano. Ora ogni tocco e ogni taglio e' un passo, e A annulla l'ultimo tratto o l'ultimo taglio.
+- La lama mostra dove taglia l'oggetto (sezione gialla, piena dove si vede e leggera attraverso la mesh) e quale parte cambiera' (spigoli rossi del riquadro dell'oggetto da quel lato).
+
 ## 0.5.0
 Pannello con le icone di Blender, attaccato al polso, e strumenti a lama.
 
