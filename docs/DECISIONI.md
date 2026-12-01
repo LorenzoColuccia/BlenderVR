@@ -44,3 +44,6 @@ Da valutare dopo le prove: vignettatura durante il volo se da' nausea.
 
 ## D14. Due mani: si scala l'oggetto, non il mondo (0.2.3)
 Richiesta dell'utente dopo la 0.2.2. Se una mano tiene degli oggetti e l'altra preme il grip nel vuoto (o sugli stessi oggetti), la seconda mano si unisce alla presa: trasformazione di similitudine dai due punti di presa iniziali ai due attuali, con scala uniforme = distanza attuale / distanza iniziale, rotazione minima che porta il vettore tra le mani iniziale su quello attuale (in 3D, senza rollio attorno all'asse tra le mani), traslazione del punto medio. Quando la seconda mano lascia, la prima continua da dove si trova l'oggetto, senza salti. Alla fine un solo comando `object.set_transforms` con posizione, rotazione e scala. Se la seconda mano tocca un altro oggetto, lo prende come presa separata. La presa del mondo a due mani resta per spostare e ruotare; la scala del mondo e' un'opzione ("Scale World", spenta).
+
+## D15. Priorita' alla scultura, numpy ammesso (2026-12-01)
+Scelta dell'utente. L'ordine diventa: esperimento di scultura, poi menu sul polso pensato per la scultura (pennello, raggio, forza), poi interfaccia e modellazione poligonale. numpy e' incluso in Blender e serve per i pennelli propri e per le misure; il nucleo puo' usarlo, ma i test del nucleo che lo richiedono devono installarlo anche in CI.

@@ -9,11 +9,11 @@ Esito: 10 prove su 10 nel visore (Steam Frame, 72 Hz), add-on a 0,11 ms per fram
 ## Fase 2: interazione di base
 - 0.2.0 (in prova): muoversi nella scena (presa del mondo con una e due mani: sposta, ruota, scala), rotazione a scatti, ritorno al punto di partenza; selezione con il grilletto e trascinamento a distanza; spostamento di tutta la selezione; annulla e ripeti dai controller; riquadri colorati sugli oggetti.
 - Da decidere dopo le prove: aggiungere oggetti alla selezione (oggi solo da Blender o dal menu che verra').
-- 0.3.0: primo menu sul polso, con testo disegnato nel visore.
+- 0.3.0 (dopo l'esperimento di scultura, pensato per i suoi comandi): primo menu sul polso, con testo disegnato nel visore.
 Traguardo: 30 minuti di lavoro senza nausea ne' frustrazione, frame stabili alla frequenza del visore.
 
-## Esperimento: scultura con i pennelli di Blender
-Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito atteso: si' o no, con misure. Se no: pennelli propri per la bozza (numpy) o patch in C++.
+## Esperimento: scultura con i pennelli di Blender (in corso, priorita' dell'utente)
+Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito atteso: si' o no, con misure. Se no: pennelli propri per la bozza (numpy) o patch in C++. Dal sorgente di Blender: in modalita' scultura i passi del tratto usano direttamente la posizione 3D che passiamo; il raggio in unita' di scena ("locked size" = SCENE) non dipende dalla vista; solo l'inizio del tratto controlla con il mouse 2D che si sia sopra la mesh.
 
 ## Fase 3: interfaccia VR
 Pannelli e menu radiali, testo, suggerimenti, inserimento numeri.
@@ -21,7 +21,8 @@ Pannelli e menu radiali, testo, suggerimenti, inserimento numeri.
 ## Fase 4: modellazione poligonale
 Primitive, modifica di vertici, spigoli e facce, estrusione, tagli ad anello, bevel, simmetria, aggancio, misure.
 
+## Decisioni prese
+- 2026-12-01: la scultura ha la priorita' sulla modellazione poligonale; numpy ammesso.
+
 ## Decisioni aperte
-- Priorita' tra modellazione poligonale e scultura.
-- Uso di numpy (incluso in Blender).
 - Nome dell'extension (il nome del repository resta BlenderVR).
