@@ -33,7 +33,7 @@ class SimilarityTests(unittest.TestCase):
 
 class NavigationToolTests(unittest.TestCase):
     def setUp(self):
-        self.make(grab_boost=0.0)
+        self.make(grab_boost=0.0, fly_speed=1.5)
 
     def make(self, **settings):
         self.nav = fakes.FakeNavigator()
@@ -76,6 +76,7 @@ class NavigationToolTests(unittest.TestCase):
         self.assertAlmostEqual(travel, hand, places=9)
 
     def test_two_hands_scale_and_turn(self):
+        self.make(grab_boost=0.0, scale_world=True)
         left, right = (-0.5, 0.0, 1.0), (0.5, 0.0, 1.0)
         self.step(0, self.rig.hand(left, squeeze=1.0), self.rig.hand(right, squeeze=1.0))
         anchors = dict(self.session.navigation.anchors)
@@ -87,7 +88,21 @@ class NavigationToolTests(unittest.TestCase):
         self.assertTrue(close(self.rig.world(left)[0], anchors["left"]))
         self.assertTrue(close(self.rig.world(right)[0], anchors["right"]))
 
+    def test_two_hands_without_world_scaling_move_and_turn_only(self):
+        left, right = (-0.5, 0.0, 1.0), (0.5, 0.0, 1.0)
+        self.step(0, self.rig.hand(left, squeeze=1.0), self.rig.hand(right, squeeze=1.0))
+        anchors = dict(self.session.navigation.anchors)
+        mid0 = mathx.lerp(anchors["left"], anchors["right"], 0.5)
+        left, right = (1.0, -1.0, 1.0), (1.0, 1.0, 1.0)
+        for t in range(1, 4):
+            self.step(t, self.rig.hand(left, squeeze=1.0), self.rig.hand(right, squeeze=1.0))
+        self.assertEqual(self.nav.sim[2], 1.0)
+        self.assertLess(mathx.q_angle(self.nav.sim[1], navigation.yaw(-math.pi / 2)), 1e-9)
+        mid = mathx.lerp(self.rig.world(left)[0], self.rig.world(right)[0], 0.5)
+        self.assertTrue(close(mid, mid0))
+
     def test_scale_is_clamped(self):
+        self.make(grab_boost=0.0, scale_world=True)
         self.nav.low_high = (0.25, 4.0)
         self.step(0, self.rig.hand((-0.1, 0, 1), squeeze=1.0), self.rig.hand((0.1, 0, 1), squeeze=1.0))
         self.step(1, self.rig.hand((-5.0, 0, 1), squeeze=1.0), self.rig.hand((5.0, 0, 1), squeeze=1.0))

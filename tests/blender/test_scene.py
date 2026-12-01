@@ -58,6 +58,13 @@ class SceneTests(unittest.TestCase):
         self.scene.undo_push("noop")
         self.scene.set_pose("Gone", ((1.0, 1.0, 1.0), mathx.IDENTITY_Q))
 
+    def test_transform_with_scale(self):
+        turn = mathx.q_from_axis_angle((0.0, 0.0, 1.0), 0.4)
+        self.scene.set_transform("Box", (1.0, 1.0, 1.0), turn, (2.0, 2.0, 2.0))
+        self.assertTrue(mathx.distance(self.scene.get_scale("Box"), (2.0, 2.0, 2.0)) < 1e-5)
+        self.assertLess(mathx.q_angle(self.scene.get_pose("Box")[1], turn), 1e-5)
+        self.scene.set_transform("Gone", (0.0, 0.0, 0.0), mathx.IDENTITY_Q, (1.0, 1.0, 1.0))
+
     def test_box_corners_in_world(self):
         corners = self.scene.box("Box")
         self.assertEqual(len(corners), 8)

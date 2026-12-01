@@ -1,5 +1,13 @@
 # Novita'
 
+## 0.2.3
+Scalare gli oggetti, non il mondo.
+
+- Tieni un oggetto con una mano e premi il grip con l'altra (nel vuoto o sullo stesso oggetto): allargando e stringendo le mani lo scali, ruotandole lo giri, muovendole lo sposti. Vale per tutta la selezione presa. Un solo passo di annulla ("VR Transform").
+- Il mondo con due mani ora si sposta e gira, ma non si scala piu'. Per riavere la scala del mondo: "Scale World" nel pannello.
+- Se con la seconda mano tocchi un altro oggetto, prendi quello (come prima).
+- Valori predefiniti presi dalle tue prove: Grab Boost 1,2 e Fly Speed 6,5.
+
 ## 0.2.2
 Muoversi piu' lontano.
 

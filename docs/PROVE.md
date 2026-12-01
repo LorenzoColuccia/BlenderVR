@@ -1,4 +1,4 @@
-# Cosa provare (0.2.2)
+# Cosa provare (0.2.3)
 
 Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine manda la registrazione (pannello > Copy Recording Path) o dimmi di leggerla da Blender.
 
@@ -10,7 +10,8 @@ Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine manda la reg
 3. Punta un oggetto: riquadro giallo? Premi il grilletto: diventa arancione (selezionato)? Tieni premuto e muovi il braccio: l'oggetto ti segue a distanza? Con lo stick su/giu', sempre tenendo il grilletto, si allontana e si avvicina?
 4. Tocca un oggetto con il controller e premi il grip: lo prendi in mano (verde)?
 5. Grip nel vuoto (nessun oggetto vicino): il raggio diventa viola e muovendo la mano trascini il mondo? Con un movimento lento il mondo segue la mano 1:1, con uno strappo veloce va piu' lontano? Prova anche "Grab Boost" a 0, 1 e 2 nel pannello: quale preferisci?
-6. Grip nel vuoto con tutte e due le mani: allargando e stringendo le mani il mondo si rimpicciolisce e si ingrandisce? Ruotando le mani gira? Il mondo resta "attaccato" alle mani o scivola?
+6. Grip nel vuoto con tutte e due le mani: il mondo si sposta e gira, ma non cambia scala?
+6b. Prendi un oggetto con il grip, poi premi il grip anche con l'altra mano nel vuoto: allargando e stringendo le mani l'oggetto si scala? Ruotandole gira? Lasciando la seconda mano continua a seguire la prima senza salti? Ctrl+Z (o A) annulla tutto in un passo?
 7. Stick destro a destra o a sinistra: giri di 30 gradi, una sola volta per ogni spinta?
 7b. Stick sinistro: voli nella direzione in cui punta il controller sinistro, e di lato? La velocita' ("Fly Speed") va bene? Nausea?
 8. Click dello stick: torni al punto di partenza e alla scala normale?

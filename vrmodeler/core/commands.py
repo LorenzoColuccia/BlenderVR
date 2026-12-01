@@ -57,6 +57,11 @@ def set_poses(scene, items):
         scene.set_pose(name, (tuple(loc), tuple(rot)))
 
 
+def set_transforms(scene, items):
+    for name, loc, rot, scale in items:
+        scene.set_transform(name, tuple(loc), tuple(rot), tuple(scale))
+
+
 def select_only(scene, name):
     scene.select_only(name)
 
@@ -67,5 +72,7 @@ def select_none(scene):
 
 def register_builtin(commands):
     commands.register("object.set_poses", set_poses, params=("items",), label="VR Move")
+    commands.register("object.set_transforms", set_transforms, params=("items",),
+                      label="VR Transform")
     commands.register("select.only", select_only, params=("name",), label="VR Select")
     commands.register("select.none", select_none, label="VR Deselect")

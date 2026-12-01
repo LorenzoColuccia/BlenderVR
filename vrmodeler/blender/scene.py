@@ -29,6 +29,15 @@ class BlenderScene:
         scale = obj.matrix_world.to_scale()
         obj.matrix_world = Matrix.LocRotScale(Vector(pose[0]), Quaternion(pose[1]), scale)
 
+    def get_scale(self, name):
+        return tuple(bpy.data.objects[name].matrix_world.to_scale())
+
+    def set_transform(self, name, loc, rot, scale):
+        obj = bpy.data.objects.get(name)
+        if obj is None:
+            return
+        obj.matrix_world = Matrix.LocRotScale(Vector(loc), Quaternion(rot), Vector(scale))
+
     def nearest(self, point, radius):
         point = Vector(point)
         best = None

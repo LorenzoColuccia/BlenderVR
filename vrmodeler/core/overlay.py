@@ -78,6 +78,8 @@ def hud_lines(view):
                          + (f" +{len(names) - 3}" if len(names) > 3 else ""))
         elif side in view["ray"] or side in view["near"]:
             lines.append(f"{side}: pointing {view['near'].get(side) or view['ray'].get(side)}")
+    for side, ratio in view.get("scaling", {}).items():
+        lines.append(f"{side}: scaling x{ratio:.2f}")
     if view["errors"]:
         lines.append(f"errors: {view['errors']}  last: {view['last_error'][:80]}")
     if view["kind"] == "sim":

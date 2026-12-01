@@ -105,6 +105,19 @@ def q_from_axes(x_axis, y_axis, z_axis):
     return q_normalize(q)
 
 
+def q_between(a, b):
+    a = normalize(a)
+    b = normalize(b)
+    d = dot(a, b)
+    if d < -0.999999:
+        axis = cross((1.0, 0.0, 0.0), a)
+        if length(axis) < 1e-6:
+            axis = cross((0.0, 1.0, 0.0), a)
+        return q_from_axis_angle(axis, math.pi)
+    c = cross(a, b)
+    return q_normalize((1.0 + d, c[0], c[1], c[2]))
+
+
 def q_look(forward, up=(0.0, 0.0, 1.0)):
     z_axis = normalize(mul(forward, -1.0))
     x_axis = cross(up, z_axis)

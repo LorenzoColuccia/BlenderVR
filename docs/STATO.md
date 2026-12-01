@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01, versione 0.2.2 in prova (fase 2, prima parte). Versione stabile: 0.1.0.
+Aggiornato: 2026-12-01, versione 0.2.3 in prova (fase 2, prima parte). Versione stabile: 0.1.0.
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -9,7 +9,7 @@ Aggiornato: 2026-12-01, versione 0.2.2 in prova (fase 2, prima parte). Versione 
 - Strumenti di sviluppo: `tools/run_tests.py`, `tools/check.py`, `tools/build.py`, `tools/replay.py`.
 
 ## Provato
-- [test] 70 test del nucleo (0.2.2) con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
+- [test] 77 test del nucleo (0.2.3) con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
 - [headless] 17 test (0.2.0); in 0.1.0 erano 15 con Blender 5.2.5 LTS e 5.3.0 come modulo Python: scena, simulatore pilotato da codice, registrazione e riproduzione che riporta l'oggetto nella stessa posizione, errori contati, installazione dello ZIP come extension.
 - [headless] L'API XR di Python e' identica in 5.2.5 e 5.3.0 (stesse firme).
 
@@ -23,6 +23,9 @@ Aggiornato: 2026-12-01, versione 0.2.2 in prova (fase 2, prima parte). Versione 
 - A (annulla) faceva chiudere Blender: corretto in 0.2.1 (D12).
 - Presa del mondo: corretta nei numeri ma "si muove poco all'inizio": in 0.2.2 accelerazione della presa e volo con lo stick sinistro (D13).
 - Selezione, trascinamento, presa da vicino, scala a due mani: usati nelle registrazioni senza errori; nessun riscontro esplicito.
+
+## Prova della 0.2.2 [visore]
+- L'utente tiene Grab Boost 1,18 e Fly Speed 6,63 e chiede di scalare gli oggetti invece del mondo: fatto in 0.2.3 (D14).
 
 ## Non ancora provato
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).

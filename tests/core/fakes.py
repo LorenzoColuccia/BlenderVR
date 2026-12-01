@@ -17,13 +17,21 @@ class FakeScene:
         self.selection = []
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
-        self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius}
+        self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
+                              "scale": (1.0, 1.0, 1.0)}
 
     def get_pose(self, name):
         return self.objects[name]["pose"]
 
     def set_pose(self, name, pose):
         self.objects[name]["pose"] = (tuple(pose[0]), tuple(pose[1]))
+
+    def get_scale(self, name):
+        return self.objects[name]["scale"]
+
+    def set_transform(self, name, loc, rot, scale):
+        self.objects[name]["pose"] = (tuple(loc), tuple(rot))
+        self.objects[name]["scale"] = tuple(scale)
 
     def nearest(self, point, radius):
         best = None

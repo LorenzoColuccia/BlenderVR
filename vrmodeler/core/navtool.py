@@ -25,12 +25,14 @@ def stick_curve(value):
 
 
 class NavigationTool:
-    def __init__(self, navigator, haptics=None, boost=1.0, fly_speed=1.5, busy=None):
+    def __init__(self, navigator, haptics=None, boost=1.0, fly_speed=1.5, busy=None,
+                 scale_world=False):
         self.navigator = navigator
         self.haptics = haptics
         self.boost = boost
         self.fly_speed = fly_speed
         self.busy = busy or (lambda side: False)
+        self.scale_world = scale_world
         self.anchors = {}
         self.armed = True
         self.home = None
@@ -85,9 +87,9 @@ class NavigationTool:
         if len(held) == 2:
             low, high = self.navigator.limits()
             scale = current[2]
+            limits = (low / scale, high / scale) if self.scale_world else (1.0, 1.0)
             return two_hands(self.anchors["left"], self.anchors["right"],
-                             frame.left.grip[0], frame.right.grip[0],
-                             low / scale, high / scale)
+                             frame.left.grip[0], frame.right.grip[0], *limits)
         return None
 
     def turn_delta(self, frame):

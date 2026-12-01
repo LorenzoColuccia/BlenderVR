@@ -10,7 +10,7 @@ from .perf import FrameStats
 
 MAX_ERRORS_IN_A_ROW = 20
 MAX_SELECTED_BOXES = 32
-DEFAULT_SETTINGS = {"grab_boost": 1.0, "fly_speed": 1.5}
+DEFAULT_SETTINGS = {"grab_boost": 1.2, "fly_speed": 6.5, "scale_world": False}
 
 
 class Session:
@@ -28,7 +28,8 @@ class Session:
         self.navigation = NavigationTool(navigator, haptics,
                                          boost=self.settings["grab_boost"],
                                          fly_speed=self.settings["fly_speed"],
-                                         busy=lambda side: side in self.grab.held)
+                                         busy=lambda side: side in self.grab.held,
+                                         scale_world=self.settings["scale_world"])
         self.tools = [self.undo_watch, self.grab, self.navigation]
         self.stats = FrameStats()
         self.last_frame = None
