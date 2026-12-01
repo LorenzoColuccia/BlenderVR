@@ -9,8 +9,8 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - Strumenti di sviluppo: `tools/run_tests.py`, `tools/check.py`, `tools/build.py`, `tools/replay.py`.
 
 ## Provato
-- [test] 89 test del nucleo (0.3.0), compresi scultura e registro di annulla con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
-- [headless] 17 test (0.2.0); in 0.1.0 erano 15 con Blender 5.2.5 LTS e 5.3.0 come modulo Python: scena, simulatore pilotato da codice, registrazione e riproduzione che riporta l'oggetto nella stessa posizione, errori contati, installazione dello ZIP come extension.
+- [test] 89 test del nucleo con Python 3.11 e 3.13 (0.3.0), compresi navigazione su un modello del visore, scultura e registro di annulla.
+- [headless] 22 test con Blender 5.2.5 come modulo Python (0.3.0): scena, simulatore pilotato da codice, registrazione e riproduzione, errori contati, installazione dello ZIP come extension, ponte di scultura (in background non scolpisce, D17). In 0.1.0 provati anche con 5.3.0.
 - [headless] L'API XR di Python e' identica in 5.2.5 e 5.3.0 (stesse firme).
 
 ## Provato dall'utente (2026-12-01, Steam Frame via chiavetta, Windows, Blender 5.2.0)
@@ -32,6 +32,7 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - Annulla/ripeti con A/B dopo la correzione: non risulta dalle registrazioni (Blender li esegue da se'), da confermare a voce.
 
 ## Non ancora provato
+- 0.3.0: scultura dal visore, vista del PC allineata, annulla di un tratto intero con A (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 
