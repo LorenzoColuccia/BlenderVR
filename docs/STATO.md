@@ -12,19 +12,20 @@ Aggiornato: 2026-12-01, versione 0.1.0 (fase 1, fondamenta).
 - [headless] 15 test con Blender 5.2.5 LTS e 5.3.0 come modulo Python: scena, simulatore pilotato da codice, registrazione e riproduzione che riporta l'oggetto nella stessa posizione, errori contati, installazione dello ZIP come extension.
 - [headless] L'API XR di Python e' identica in 5.2.5 e 5.3.0 (stesse firme).
 
+## Provato dall'utente (2026-12-01, Steam Frame via chiavetta, Windows, Blender 5.2.0)
+- [visore] Tutte le 10 prove di `docs/PROVE.md` riuscite: pannello, simulatore, annulla, replay, sessione VR, raggio in avanti dalla punta dei controller, presa a distanza e da vicino, vibrazione, annulla dopo la sessione.
+- [visore] Dalle registrazioni (3 sessioni VR, 87-159 s): circa 71,5 fps costanti, intervallo mediano 13,9 ms, p95 15,3-15,8 ms. Il lavoro dell'add-on costa 0,11 ms per frame in media (massimo 1-3 ms). Zero errori.
+- Il ritmo di 13,9 ms corrisponde a 72 Hz: quasi certamente la frequenza impostata in SteamVR per il Frame. Conferma l'ipotesi D3 (il ciclo e' scandito dai frame del visore). Da verificare con SteamVR a 90 Hz.
+- Il testo con fps e tempi compare solo sul monitor, non nel visore (previsto: il testo in VR arriva con la fase 3).
+
 ## Non ancora provato
-- Sessione VR vera, controller del Frame, vibrazione.
-- Disegno dei raggi e del riquadro (serve una GPU: in background non si disegna).
-- Simulatore con mouse e tastiera veri, pannello disegnato.
-- Se il ciclo per frame va davvero a 90 Hz in VR: lo diranno gli fps nelle registrazioni.
+- Frequenze del visore diverse da 72 Hz; scene pesanti.
 
 ## Prossimi passi
-1. Prove dell'utente con `docs/PROVE.md`.
-2. Correzioni dalle registrazioni.
-3. Fase 2: navigazione (muovere, ruotare e scalare il mondo con due mani), selezione migliore, menu sul polso.
+1. Pubblicazione su GitHub (https://github.com/LorenzoColuccia/BlenderVR), test automatici su GitHub, release 0.1.0.
+2. Fase 2: navigazione (muovere, ruotare e scalare il mondo con due mani), selezione migliore, menu sul polso.
 
 ## Decisioni aperte (chiedere all'utente)
 - Uso principale e tre differenze da Freebird.
 - Nome definitivo.
-- Repository su GitHub: lo crea l'utente o lo preparo io.
 - Conferma delle regole in `AGENTS.md`.
