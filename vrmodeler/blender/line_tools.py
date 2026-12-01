@@ -4,8 +4,9 @@ from mathutils import Quaternion, Vector
 from ..core import mathx
 from .sculpt_bridge import view3d
 
-OPERATORS = {"line_project": "project_line_gesture", "line_trim": "trim_line_gesture",
-             "line_mask": "mask_line_gesture"}
+OPERATORS = {"line_project": ("sculpt", "project_line_gesture"),
+             "line_trim": ("sculpt", "trim_line_gesture"),
+             "line_mask": ("paint", "mask_line_gesture")}
 
 
 def aim_view(rv3d, origin, forward, up):
@@ -18,9 +19,9 @@ def aim_view(rv3d, origin, forward, up):
 
 
 def apply(tool, origin, forward, up):
-    name = OPERATORS.get(tool)
+    spec = OPERATORS.get(tool)
     found = view3d()
-    if name is None or found is None:
+    if spec is None or found is None:
         return False
     window, area, region = found
     rv3d = area.spaces.active.region_3d
@@ -30,7 +31,7 @@ def apply(tool, origin, forward, up):
     try:
         aim_view(rv3d, origin, forward, up)
         x = region.width // 2
-        operator = getattr(bpy.ops.sculpt, name)
+        operator = getattr(getattr(bpy.ops, spec[0]), spec[1])
         with bpy.context.temp_override(window=window, area=area, region=region):
             if operator.poll():
                 result = operator(xstart=x, xend=x, ystart=region.height // 4,
