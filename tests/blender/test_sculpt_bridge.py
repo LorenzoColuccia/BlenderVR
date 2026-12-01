@@ -26,6 +26,14 @@ class SculptBridgeTests(unittest.TestCase):
         self.assertEqual(scene.sculpt_target(), "Box")
         bpy.ops.object.mode_set(mode="OBJECT")
 
+    def test_hit_distance_on_the_sculpt_object(self):
+        scene = BlenderScene()
+        self.assertIsNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)))
+        bpy.ops.object.mode_set(mode="SCULPT")
+        self.assertAlmostEqual(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)), 2.5, places=5)
+        self.assertIsNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, -1.0, 0.0)))
+        bpy.ops.object.mode_set(mode="OBJECT")
+
     def test_without_a_window_dabs_fail_safely_and_settings_come_back(self):
         prefs = bpy.context.preferences.edit
         prefs.undo_steps = 32

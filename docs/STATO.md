@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.0, scultura in VR (ramo `scultura-vr`).
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.1, scultura in VR (ramo `scultura-vr`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -31,8 +31,12 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - L'utente: "perfetto". Registrazione di 93 s: 10 trasformazioni a due mani (scala degli oggetti), 8 spostamenti, 0 errori, circa 142 fps (p95 7,3 ms), add-on 0,14 ms per frame. Le preferenze sono rimaste dopo la reinstallazione.
 - Annulla/ripeti con A/B dopo la correzione: non risulta dalle registrazioni (Blender li esegue da se'), da confermare a voce.
 
+## Prova della 0.3.0 [visore] e verifica della 0.3.1
+- 0.3.0: "premere il grilletto non fa nulla". Registrazione: 73 tratti, 1.299 tocchi eseguiti da Blender, nessuno fallito, ma la punta era quasi sempre lontana dalla superficie. Corretto in 0.3.1 (D17).
+- 0.3.1, verifica nel Blender dell'utente (con permesso, scena temporanea, codice nuovo caricato al volo, senza visore): raggio sulla sfera trovato a 1,0 m, 30 tocchi su 30 riusciti, mesh deformata (pennello Draw, 3 cm, sfera da 10.242 vertici), vista e pennello rimessi come prima.
+
 ## Non ancora provato
-- 0.3.0: scultura dal visore, vista del PC allineata, annulla di un tratto intero con A (`docs/PROVE.md`).
+- 0.3.1 nel visore: scultura con il raggio, annulla di un tratto intero con A, pennelli che trascinano (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 

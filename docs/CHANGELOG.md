@@ -1,5 +1,12 @@
 # Novita'
 
+## 0.3.1
+Scultura che tocca davvero la superficie.
+
+- Nella 0.3.0 il pennello era un punto 6 cm davanti al controller: dalla registrazione era quasi sempre a piu' di 10 cm dalla superficie (solo 80 frame su 8.647 a portata), quindi non scolpiva nulla. Ora il pennello va dove il raggio del controller colpisce la mesh, come il mouse sul PC: la sfera si appoggia sulla superficie (bianca), diventa rossa mentre scolpisci, grigia se il raggio non colpisce l'oggetto.
+- Il punto esatto lo calcola Blender per ogni tocco (stessa ricerca della superficie che usa con il mouse).
+- Raggio iniziale 5 cm.
+
 ## 0.3.0
 Scultura in VR, prototipo.
 

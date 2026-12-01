@@ -60,7 +60,7 @@ class OverlayTests(unittest.TestCase):
 
     def test_brush_circles(self):
         v = view()
-        v["brushes"] = [((0.0, 0.0, 0.0), 0.5, True)]
+        v["brushes"] = [((0.0, 0.0, 0.0), 0.5, "active")]
         v["sculpt"] = {"radius_cm": 3.0, "strokes": 2, "dabs": 40, "failed": 1}
         color, coords = overlay.segments(v)[1]
         self.assertEqual(color, overlay.COLORS["brush_active"])

@@ -45,6 +45,21 @@ class SculptBridge:
             return None
         return obj.name
 
+    def hit(self, origin, direction):
+        name = self.target()
+        if name is None:
+            return None
+        obj = bpy.data.objects[name]
+        world = obj.matrix_world
+        inverse = world.inverted_safe()
+        local_origin = inverse @ Vector(origin)
+        local_direction = (inverse.to_3x3() @ Vector(direction)).normalized()
+        found, location, _, _ = obj.ray_cast(local_origin, local_direction,
+                                             depsgraph=bpy.context.evaluated_depsgraph_get())
+        if not found:
+            return None
+        return (world @ location - Vector(origin)).length
+
     def paint(self):
         return bpy.context.scene.tool_settings.sculpt
 
@@ -68,8 +83,8 @@ class SculptBridge:
             self.saved_undo = prefs.undo_steps
             prefs.undo_steps = UNDO_STEPS
 
-    def look_at(self, rv3d, eye, tip):
-        direction = mathx.sub(tip, eye)
+    def look_at(self, rv3d, origin, tip):
+        direction = mathx.sub(tip, origin)
         if mathx.length(direction) > 1e-6:
             rv3d.view_rotation = Quaternion(mathx.q_look(mathx.normalize(direction)))
         rv3d.view_location = tip
@@ -77,7 +92,7 @@ class SculptBridge:
         rv3d.view_perspective = "PERSP"
         rv3d.update()
 
-    def dab(self, points, pressure, radius, eye):
+    def dab(self, points, pressure, radius, origin):
         found = view3d()
         paint = self.paint()
         if found is None or paint is None or paint.brush is None:
@@ -88,12 +103,13 @@ class SculptBridge:
         brush.unprojected_size = radius * 2.0
         paint.unified_paint_settings.unprojected_size = radius * 2.0
         if self.align_view:
-            self.look_at(rv3d, eye, points[-1])
+            self.look_at(rv3d, origin, points[-1])
         if brush.sculpt_brush_type not in DRAG_TYPES:
             points = points[-1:]
         elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]
         with bpy.context.temp_override(window=window, area=area, region=region):
-            result = bpy.ops.sculpt.brush_stroke(stroke=elements, mode="NORMAL")
+            result = bpy.ops.sculpt.brush_stroke(stroke=elements, mode="NORMAL",
+                                                 override_location=True)
         return "FINISHED" in result
 
     def end(self):

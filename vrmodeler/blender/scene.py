@@ -21,11 +21,14 @@ class BlenderScene:
     def sculpt_target(self):
         return self.bridge.target()
 
+    def sculpt_hit(self, origin, direction):
+        return self.bridge.hit(origin, direction)
+
     def sculpt_begin(self):
         self.bridge.begin()
 
-    def sculpt_dab(self, points, pressure, radius, eye):
-        return self.bridge.dab(points, pressure, radius, eye)
+    def sculpt_dab(self, points, pressure, radius, origin):
+        return self.bridge.dab(points, pressure, radius, origin)
 
     def sculpt_end(self):
         self.bridge.end()

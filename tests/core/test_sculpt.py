@@ -9,8 +9,8 @@ from vrmodeler.core.undolog import UndoLog
 DOWN = mathx.q_look((0.0, 0.0, -1.0), up=(0.0, 1.0, 0.0))
 
 
-def pen(x, trigger=0.0, stick=(0.0, 0.0)):
-    return fakes.hand_at((x, 0.0, 1.0), rot=DOWN, trigger=trigger, stick=stick)
+def pen(x, trigger=0.0, stick=(0.0, 0.0), rot=DOWN):
+    return fakes.hand_at((x, 0.0, 1.0), rot=rot, trigger=trigger, stick=stick)
 
 
 class UndoLogTests(unittest.TestCase):
@@ -41,6 +41,7 @@ class SculptToolTests(unittest.TestCase):
         self.scene = fakes.FakeScene()
         self.scene.add("Blob", (0.0, 0.0, 0.0), radius=1.0)
         self.scene.sculpt_object = "Blob"
+        self.scene.hit_distance = 0.5
         self.notes = []
         self.session = Session(self.scene)
         self.session.sculpt.note = lambda kind, data: self.notes.append((kind, data))
@@ -48,26 +49,38 @@ class SculptToolTests(unittest.TestCase):
     def step(self, t, right=None, left=None):
         return self.session.step(fakes.frame(t, right=right, left=left))
 
-    def test_stroke_dabs_with_spacing_and_one_undo_entry(self):
+    def test_stroke_on_the_ray_hit_with_spacing_and_one_undo_entry(self):
         spacing = sculpt.SPACING * self.session.sculpt.radius
-        self.step(0, pen(0.0, trigger=0.8))
+        self.step(0, pen(0.0))
+        self.assertEqual(self.session.view()["brushes"][0][2], "ready")
+        self.step(1, pen(0.0, trigger=0.8))
         self.assertEqual(self.scene.sculpt_calls, ["begin"])
+        points, _, _, origin = self.scene.dabs[0]
+        self.assertTrue(mathx.distance(points[-1], (0.0, 0.0, 0.5)) < 1e-9)
+        self.assertEqual(origin, (0.0, 0.0, 1.0))
+        self.scene.hit_distance = 5.0
+        self.step(2, pen(spacing * 0.5, trigger=0.8))
         self.assertEqual(len(self.scene.dabs), 1)
-        tip = self.scene.dabs[0][0][0]
-        self.assertTrue(mathx.distance(tip, (0.0, 0.0, 1.0 - sculpt.TIP)) < 1e-9)
-        self.step(1, pen(spacing * 0.5, trigger=0.8))
-        self.assertEqual(len(self.scene.dabs), 1)
-        self.step(2, pen(spacing * 1.5, trigger=0.9))
+        self.step(3, pen(spacing * 1.5, trigger=0.9))
         self.assertEqual(len(self.scene.dabs), 2)
         points, pressure, radius, _ = self.scene.dabs[1]
-        self.assertTrue(mathx.distance(points[0], tip) < 1e-9)
+        self.assertTrue(mathx.distance(points[1], (spacing * 1.5, 0.0, 0.5)) < 1e-9)
         self.assertAlmostEqual(pressure, 0.9)
         self.assertAlmostEqual(radius, self.session.sculpt.radius)
-        self.step(3, pen(spacing * 1.5))
+        self.step(4, pen(spacing * 1.5))
         self.assertEqual(self.scene.sculpt_calls, ["begin", "end"])
         self.assertEqual(self.session.undo_log.last(), ("stroke", 2))
         self.assertEqual(self.notes, [("stroke", {"hand": "right", "dabs": 2, "failed": 0})])
         self.assertEqual(self.scene.selection, [])
+        self.step(5, pen(0.0))
+        self.assertTrue(mathx.distance(self.session.view()["brushes"][0][0], (0.0, 0.0, -4.0)) < 1e-9)
+
+    def test_miss_shows_default_reach(self):
+        self.scene.hit_distance = None
+        self.step(0, pen(0.0))
+        center, _, state = self.session.view()["brushes"][0]
+        self.assertEqual(state, "miss")
+        self.assertTrue(mathx.distance(center, (0.0, 0.0, 1.0 - sculpt.DEFAULT_REACH)) < 1e-9)
 
     def test_failed_dabs_are_not_undo_steps(self):
         self.scene.dab_ok = False
@@ -112,11 +125,9 @@ class SculptToolTests(unittest.TestCase):
         self.assertEqual(self.scene.sculpt_calls, ["begin", "end"])
         self.assertEqual(self.session.sculpt.view(), {"brushes": [], "sculpt": None})
 
-    def test_view_shows_brush(self):
+    def test_active_brush_state(self):
         self.step(0, pen(0.0, trigger=1.0))
-        brushes = self.session.view()["brushes"]
-        self.assertEqual(len(brushes), 1)
-        self.assertTrue(brushes[0][2])
+        self.assertEqual(self.session.view()["brushes"][0][2], "active")
 
     def test_commands_add_undo_steps(self):
         self.scene.sculpt_object = None

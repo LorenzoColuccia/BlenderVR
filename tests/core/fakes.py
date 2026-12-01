@@ -19,6 +19,7 @@ class FakeScene:
         self.dabs = []
         self.sculpt_calls = []
         self.dab_ok = True
+        self.hit_distance = None
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -77,6 +78,9 @@ class FakeScene:
 
     def sculpt_target(self):
         return self.sculpt_object
+
+    def sculpt_hit(self, origin, direction):
+        return self.hit_distance
 
     def sculpt_begin(self):
         self.sculpt_calls.append("begin")

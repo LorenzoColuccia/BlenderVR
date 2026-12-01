@@ -31,7 +31,7 @@ Metti un oggetto in modalita' scultura sul PC (Ctrl+Tab) e scegli il pennello in
 
 | Comando | Cosa fa |
 |---|---|
-| Grilletto | Scolpisci con il pennello attivo, nel punto 6 cm davanti al controller (sfera) |
+| Grilletto | Scolpisci con il pennello attivo dove il raggio del controller colpisce la mesh (sfera bianca; rossa mentre scolpisci, grigia se manchi l'oggetto) |
 | Stick destro su/giu' | Raggio del pennello |
 | A / B | Annulla / ripeti l'ultimo tratto intero |
 | Grip | Afferri il mondo (gli oggetti non si prendono in scultura) |

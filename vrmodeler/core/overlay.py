@@ -11,8 +11,9 @@ COLORS = {
     "held": (0.3, 1.0, 0.45, 1.0),
     "world": (0.85, 0.5, 1.0, 1.0),
     "selected": (1.0, 0.55, 0.15, 0.9),
-    "brush": (0.9, 0.9, 0.95, 0.8),
+    "brush_ready": (0.95, 0.95, 1.0, 0.9),
     "brush_active": (1.0, 0.35, 0.35, 1.0),
+    "brush_miss": (0.55, 0.55, 0.6, 0.5),
 }
 CIRCLE_SEGMENTS = 24
 BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
@@ -81,8 +82,8 @@ def segments(view):
     for state, corners in view.get("boxes", ()):
         if corners:
             out.append((COLORS[state], box_lines(corners)))
-    for center, radius, active in view.get("brushes", ()):
-        out.append((COLORS["brush_active" if active else "brush"], brush_lines(center, radius)))
+    for center, radius, state in view.get("brushes", ()):
+        out.append((COLORS["brush_" + state], brush_lines(center, radius)))
     return out
 
 

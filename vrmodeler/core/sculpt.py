@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from . import mathx
 from .inputs import HANDS
 
-TIP = 0.06
-SPACING = 0.15
+DEFAULT_REACH = 0.5
+SPACING = 0.25
 MIN_RADIUS = 0.003
 MAX_RADIUS = 0.5
 RADIUS_RATE = 1.2
@@ -17,21 +17,23 @@ MIN_PRESSURE = 0.05
 @dataclass
 class Stroke:
     last: tuple
+    reach: float
     dabs: int = 0
     failed: int = 0
 
 
-def brush_tip(hand, scale):
-    return mathx.add(hand.aim[0], mathx.mul(mathx.pose_forward(hand.aim), TIP * scale))
+def ray_point(hand, reach):
+    return mathx.add(hand.aim[0], mathx.mul(mathx.pose_forward(hand.aim), reach))
 
 
 class SculptTool:
-    def __init__(self, scene, log, note=None, radius=0.03):
+    def __init__(self, scene, log, note=None, radius=0.05):
         self.scene = scene
         self.log = log
         self.note = note
         self.radius = radius
         self.strokes = {}
+        self.reach = {}
         self.tips = {}
         self.scale = 1.0
         self.last_t = None
@@ -48,9 +50,11 @@ class SculptTool:
         self.scale = frame.scale()
         if not self.active():
             self.tips.clear()
+            self.reach.clear()
             for side in list(self.strokes):
                 self.end(side)
             return events
+        self.aim(frame)
         rest = []
         for event in events:
             if event.button != "trigger":
@@ -60,14 +64,28 @@ class SculptTool:
             elif not event.pressed and event.hand in self.strokes:
                 self.end(event.hand)
         self.resize(frame.hand(RADIUS_HAND), dt)
-        self.tips = {side: brush_tip(frame.hand(side), self.scale)
-                     for side in HANDS if frame.hand(side).active}
         for side, stroke in list(self.strokes.items()):
-            tip = self.tips.get(side)
-            if tip is not None and mathx.distance(tip, stroke.last) >= SPACING * self.world_radius():
+            tip = ray_point(frame.hand(side), stroke.reach)
+            self.tips[side] = tip
+            if mathx.distance(tip, stroke.last) >= SPACING * self.world_radius():
                 self.dab(frame, side, [stroke.last, tip])
                 stroke.last = tip
         return rest
+
+    def aim(self, frame):
+        self.tips = {}
+        for side in HANDS:
+            hand = frame.hand(side)
+            if not hand.active:
+                self.reach.pop(side, None)
+                continue
+            if side not in self.strokes:
+                hit = self.scene.sculpt_hit(hand.aim[0], mathx.pose_forward(hand.aim))
+                if hit is None:
+                    self.reach.pop(side, None)
+                else:
+                    self.reach[side] = hit
+            self.tips[side] = ray_point(hand, self.reach.get(side, DEFAULT_REACH * self.scale))
 
     def world_radius(self):
         return self.radius * self.scale
@@ -81,13 +99,15 @@ class SculptTool:
     def begin(self, frame, side):
         if not self.strokes:
             self.scene.sculpt_begin()
-        tip = brush_tip(frame.hand(side), self.scale)
-        self.strokes[side] = Stroke(last=tip)
+        reach = self.reach.get(side, DEFAULT_REACH * self.scale)
+        tip = ray_point(frame.hand(side), reach)
+        self.strokes[side] = Stroke(last=tip, reach=reach)
         self.dab(frame, side, [tip, tip])
 
     def dab(self, frame, side, points):
-        pressure = max(MIN_PRESSURE, frame.hand(side).trigger)
-        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), frame.head[0])
+        hand = frame.hand(side)
+        pressure = max(MIN_PRESSURE, hand.trigger)
+        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), hand.aim[0])
         stroke = self.strokes[side]
         if ok:
             stroke.dabs += 1
@@ -109,10 +129,15 @@ class SculptTool:
         for side in list(self.strokes):
             self.end(side)
 
+    def state(self, side):
+        if side in self.strokes:
+            return "active"
+        return "ready" if side in self.reach else "miss"
+
     def view(self):
         if not self.tips:
             return {"brushes": [], "sculpt": None}
-        brushes = [(tip, self.world_radius(), side in self.strokes) for side, tip in self.tips.items()]
+        brushes = [(tip, self.world_radius(), self.state(side)) for side, tip in self.tips.items()]
         return {
             "brushes": brushes,
             "sculpt": {"radius_cm": self.radius * 100.0, "strokes": self.stroke_count,
