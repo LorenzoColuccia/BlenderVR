@@ -32,6 +32,7 @@ def header(kind, scene):
         "blender": bpy.app.version_string,
         "file": bpy.data.filepath,
         "created": datetime.datetime.now().isoformat(timespec="seconds"),
+        "settings": settings(),
         "scene": scene.snapshot(),
     }
 
@@ -39,6 +40,13 @@ def header(kind, scene):
 def preferences():
     addon = bpy.context.preferences.addons.get(ROOT)
     return None if addon is None else addon.preferences
+
+
+def settings():
+    prefs = preferences()
+    if prefs is None:
+        return {}
+    return {"grab_boost": prefs.grab_boost, "fly_speed": prefs.fly_speed}
 
 
 def record_enabled():

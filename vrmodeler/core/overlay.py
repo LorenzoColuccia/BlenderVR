@@ -69,7 +69,8 @@ def hud_lines(view):
     ]
     if view.get("nav_scale") is not None:
         hands = ", ".join(view.get("world_hands", ())) or "none"
-        lines.append(f"navigation scale {view['nav_scale']:.3f}  |  world held by: {hands}")
+        lines.append(f"navigation scale {view['nav_scale']:.3f}  |  world held by: {hands}"
+                     f"  |  grab gain {view.get('grab_gain', 1.0):.1f}")
     for side in HANDS:
         if side in view["held"]:
             names = view["held"][side]

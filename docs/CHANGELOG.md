@@ -5,6 +5,9 @@ Correzioni dopo la prima prova della 0.2.0.
 
 - A e B (annulla e ripeti) facevano chiudere Blender: l'annulla veniva chiamato da un timer Python, e Blender subito dopo usava dati della scena non piu' validi. Ora A e B passano dal sistema di azioni VR di Blender, che gestisce l'annulla in modo sicuro. Se tieni un oggetto quando premi A o B, la presa si interrompe.
 - Nel simulatore annulla e ripeti si fanno con Ctrl+Z e Ctrl+Shift+Z.
+- Afferrare il mondo con una mano spostava troppo poco all'inizio: ora i movimenti veloci portano piu' lontano (fino a 6 volte), quelli lenti restano 1:1. Regolabile con "Grab Boost" nel pannello (0 = sempre 1:1).
+- Stick sinistro: si vola avanti e indietro dove punta il controller sinistro, e di lato. Velocita' in "Fly Speed", in proporzione alla scala del mondo.
+- La rotazione a scatti ora e' solo sullo stick destro.
 
 ## 0.2.0
 Fase 2, prima parte: muoversi nella scena e selezionare.

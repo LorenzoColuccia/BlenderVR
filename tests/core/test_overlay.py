@@ -63,7 +63,7 @@ class OverlayTests(unittest.TestCase):
         lines = overlay.hud_lines(view(held=held, errors=2, progress=0.5, nav_scale=0.5,
                                        world=["left"]))
         self.assertIn("right: holding A, B, C +2", lines)
-        self.assertIn("navigation scale 0.500  |  world held by: left", lines)
+        self.assertIn("navigation scale 0.500  |  world held by: left  |  grab gain 1.0", lines)
         self.assertTrue(any(line.startswith("errors: 2") for line in lines))
         self.assertIn("replay 50%", lines)
         self.assertEqual(lines[-4:-1], list(overlay.SIM_HELP))

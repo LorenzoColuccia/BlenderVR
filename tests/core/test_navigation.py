@@ -2,7 +2,7 @@ import math
 import unittest
 
 import fakes
-from vrmodeler.core import mathx, navigation
+from vrmodeler.core import mathx, navigation, navtool
 from vrmodeler.core.session import Session
 
 
@@ -33,10 +33,13 @@ class SimilarityTests(unittest.TestCase):
 
 class NavigationToolTests(unittest.TestCase):
     def setUp(self):
+        self.make(grab_boost=0.0)
+
+    def make(self, **settings):
         self.nav = fakes.FakeNavigator()
         self.rig = fakes.Rig(self.nav)
         self.scene = fakes.FakeScene()
-        self.session = Session(self.scene, navigator=self.nav)
+        self.session = Session(self.scene, navigator=self.nav, settings=settings)
 
     def step(self, t, left=None, right=None):
         return self.session.step(self.rig.frame(t, left=left, right=right))
@@ -50,6 +53,27 @@ class NavigationToolTests(unittest.TestCase):
         self.step(2, right=self.rig.hand((1.0, 0.5, 1.0), squeeze=0.0))
         self.step(3, right=self.rig.hand((5.0, 0.5, 1.0), squeeze=0.0))
         self.assertTrue(close(self.nav.sim[0], (-1.0, -0.5, 0.0)))
+
+    def pull(self, step_m, frames):
+        self.step(0, right=self.rig.hand((0.0, 0.0, 1.0), squeeze=1.0))
+        for i in range(1, frames + 1):
+            self.step(i / 90.0, right=self.rig.hand((step_m * i, 0.0, 1.0), squeeze=1.0))
+        return -self.nav.sim[0][0], step_m * frames
+
+    def test_slow_pull_stays_one_to_one_with_boost(self):
+        self.make(grab_boost=1.0)
+        travel, hand = self.pull(0.002, 30)
+        self.assertAlmostEqual(travel, hand, places=9)
+        self.assertEqual(self.session.navigation.gain, 1.0)
+
+    def test_fast_pull_travels_further_with_boost(self):
+        self.make(grab_boost=1.0)
+        travel, hand = self.pull(0.02, 20)
+        self.assertGreater(travel, hand * 1.5)
+        self.assertLessEqual(self.session.navigation.gain, navtool.GAIN_MAX)
+        self.make(grab_boost=0.0)
+        travel, hand = self.pull(0.02, 20)
+        self.assertAlmostEqual(travel, hand, places=9)
 
     def test_two_hands_scale_and_turn(self):
         left, right = (-0.5, 0.0, 1.0), (0.5, 0.0, 1.0)
@@ -69,12 +93,12 @@ class NavigationToolTests(unittest.TestCase):
         self.step(1, self.rig.hand((-5.0, 0, 1), squeeze=1.0), self.rig.hand((5.0, 0, 1), squeeze=1.0))
         self.assertAlmostEqual(self.nav.sim[2], 0.25)
 
-    def test_snap_turn_once_per_push_around_head(self):
+    def test_snap_turn_with_right_stick_once_per_push(self):
         head = self.rig.world(self.rig.head)[0]
         for t in range(3):
             self.step(t, right=self.rig.hand((0.2, 0, 1), stick=(0.9, 0.0)))
         self.assertEqual(self.session.navigation.turns, 1)
-        self.assertLess(mathx.q_angle(self.nav.sim[1], navigation.yaw(-navigation.TURN_ANGLE)), 1e-9)
+        self.assertLess(mathx.q_angle(self.nav.sim[1], navigation.yaw(-navtool.TURN_ANGLE)), 1e-9)
         self.assertTrue(close(self.rig.world(self.rig.head)[0], head))
         self.step(3, right=self.rig.hand((0.2, 0, 1), stick=(0.0, 0.0)))
         self.step(4, right=self.rig.hand((0.2, 0, 1), stick=(-0.9, 0.0)))
@@ -82,9 +106,28 @@ class NavigationToolTests(unittest.TestCase):
         self.assertLess(mathx.q_angle(self.nav.sim[1], mathx.IDENTITY_Q), 1e-9)
 
     def test_no_turn_while_holding_world(self):
-        self.step(0, right=self.rig.hand((0, 0, 1), squeeze=1.0),
-                  left=self.rig.hand((0, 0, 1), stick=(0.9, 0.0)))
+        self.step(0, right=self.rig.hand((0, 0, 1), squeeze=1.0, stick=(0.9, 0.0)))
         self.assertEqual(self.session.navigation.turns, 0)
+
+    def test_left_stick_flies_where_the_controller_points(self):
+        ahead = mathx.q_look((0.0, 1.0, 0.0))
+        head = self.rig.world(self.rig.head)[0]
+        for i in range(91):
+            self.step(i / 90.0, left=self.rig.hand((0, 0, 1), stick=(0.0, 1.0), rot=ahead))
+        moved = mathx.sub(self.rig.world(self.rig.head)[0], head)
+        self.assertTrue(close(moved, (0.0, 1.5, 0.0), 1e-6))
+        self.assertEqual(self.session.navigation.turns, 0)
+
+    def test_no_fly_while_left_hand_holds_an_object(self):
+        self.scene.add("Cube", (0.0, 0.0, 1.0))
+        for i in range(10):
+            self.step(i / 90.0, left=self.rig.hand((0, 0, 1), squeeze=1.0, stick=(0.0, 1.0)))
+        self.assertEqual(self.nav.sim[0], (0.0, 0.0, 0.0))
+
+    def test_stick_curve(self):
+        self.assertEqual(navtool.stick_curve(0.1), 0.0)
+        self.assertAlmostEqual(navtool.stick_curve(-1.0), -1.0)
+        self.assertLess(navtool.stick_curve(0.5), 0.5)
 
     def test_stick_click_resets(self):
         self.step(0, right=self.rig.hand((0, 0, 1), squeeze=1.0))
@@ -105,7 +148,6 @@ class NavigationToolTests(unittest.TestCase):
         self.assertEqual([e.button for e in events], ["squeeze"])
         self.assertEqual(self.nav.sets, 0)
         self.assertIsNone(self.session.navigation.view()["nav_scale"])
-
 
 if __name__ == "__main__":
     unittest.main()

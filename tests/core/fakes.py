@@ -91,8 +91,8 @@ class Rig:
         sim = self.navigator.sim
         return (navigation.sim_apply(sim, local), mathx.q_normalize(mathx.q_mul(sim[1], rot)))
 
-    def hand(self, local, squeeze=0.0, stick=(0.0, 0.0), stick_click=0.0):
-        pose = self.world(local)
+    def hand(self, local, squeeze=0.0, stick=(0.0, 0.0), stick_click=0.0, rot=mathx.IDENTITY_Q):
+        pose = self.world(local, rot)
         return Hand(grip=pose, aim=pose, squeeze=squeeze, stick=stick,
                     stick_click=stick_click, active=True)
 

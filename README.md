@@ -13,14 +13,17 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Comando | Cosa fa |
 |---|---|
 | Grip vicino a un oggetto | Lo prendi in mano; se e' selezionato con altri, prendi tutta la selezione |
-| Grip nel vuoto | Afferri il mondo e lo sposti |
+| Grip nel vuoto | Afferri il mondo e lo sposti (con i movimenti veloci va piu' lontano: "Grab Boost") |
 | Grip nel vuoto con due mani | Sposti, ruoti (in orizzontale) e scali il mondo |
 | Grilletto su un oggetto | Lo selezioni; tenendo premuto lo trascini a distanza |
-| Stick su/giu' mentre trascini | Allontani o avvicini l'oggetto |
+| Stick su/giu' mentre trascini | Allontani o avvicini l'oggetto (stick della mano che trascina) |
 | Grilletto nel vuoto | Deselezioni tutto |
-| Stick a destra/sinistra | Giri di 30 gradi |
+| Stick sinistro | Voli: avanti/indietro dove punta il controller sinistro, di lato a destra/sinistra |
+| Stick destro a destra/sinistra | Giri di 30 gradi |
 | Click dello stick | Torni al punto di partenza e alla scala normale |
 | A / B | Annulla / ripeti (se tieni un oggetto, la presa si interrompe) |
+
+Nel pannello: "Grab Boost" (0 = mondo sempre 1:1 con la mano) e "Fly Speed" (metri al secondo).
 
 Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano, raggio viola quando tieni il mondo.
 

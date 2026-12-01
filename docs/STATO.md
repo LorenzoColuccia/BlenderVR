@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01, versione 0.2.0 in prova (fase 2, prima parte). Versione stabile: 0.1.0.
+Aggiornato: 2026-12-01, versione 0.2.1 in prova (fase 2, prima parte). Versione stabile: 0.1.0.
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -9,7 +9,7 @@ Aggiornato: 2026-12-01, versione 0.2.0 in prova (fase 2, prima parte). Versione 
 - Strumenti di sviluppo: `tools/run_tests.py`, `tools/check.py`, `tools/build.py`, `tools/replay.py`.
 
 ## Provato
-- [test] 64 test del nucleo con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
+- [test] 70 test del nucleo (0.2.1) con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
 - [headless] 17 test (0.2.0); in 0.1.0 erano 15 con Blender 5.2.5 LTS e 5.3.0 come modulo Python: scena, simulatore pilotato da codice, registrazione e riproduzione che riporta l'oggetto nella stessa posizione, errori contati, installazione dello ZIP come extension.
 - [headless] L'API XR di Python e' identica in 5.2.5 e 5.3.0 (stesse firme).
 
@@ -18,6 +18,11 @@ Aggiornato: 2026-12-01, versione 0.2.0 in prova (fase 2, prima parte). Versione 
 - [visore] Dalle registrazioni (3 sessioni VR, 87-159 s): circa 71,5 fps costanti, intervallo mediano 13,9 ms, p95 15,3-15,8 ms. Il lavoro dell'add-on costa 0,11 ms per frame in media (massimo 1-3 ms). Zero errori.
 - Il ritmo di 13,9 ms corrisponde a 72 Hz, la frequenza impostata in SteamVR. Passando a 144 Hz nella stessa sessione l'intervallo mediano scende a 6,9 ms (p95 7,8-9 ms): il ciclo segue il visore (ipotesi D3 confermata), almeno con una scena semplice.
 - Il testo con fps e tempi compare solo sul monitor, non nel visore (previsto: il testo in VR arriva con la fase 3).
+
+## Prima prova della 0.2.0 [visore]
+- A (annulla) faceva chiudere Blender: corretto in 0.2.1 (D12).
+- Presa del mondo: corretta nei numeri ma "si muove poco all'inizio": in 0.2.1 accelerazione della presa e volo con lo stick sinistro (D13).
+- Selezione, trascinamento, presa da vicino, scala a due mani: usati nelle registrazioni senza errori; nessun riscontro esplicito.
 
 ## Non ancora provato
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).

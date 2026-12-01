@@ -5,16 +5,17 @@ from .commands import Commands, register_builtin
 from .grab import GrabTool
 from .history import UndoWatch
 from .inputs import Buttons, Frame
-from .navigation import NavigationTool
+from .navtool import NavigationTool
 from .perf import FrameStats
 
 MAX_ERRORS_IN_A_ROW = 20
 MAX_SELECTED_BOXES = 32
+DEFAULT_SETTINGS = {"grab_boost": 1.0, "fly_speed": 1.5}
 
 
 class Session:
     def __init__(self, scene, recorder=None, haptics=None, navigator=None,
-                 clock=time.perf_counter):
+                 settings=None, clock=time.perf_counter):
         self.scene = scene
         self.recorder = recorder
         self.clock = clock
@@ -23,7 +24,11 @@ class Session:
         self.buttons = Buttons()
         self.grab = GrabTool(scene, self.commands, haptics)
         self.undo_watch = UndoWatch(self.grab)
-        self.navigation = NavigationTool(navigator, haptics)
+        self.settings = {**DEFAULT_SETTINGS, **(settings or {})}
+        self.navigation = NavigationTool(navigator, haptics,
+                                         boost=self.settings["grab_boost"],
+                                         fly_speed=self.settings["fly_speed"],
+                                         busy=lambda side: side in self.grab.held)
         self.tools = [self.undo_watch, self.grab, self.navigation]
         self.stats = FrameStats()
         self.last_frame = None

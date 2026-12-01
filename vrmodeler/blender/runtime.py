@@ -23,7 +23,7 @@ class Runtime:
             self.path = paths.new_recording_path(source.kind)
             recorder = Recorder(self.path, paths.header(source.kind, self.scene))
         self.session = Session(self.scene, recorder=recorder, haptics=self.pulse,
-                               navigator=source.navigator)
+                               navigator=source.navigator, settings=paths.settings())
         self.active = True
         self.status = "waiting"
         self.timer = self.tick
