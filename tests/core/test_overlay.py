@@ -58,6 +58,18 @@ class OverlayTests(unittest.TestCase):
         for a, b in zip(coords[::2], coords[1::2]):
             self.assertEqual(sum(1 for i in range(3) if a[i] != b[i]), 1)
 
+    def test_brush_circles(self):
+        v = view()
+        v["brushes"] = [((0.0, 0.0, 0.0), 0.5, True)]
+        v["sculpt"] = {"radius_cm": 3.0, "strokes": 2, "dabs": 40, "failed": 1}
+        color, coords = overlay.segments(v)[1]
+        self.assertEqual(color, overlay.COLORS["brush_active"])
+        self.assertEqual(len(coords), 3 * 2 * overlay.CIRCLE_SEGMENTS)
+        for point in coords:
+            self.assertAlmostEqual(sum(c * c for c in point), 0.25)
+        self.assertIn("sculpt: radius 3.0 cm  |  strokes 2  |  dabs 40  |  failed 1",
+                      overlay.hud_lines(v))
+
     def test_hud_lines(self):
         held = {"right": ["A", "B", "C", "D", "E"]}
         lines = overlay.hud_lines(view(held=held, errors=2, progress=0.5, nav_scale=0.5,

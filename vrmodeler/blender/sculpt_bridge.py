@@ -1,0 +1,118 @@
+import bpy
+from bpy_extras import view3d_utils
+from mathutils import Quaternion, Vector
+
+from ..core import mathx
+
+UNDO_STEPS = 256
+MIN_VIEW_DISTANCE = 0.2
+DRAG_TYPES = {"GRAB", "SNAKE_HOOK", "THUMB", "ELASTIC_DEFORM", "POSE", "ROTATE", "BOUNDARY",
+              "CLOTH", "NUDGE"}
+
+
+def view3d():
+    if bpy.app.background:
+        return None
+    for window in bpy.context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            for region in area.regions:
+                if region.type == "WINDOW":
+                    return window, area, region
+    return None
+
+
+def element(region, rv3d, location, index, pressure):
+    mouse = view3d_utils.location_3d_to_region_2d(region, rv3d, Vector(location))
+    if mouse is None:
+        mouse = Vector((region.width / 2.0, region.height / 2.0))
+    return {"name": "", "location": tuple(location), "mouse": tuple(mouse),
+            "mouse_event": tuple(mouse), "pressure": pressure, "size": 50.0,
+            "x_tilt": 0.0, "y_tilt": 0.0, "time": 0.0, "is_start": index == 0}
+
+
+class SculptBridge:
+    def __init__(self):
+        self.align_view = True
+        self.saved_view = None
+        self.saved_brush = None
+        self.saved_undo = None
+
+    def target(self):
+        obj = bpy.context.view_layer.objects.active
+        if obj is None or obj.mode != "SCULPT":
+            return None
+        return obj.name
+
+    def paint(self):
+        return bpy.context.scene.tool_settings.sculpt
+
+    def begin(self):
+        found = view3d()
+        if found is not None:
+            rv3d = found[1].spaces.active.region_3d
+            self.saved_view = (rv3d.view_location.copy(), rv3d.view_rotation.copy(),
+                               rv3d.view_distance, rv3d.view_perspective)
+        paint = self.paint()
+        brush = paint.brush if paint else None
+        if brush is not None:
+            ups = paint.unified_paint_settings
+            self.saved_brush = (brush.use_locked_size, brush.unprojected_size, brush.falloff_shape,
+                                ups.use_locked_size, ups.unprojected_size)
+            brush.use_locked_size = "SCENE"
+            brush.falloff_shape = "SPHERE"
+            ups.use_locked_size = "SCENE"
+        prefs = bpy.context.preferences.edit
+        if self.saved_undo is None and prefs.undo_steps < UNDO_STEPS:
+            self.saved_undo = prefs.undo_steps
+            prefs.undo_steps = UNDO_STEPS
+
+    def look_at(self, rv3d, eye, tip):
+        direction = mathx.sub(tip, eye)
+        if mathx.length(direction) > 1e-6:
+            rv3d.view_rotation = Quaternion(mathx.q_look(mathx.normalize(direction)))
+        rv3d.view_location = tip
+        rv3d.view_distance = max(MIN_VIEW_DISTANCE, mathx.length(direction))
+        rv3d.view_perspective = "PERSP"
+        rv3d.update()
+
+    def dab(self, points, pressure, radius, eye):
+        found = view3d()
+        paint = self.paint()
+        if found is None or paint is None or paint.brush is None:
+            return False
+        window, area, region = found
+        rv3d = area.spaces.active.region_3d
+        brush = paint.brush
+        brush.unprojected_size = radius * 2.0
+        paint.unified_paint_settings.unprojected_size = radius * 2.0
+        if self.align_view:
+            self.look_at(rv3d, eye, points[-1])
+        if brush.sculpt_brush_type not in DRAG_TYPES:
+            points = points[-1:]
+        elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            result = bpy.ops.sculpt.brush_stroke(stroke=elements, mode="NORMAL")
+        return "FINISHED" in result
+
+    def end(self):
+        found = view3d()
+        if found is not None and self.saved_view is not None:
+            rv3d = found[1].spaces.active.region_3d
+            (rv3d.view_location, rv3d.view_rotation,
+             rv3d.view_distance, rv3d.view_perspective) = self.saved_view
+            rv3d.update()
+        self.saved_view = None
+        paint = self.paint()
+        if paint is not None and paint.brush is not None and self.saved_brush is not None:
+            brush = paint.brush
+            ups = paint.unified_paint_settings
+            (brush.use_locked_size, brush.unprojected_size, brush.falloff_shape,
+             ups.use_locked_size, ups.unprojected_size) = self.saved_brush
+        self.saved_brush = None
+
+    def close(self):
+        if self.saved_undo is not None:
+            bpy.context.preferences.edit.undo_steps = self.saved_undo
+            self.saved_undo = None

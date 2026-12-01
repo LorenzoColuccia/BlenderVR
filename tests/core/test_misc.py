@@ -13,7 +13,7 @@ class ActionSpecTests(unittest.TestCase):
 
     def test_undo_and_redo_go_through_blender_actions(self):
         ops = {a.name: a.op for a in actionspec.ACTIONS if a.op}
-        self.assertEqual(ops, {"a": "ed.undo", "b": "ed.redo"})
+        self.assertEqual(ops, {"a": "vrmodeler.undo", "b": "vrmodeler.redo"})
 
     def test_buttons_have_actions(self):
         for button in BUTTONS:

@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.3.0
+Scultura in VR, prototipo.
+
+- Metti un oggetto in modalita' scultura (in Blender, sul PC: Ctrl+Tab o il menu delle modalita') e avvia la sessione VR. Grilletto: scolpisci con il pennello attivo di Blender, nel punto davanti al controller (sfera bianca, rossa mentre scolpisci). La pressione del grilletto decide la forza (se il pennello usa la pressione).
+- Stick destro su/giu': raggio del pennello, in centimetri reali (resta uguale anche se scali il mondo).
+- A annulla tutto l'ultimo tratto in un colpo, B lo ripete. Durante la sessione VR la cronologia di annulla di Blender sale a 256 passi (ogni tocco del pennello e' un passo), poi torna com'era.
+- In modalita' scultura il grip non prende gli oggetti: afferra sempre il mondo.
+- Nel simulatore la mano si appoggia sulla superficie sotto il mouse: si scolpisce con il tasto sinistro.
+- Funzionano tutti i pennelli di Blender; Grab, Snake Hook e simili ricevono il movimento tra un frame e l'altro.
+
 ## 0.2.3
 Scalare gli oggetti, non il mondo.
 

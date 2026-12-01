@@ -7,6 +7,8 @@ from .history import UndoWatch
 from .inputs import Buttons, Frame
 from .navtool import NavigationTool
 from .perf import FrameStats
+from .sculpt import SculptTool
+from .undolog import UndoLog
 
 MAX_ERRORS_IN_A_ROW = 20
 MAX_SELECTED_BOXES = 32
@@ -21,6 +23,8 @@ class Session:
         self.clock = clock
         self.commands = Commands(scene)
         register_builtin(self.commands)
+        self.undo_log = UndoLog()
+        self.commands.undo_listeners.append(lambda label: self.undo_log.push("step", 1))
         self.buttons = Buttons()
         self.grab = GrabTool(scene, self.commands, haptics)
         self.undo_watch = UndoWatch(self.grab)
@@ -30,7 +34,9 @@ class Session:
                                          fly_speed=self.settings["fly_speed"],
                                          busy=lambda side: side in self.grab.held,
                                          scale_world=self.settings["scale_world"])
-        self.tools = [self.undo_watch, self.grab, self.navigation]
+        note = recorder.note if recorder is not None else None
+        self.sculpt = SculptTool(scene, self.undo_log, note=note)
+        self.tools = [self.undo_watch, self.sculpt, self.grab, self.navigation]
         self.stats = FrameStats()
         self.last_frame = None
         self.errors = 0
@@ -76,6 +82,7 @@ class Session:
     def view(self):
         data = self.grab.view()
         data.update(self.navigation.view())
+        data.update(self.sculpt.view())
         data["boxes"] = self.boxes(data)
         data["stats"] = self.stats.summary()
         data["errors"] = self.errors

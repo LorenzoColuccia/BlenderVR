@@ -1,6 +1,8 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
+from .sculpt_bridge import SculptBridge
+
 
 def box_distance(obj, point):
     corners = [Vector(c) for c in obj.bound_box]
@@ -13,6 +15,24 @@ def box_distance(obj, point):
 
 
 class BlenderScene:
+    def __init__(self):
+        self.bridge = SculptBridge()
+
+    def sculpt_target(self):
+        return self.bridge.target()
+
+    def sculpt_begin(self):
+        self.bridge.begin()
+
+    def sculpt_dab(self, points, pressure, radius, eye):
+        return self.bridge.dab(points, pressure, radius, eye)
+
+    def sculpt_end(self):
+        self.bridge.end()
+
+    def close(self):
+        self.bridge.close()
+
     def candidates(self):
         layer = bpy.context.view_layer
         return [o for o in layer.objects

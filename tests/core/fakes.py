@@ -15,6 +15,10 @@ class FakeScene:
         self.objects = {}
         self.undo_steps = []
         self.selection = []
+        self.sculpt_object = None
+        self.dabs = []
+        self.sculpt_calls = []
+        self.dab_ok = True
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -70,6 +74,19 @@ class FakeScene:
 
     def undo_push(self, label):
         self.undo_steps.append(label)
+
+    def sculpt_target(self):
+        return self.sculpt_object
+
+    def sculpt_begin(self):
+        self.sculpt_calls.append("begin")
+
+    def sculpt_dab(self, points, pressure, radius, eye):
+        self.dabs.append((list(points), pressure, radius, eye))
+        return self.dab_ok
+
+    def sculpt_end(self):
+        self.sculpt_calls.append("end")
 
 
 class FakeNavigator:

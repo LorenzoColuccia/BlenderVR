@@ -36,6 +36,10 @@ class GrabTool:
         return {item[0] for hold in self.held.values() for item in hold.items}
 
     def update(self, frame, events):
+        if not self.held and self.scene.sculpt_target() is not None:
+            self.near.clear()
+            self.ray.clear()
+            return events
         rest = []
         for event in events:
             if not self.handle(frame, event):

@@ -20,6 +20,7 @@ class Commands:
         self.scene = scene
         self.specs = {}
         self.listeners = []
+        self.undo_listeners = []
         self.history = deque(maxlen=history)
 
     def register(self, name, run, params=(), label=None, undoable=True):
@@ -45,6 +46,8 @@ class Commands:
         result = spec.run(self.scene, **params)
         if spec.undoable:
             self.scene.undo_push(spec.label)
+            for listener in list(self.undo_listeners):
+                listener(spec.label)
         record = {"name": command, "params": params}
         self.history.append(record)
         for listener in list(self.listeners):

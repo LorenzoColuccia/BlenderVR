@@ -7,6 +7,8 @@ from bpy_extras.io_utils import ImportHelper
 from mathutils import Vector
 
 from ..core import recording
+from ..core.sculpt import TIP
+from ..core.simhand import MIN_DEPTH
 from . import paths, runtime
 from .scene import BlenderScene
 from .sources import ReplaySource, SimSource
@@ -26,6 +28,17 @@ def view_under_mouse(context, event):
             if region.type == "WINDOW" and inside_x and inside_y:
                 return region, area.spaces.active.region_3d
     return None, None
+
+
+def surface_depth(context, origin, direction):
+    obj = context.view_layer.objects.active
+    if obj is None or obj.mode != "SCULPT":
+        return None
+    hit, location, _, _, _, _ = context.scene.ray_cast(
+        context.evaluated_depsgraph_get(), origin, direction)
+    if not hit:
+        return None
+    return max(MIN_DEPTH, (location - origin).length - TIP)
 
 
 class VRMODELER_OT_simulate(bpy.types.Operator):
@@ -54,6 +67,9 @@ class VRMODELER_OT_simulate(bpy.types.Operator):
         view = rv3d.view_matrix.inverted()
         loc, rot, _ = view.decompose()
         up = view.to_3x3() @ Vector((0.0, 1.0, 0.0))
+        depth = surface_depth(context, origin, direction)
+        if depth is not None:
+            self.source.sim.depth = depth
         self.source.sim.point((tuple(loc), tuple(rot)), tuple(origin), tuple(direction), tuple(up))
 
     def modal(self, context, event):

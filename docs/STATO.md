@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1, `docs/ESPERIMENTI.md`): pennelli di Blender pilotati con punti 3D, circa 0,3 ms per frame anche su 160.000 vertici. Prossimo: 0.3.0, scultura in VR.
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.0, scultura in VR (ramo `scultura-vr`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -9,7 +9,7 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - Strumenti di sviluppo: `tools/run_tests.py`, `tools/check.py`, `tools/build.py`, `tools/replay.py`.
 
 ## Provato
-- [test] 77 test del nucleo (0.2.3) con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
+- [test] 89 test del nucleo (0.3.0), compresi scultura e registro di annulla con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
 - [headless] 17 test (0.2.0); in 0.1.0 erano 15 con Blender 5.2.5 LTS e 5.3.0 come modulo Python: scena, simulatore pilotato da codice, registrazione e riproduzione che riporta l'oggetto nella stessa posizione, errori contati, installazione dello ZIP come extension.
 - [headless] L'API XR di Python e' identica in 5.2.5 e 5.3.0 (stesse firme).
 
