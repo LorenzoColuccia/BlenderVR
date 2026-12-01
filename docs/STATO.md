@@ -27,6 +27,10 @@ Aggiornato: 2026-12-01, versione 0.2.3 in prova (fase 2, prima parte). Versione 
 ## Prova della 0.2.2 [visore]
 - L'utente tiene Grab Boost 1,18 e Fly Speed 6,63 e chiede di scalare gli oggetti invece del mondo: fatto in 0.2.3 (D14).
 
+## Prova della 0.2.3 [visore]
+- L'utente: "perfetto". Registrazione di 93 s: 10 trasformazioni a due mani (scala degli oggetti), 8 spostamenti, 0 errori, circa 142 fps (p95 7,3 ms), add-on 0,14 ms per frame. Le preferenze sono rimaste dopo la reinstallazione.
+- Annulla/ripeti con A/B dopo la correzione: non risulta dalle registrazioni (Blender li esegue da se'), da confermare a voce.
+
 ## Non ancora provato
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
