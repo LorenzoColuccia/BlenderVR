@@ -15,7 +15,6 @@ class FakeScene:
         self.objects = {}
         self.undo_steps = []
         self.selection = []
-        self.history = []
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius}
@@ -63,14 +62,6 @@ class FakeScene:
 
     def undo_push(self, label):
         self.undo_steps.append(label)
-
-    def undo(self):
-        self.history.append("undo")
-        return True
-
-    def redo(self):
-        self.history.append("redo")
-        return True
 
 
 class FakeNavigator:

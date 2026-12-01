@@ -103,23 +103,18 @@ class GrabTests(unittest.TestCase):
         self.assertTrue(mathx.distance(self.scene.get_pose("Cube")[0], (3.0, 0.0, 1.0)) < 1e-9)
         self.assertEqual(self.scene.undo_steps, ["VR Select", "VR Move"])
 
-    def test_undo_and_redo_buttons(self):
-        hand = fakes.hand_at((0.0, 5.0, 0.0))
-        hand.a = 1.0
-        self.step(0, hand)
-        hand = fakes.hand_at((0.0, 5.0, 0.0))
-        hand.b = 1.0
-        self.step(1, hand)
-        self.assertEqual(self.scene.history, ["undo", "redo"])
-
-    def test_undo_ignored_while_holding(self):
+    def test_undo_button_drops_hold_without_restoring(self):
         self.step(0, fakes.hand_at((0.0, 0.0, 0.95), squeeze=1.0))
-        hand = fakes.hand_at((0.0, 0.0, 0.95), squeeze=1.0)
+        self.step(1, fakes.hand_at((2.0, 0.0, 0.95), squeeze=1.0))
+        self.scene.set_pose("Cube", ((7.0, 7.0, 7.0), mathx.IDENTITY_Q))
+        hand = fakes.hand_at((3.0, 0.0, 0.95), squeeze=1.0)
         hand.a = 1.0
-        self.step(1, hand)
-        self.assertEqual(self.scene.history, [])
-        self.assertEqual(self.session.history.ignored, 1)
-
+        self.step(2, hand)
+        self.assertEqual(self.session.grab.view()["held"], {})
+        self.assertEqual(self.scene.get_pose("Cube")[0], (7.0, 7.0, 7.0))
+        self.assertEqual(self.session.undo_watch.seen, 1)
+        self.step(3, fakes.hand_at((4.0, 0.0, 0.95)))
+        self.assertEqual(self.scene.undo_steps, ["VR Select"])
 
 if __name__ == "__main__":
     unittest.main()

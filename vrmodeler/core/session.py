@@ -3,7 +3,7 @@ import traceback
 
 from .commands import Commands, register_builtin
 from .grab import GrabTool
-from .history import HistoryTool
+from .history import UndoWatch
 from .inputs import Buttons, Frame
 from .navigation import NavigationTool
 from .perf import FrameStats
@@ -22,9 +22,9 @@ class Session:
         register_builtin(self.commands)
         self.buttons = Buttons()
         self.grab = GrabTool(scene, self.commands, haptics)
-        self.history = HistoryTool(self.commands, self.grab.busy)
+        self.undo_watch = UndoWatch(self.grab)
         self.navigation = NavigationTool(navigator, haptics)
-        self.tools = [self.grab, self.history, self.navigation]
+        self.tools = [self.undo_watch, self.grab, self.navigation]
         self.stats = FrameStats()
         self.last_frame = None
         self.errors = 0

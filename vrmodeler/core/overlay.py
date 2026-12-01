@@ -15,7 +15,7 @@ BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
 SIM_HELP = (
     "Mouse: point  |  Wheel: push/pull hand  |  Ctrl+Wheel: zoom view",
     "Left click: trigger (select, drag)  |  Right click: grip (near grab)",
-    "A / B: undo / redo  |  Tab: switch hand  |  Esc: stop simulator",
+    "Ctrl+Z: undo  |  Tab: switch hand  |  Esc: stop simulator",
 )
 
 

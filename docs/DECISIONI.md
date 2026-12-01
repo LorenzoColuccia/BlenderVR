@@ -31,4 +31,7 @@ Dal sorgente di Blender (`wm_xr_session.cc`): posa nel mondo = navigazione * pos
 Rotazione solo orizzontale (niente rollio o beccheggio del mondo). Rotazione a scatti di 30 gradi attorno alla testa, una per spinta dello stick, e mai mentre si tiene il mondo. La distanza di presa e la lunghezza del raggio seguono la scala del mondo, cosi' restano uguali in centimetri fisici.
 
 ## D11. Comandi e annulla
-Nuovi comandi: `object.set_poses` (un solo passo di annulla per tutta la selezione), `select.only`, `select.none`, `edit.undo`, `edit.redo`. A e B sono ignorati mentre si tiene un oggetto. Gli strumenti sono in catena: presa, cronologia, navigazione; ogni strumento consuma i suoi eventi e passa gli altri.
+Nuovi comandi: `object.set_poses` (un solo passo di annulla per tutta la selezione), `select.only`, `select.none`. Gli strumenti sono in catena: presa, cronologia, navigazione; ogni strumento consuma i suoi eventi e passa gli altri.
+
+## D12. Mai annullare da un timer (0.2.1)
+In 0.2.0 A chiamava `bpy.ops.ed.undo()` dal timer Python e Blender si chiudeva (crash in `BKE_main_view_layers_synced_ensure`, dentro `wm_event_do_notifiers`). I timer Python girano dentro `wm_event_do_notifiers`, che dopo il timer continua a usare la scena di prima, mentre l'annulla l'ha ricaricata. Il percorso sicuro e' quello delle azioni VR di Blender: le voci `a` e `b` del nostro set di azioni chiamano `ed.undo` ed `ed.redo` (modo PRESS), e Blender le esegue nel gestore degli eventi XR, che riallinea scena e dati dopo l'annulla (`wm_event_handle_xrevent`). Il nostro codice vede solo la pressione e interrompe le prese in corso, senza rimettere a posto gli oggetti. `tools/check.py` blocca ogni chiamata a `ops.ed.undo(` o `ops.ed.redo(` nel codice dell'extension.

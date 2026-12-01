@@ -23,7 +23,9 @@ class BlenderScene:
         return (tuple(loc), tuple(rot))
 
     def set_pose(self, name, pose):
-        obj = bpy.data.objects[name]
+        obj = bpy.data.objects.get(name)
+        if obj is None:
+            return
         scale = obj.matrix_world.to_scale()
         obj.matrix_world = Matrix.LocRotScale(Vector(pose[0]), Quaternion(pose[1]), scale)
 
@@ -85,12 +87,6 @@ class BlenderScene:
 
     def undo_push(self, label):
         self.run_in_window(bpy.ops.ed.undo_push, message=label)
-
-    def undo(self):
-        return self.run_in_window(bpy.ops.ed.undo)
-
-    def redo(self):
-        return self.run_in_window(bpy.ops.ed.redo)
 
     def snapshot(self):
         return [{"name": o.name, "m": [list(row) for row in o.matrix_world]}

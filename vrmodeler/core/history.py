@@ -1,24 +1,20 @@
-BUTTONS = {"a": "edit.undo", "b": "edit.redo"}
+BUTTONS = ("a", "b")
 
 
-class HistoryTool:
-    def __init__(self, commands, busy):
-        self.commands = commands
-        self.busy = busy
-        self.ignored = 0
+class UndoWatch:
+    def __init__(self, grab):
+        self.grab = grab
+        self.seen = 0
 
     def update(self, frame, events):
         rest = []
         for event in events:
-            command = BUTTONS.get(event.button)
-            if command is None:
+            if event.button not in BUTTONS:
                 rest.append(event)
                 continue
             if event.pressed:
-                if self.busy():
-                    self.ignored += 1
-                else:
-                    self.commands.run(command)
+                self.seen += 1
+                self.grab.drop()
         return rest
 
     def cancel(self):

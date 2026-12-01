@@ -22,6 +22,7 @@ class Action:
     grip: bool = False
     aim: bool = False
     bindings: dict = field(default_factory=dict)
+    op: str = ""
 
 
 def _both(path, *profiles):
@@ -38,11 +39,11 @@ ACTIONS = (
         **_both("/input/squeeze/value", "index", "touch"),
         **_both("/input/squeeze/click", "vive"),
     }),
-    Action("a", "FLOAT", bindings={
+    Action("a", "FLOAT", op="ed.undo", bindings={
         **_both("/input/a/click", "index"),
         "touch": ("/input/x/click", "/input/a/click"),
     }),
-    Action("b", "FLOAT", bindings={
+    Action("b", "FLOAT", op="ed.redo", bindings={
         **_both("/input/b/click", "index"),
         "touch": ("/input/y/click", "/input/b/click"),
         **_both("/input/menu/click", "vive"),
@@ -79,6 +80,8 @@ def problems():
     for action in ACTIONS:
         if not action.bindings:
             found.append(f"{action.name}: no bindings")
+        if action.op and action.kind != "FLOAT":
+            found.append(f"{action.name}: only float actions can call operators")
         for profile, paths in action.bindings.items():
             where = f"{action.name}/{profile}"
             if profile not in PROFILES:

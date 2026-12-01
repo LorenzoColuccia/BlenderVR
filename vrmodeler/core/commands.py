@@ -65,17 +65,7 @@ def select_none(scene):
     scene.deselect_all()
 
 
-def undo(scene):
-    return scene.undo()
-
-
-def redo(scene):
-    return scene.redo()
-
-
 def register_builtin(commands):
     commands.register("object.set_poses", set_poses, params=("items",), label="VR Move")
     commands.register("select.only", select_only, params=("name",), label="VR Select")
     commands.register("select.none", select_none, label="VR Deselect")
-    commands.register("edit.undo", undo, label="Undo", undoable=False)
-    commands.register("edit.redo", redo, label="Redo", undoable=False)

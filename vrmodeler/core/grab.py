@@ -134,6 +134,9 @@ class GrabTool:
     def busy(self):
         return bool(self.held)
 
+    def drop(self):
+        self.held.clear()
+
     def cancel(self):
         for hold in self.held.values():
             for name, _, start in hold.items:

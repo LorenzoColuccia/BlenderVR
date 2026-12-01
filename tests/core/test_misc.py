@@ -11,6 +11,10 @@ class ActionSpecTests(unittest.TestCase):
     def test_spec_is_consistent(self):
         self.assertEqual(actionspec.problems(), [])
 
+    def test_undo_and_redo_go_through_blender_actions(self):
+        ops = {a.name: a.op for a in actionspec.ACTIONS if a.op}
+        self.assertEqual(ops, {"a": "ed.undo", "b": "ed.redo"})
+
     def test_buttons_have_actions(self):
         for button in BUTTONS:
             self.assertIn(button, actionspec.float_actions())

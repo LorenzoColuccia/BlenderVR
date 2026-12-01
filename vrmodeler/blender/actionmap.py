@@ -14,6 +14,9 @@ def fill(amap):
         if action.kind == "POSE":
             item.pose_is_controller_grip = action.grip
             item.pose_is_controller_aim = action.aim
+        if action.op:
+            item.op = action.op
+            item.op_mode = "PRESS"
         for key, paths in action.bindings.items():
             binding = item.bindings.new(key, True)
             binding.profile = spec.PROFILES[key]

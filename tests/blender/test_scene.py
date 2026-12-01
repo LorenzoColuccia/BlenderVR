@@ -56,8 +56,7 @@ class SceneTests(unittest.TestCase):
         self.scene.deselect_all()
         self.assertEqual(self.scene.selected(), [])
         self.scene.undo_push("noop")
-        self.assertFalse(self.scene.undo())
-        self.assertFalse(self.scene.redo())
+        self.scene.set_pose("Gone", ((1.0, 1.0, 1.0), mathx.IDENTITY_Q))
 
     def test_box_corners_in_world(self):
         corners = self.scene.box("Box")

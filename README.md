@@ -20,7 +20,7 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Grilletto nel vuoto | Deselezioni tutto |
 | Stick a destra/sinistra | Giri di 30 gradi |
 | Click dello stick | Torni al punto di partenza e alla scala normale |
-| A / B | Annulla / ripeti |
+| A / B | Annulla / ripeti (se tieni un oggetto, la presa si interrompe) |
 
 Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano, raggio viola quando tieni il mondo.
 
@@ -42,7 +42,7 @@ Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale
 Scheda "VR Modeler" > Simulate Controllers, poi con il mouse sopra la vista 3D:
 - mouse: punta il controller; rotella: avvicina o allontana la mano; Ctrl+rotella: zoom della vista
 - tasto sinistro: grilletto (seleziona, tenendo premuto trascina); tasto destro: grip (presa da vicino)
-- A / B: annulla / ripeti; S: click dello stick; Tab: cambia mano; Esc: chiude il simulatore
+- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; Tab: cambia mano; Esc: chiude il simulatore
 - Nel simulatore non ci si muove nella scena: la navigazione funziona solo in VR.
 
 ## Registrazioni

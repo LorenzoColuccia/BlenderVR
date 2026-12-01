@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "vrmodeler"
-version = "0.2.0"
+version = "0.2.1"
 name = "VR Modeler"
 tagline = "Modeling in VR inside Blender, early foundations"
 maintainer = "VR Modeler contributors"

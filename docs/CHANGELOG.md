@@ -1,5 +1,11 @@
 # Novita'
 
+## 0.2.1
+Correzioni dopo la prima prova della 0.2.0.
+
+- A e B (annulla e ripeti) facevano chiudere Blender: l'annulla veniva chiamato da un timer Python, e Blender subito dopo usava dati della scena non piu' validi. Ora A e B passano dal sistema di azioni VR di Blender, che gestisce l'annulla in modo sicuro. Se tieni un oggetto quando premi A o B, la presa si interrompe.
+- Nel simulatore annulla e ripeti si fanno con Ctrl+Z e Ctrl+Shift+Z.
+
 ## 0.2.0
 Fase 2, prima parte: muoversi nella scena e selezionare.
 

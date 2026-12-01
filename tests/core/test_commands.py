@@ -22,15 +22,16 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(self.scene.undo_steps, ["VR Move"])
         self.assertEqual(seen[0]["name"], "object.set_poses")
 
-    def test_selection_and_history_commands(self):
+    def test_selection_commands(self):
         self.commands.run("select.only", name="Ball")
         self.assertEqual(self.scene.selection, ["Ball"])
         self.commands.run("select.none")
         self.assertEqual(self.scene.selection, [])
-        self.assertTrue(self.commands.run("edit.undo"))
-        self.assertTrue(self.commands.run("edit.redo"))
-        self.assertEqual(self.scene.history, ["undo", "redo"])
         self.assertEqual(self.scene.undo_steps, ["VR Select", "VR Deselect"])
+
+    def test_no_undo_commands(self):
+        self.assertNotIn("edit.undo", self.commands.names())
+        self.assertNotIn("edit.redo", self.commands.names())
 
     def test_unknown_and_bad_params(self):
         with self.assertRaises(CommandError):

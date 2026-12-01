@@ -11,7 +11,7 @@ from . import paths, runtime
 from .scene import BlenderScene
 from .sources import ReplaySource, SimSource
 
-KEYS = {"A": "a", "B": "b", "S": "stick_click"}
+KEYS = {"S": "stick_click"}
 MOUSE = {"LEFTMOUSE": "trigger", "RIGHTMOUSE": "squeeze"}
 WHEEL = {"WHEELUPMOUSE": 1.15, "WHEELDOWNMOUSE": 1.0 / 1.15}
 
