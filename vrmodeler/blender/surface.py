@@ -13,7 +13,7 @@ REFRESH = 2.0
 XR_MASK_STRENGTH = 0.75
 DEPTH_BIAS = 0.00015
 LINE_COLOR = (1.0, 0.85, 0.15, 1.0)
-SIDE_COLOR = {"ready": (1.0, 0.2, 0.2, 0.22), "armed": (1.0, 0.15, 0.15, 0.4)}
+SIDE_COLOR = {"ready": (1.0, 0.2, 0.2, 0.3), "armed": (1.0, 0.15, 0.15, 0.5)}
 LINE_WIDTH = 0.003
 VERTEX = """
 void main()

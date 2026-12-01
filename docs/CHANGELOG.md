@@ -1,5 +1,12 @@
 # Novita'
 
+## 0.5.3
+Correzione: con gli strumenti a lama il visore non disegnava niente.
+
+- Nella vista passata al disegno, la direzione della lama veniva sovrascritta dal nome della mano ("right"). Con Line Project/Trim/Mask attivo il disegno nel visore falliva tutto (raggi, lama, linea di taglio) e il componente della superficie si spegneva, quindi spariva anche la maschera. Era cosi' dalla 0.5.0.
+- Ogni parte del disegno ora e' protetta da sola: un errore non spegne il resto, e gli errori compaiono nel riquadro della vista 3D del PC.
+- Lato che cambiera' un po' piu' rosso.
+
 ## 0.5.2
 Maschera visibile nel visore e linea di taglio sulla superficie.
 

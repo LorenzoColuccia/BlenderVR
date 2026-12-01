@@ -1,4 +1,4 @@
-# Cosa provare (0.5.2)
+# Cosa provare (0.5.3)
 
 Prima: un oggetto mesh con abbastanza vertici. Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine dimmi di leggere la registrazione.
 
