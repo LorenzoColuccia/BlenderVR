@@ -5,6 +5,8 @@ import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
 
+from ..core.blade import plane as cut_plane
+
 MASK_NAME = ".sculpt_mask"
 MIN_REBUILD = 0.25
 REFRESH = 2.0
@@ -133,7 +135,8 @@ def pick_cut(view):
 
 
 def draw(view, region):
-    obj = bpy.context.view_layer.objects.active if bpy.context.view_layer else None
+    name = view.get("sculpt_target")
+    obj = bpy.data.objects.get(name) if name else None
     if obj is None or obj.mode != "SCULPT" or obj.type != "MESH" or shader() is None:
         return
     cut = pick_cut(view)
@@ -148,14 +151,10 @@ def draw(view, region):
     program.bind()
     program.uniform_float("ObjectMatrix", obj.matrix_world)
     program.uniform_float("ViewProjectionMatrix", view_projection)
-    plane = (0.0, 0.0, 1.0, 0.0)
-    if cut is not None:
-        normal = cut["side"]
-        plane = (*normal, sum(n * o for n, o in zip(normal, cut["origin"])))
-    program.uniform_float("CutPlane", plane)
+    program.uniform_float("CutPlane", cut_plane(cut) if cut is not None else (0.0, 0.0, 1.0, 0.0))
     program.uniform_float("LineColor", LINE_COLOR)
     program.uniform_float("SideColor", SIDE_COLOR[cut["state"]] if cut else SIDE_COLOR["ready"])
-    program.uniform_float("CutWidth", LINE_WIDTH * (cut["length"] / 1.2 if cut else 1.0))
+    program.uniform_float("CutWidth", LINE_WIDTH * (cut["scale"] if cut else 1.0))
     program.uniform_float("CutEnabled", 1.0 if cut is not None else 0.0)
     program.uniform_float("MaskStrength", strength)
     program.uniform_float("DepthBias", DEPTH_BIAS)

@@ -11,6 +11,7 @@ from . import panel_draw, surface
 
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
+ERRORS = {}
 REDRAW_INTERVAL = 1.0 / 30.0
 LINE_WIDTH = 3.0
 
@@ -42,7 +43,7 @@ def blade_matrix(shape):
     for row in range(3):
         matrix[row][0] = shape["forward"][row]
         matrix[row][1] = shape["up"][row]
-        matrix[row][2] = shape["side"][row]
+        matrix[row][2] = shape["normal"][row]
         matrix[row][3] = shape["origin"][row]
     return matrix
 
@@ -55,14 +56,27 @@ def draw_blades(view):
         panel_draw.fill(blade_matrix(shape), [(rect, BLADE_FILL[shape["state"]], 0.0)])
 
 
-def draw_surface(view, region):
-    if surface.STATE["failed"]:
-        return
+def draw_panel(view):
+    if view.get("panel") is not None:
+        gpu.state.depth_test_set("ALWAYS")
+        gpu.state.depth_mask_set(True)
+        panel_draw.draw_panel(view["panel"])
+
+
+def draw_badge(view):
+    if view.get("badge") is not None:
+        gpu.state.depth_test_set("NONE")
+        panel_draw.draw_badge(view["badge"])
+
+
+def guarded(name, function, *args):
     try:
-        surface.draw(view, region)
+        function(*args)
     except Exception as error:
-        surface.STATE["failed"] = str(error) or type(error).__name__
-        print(f"VR Modeler: surface overlay disabled: {surface.STATE['failed']}")
+        text = f"{name}: {type(error).__name__}: {error}"
+        if text not in ERRORS:
+            print(f"VR Modeler draw error, {text}")
+        ERRORS[text] = ERRORS.get(text, 0) + 1
 
 
 def draw_scene(region):
@@ -73,16 +87,11 @@ def draw_scene(region):
     depth_mask = gpu.state.depth_mask_get()
     gpu.state.blend_set("ALPHA")
     try:
-        if view.get("panel") is not None:
-            gpu.state.depth_test_set("ALWAYS")
-            gpu.state.depth_mask_set(True)
-            panel_draw.draw_panel(view["panel"])
-        draw_surface(view, region)
-        draw_blades(view)
-        draw_lines(view)
-        if view.get("badge") is not None:
-            gpu.state.depth_test_set("NONE")
-            panel_draw.draw_badge(view["badge"])
+        guarded("panel", draw_panel, view)
+        guarded("surface", surface.draw, view, region)
+        guarded("blades", draw_blades, view)
+        guarded("lines", draw_lines, view)
+        guarded("badge", draw_badge, view)
     finally:
         gpu.state.depth_test_set(depth_test)
         gpu.state.depth_mask_set(depth_mask)
@@ -97,11 +106,19 @@ def draw_hud():
     size = 13 * bpy.context.preferences.system.ui_scale
     blf.size(font, size)
     blf.color(font, 1.0, 1.0, 1.0, 0.9)
-    y = 60.0 + size * 1.5 * len(overlay.hud_lines(view))
-    for line in overlay.hud_lines(view):
+    lines = overlay.hud_lines(view) + draw_problems()
+    y = 60.0 + size * 1.5 * len(lines)
+    for line in lines:
         blf.position(font, 20.0, y, 0.0)
         blf.draw(font, line)
         y -= size * 1.5
+
+
+def draw_problems():
+    lines = [f"draw error x{count}: {text[:90]}" for text, count in list(ERRORS.items())[:2]]
+    if surface.STATE["failed"]:
+        lines.append(f"surface overlay off: {surface.STATE['failed'][:90]}")
+    return lines
 
 
 def enable(provider):

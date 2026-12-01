@@ -97,6 +97,7 @@ class Session:
         data.update(self.navigation.view())
         data.update(self.sculpt.view())
         data.update(self.blade.view())
+        data["sculpt_target"] = self.scene.sculpt_target()
         data.update(self.menu.view())
         if data["panel"] is not None:
             hidden = {MENU_HAND, POINTER_HAND} if data["panel"]["pointer"] else {MENU_HAND}

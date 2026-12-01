@@ -95,7 +95,7 @@ def blade_lines(shape):
         coords += [corners[i], corners[(i + 1) % 4]]
     for fraction in TICKS:
         start = blade_point(shape, length * fraction, 0.0)
-        coords += [start, mathx.add(start, mathx.mul(shape["side"], half * 0.3))]
+        coords += [start, mathx.add(start, mathx.mul(shape["normal"], half * 0.3))]
     return coords
 
 

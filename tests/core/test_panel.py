@@ -2,7 +2,7 @@ import unittest
 
 import fakes
 from test_menu import HEAD, WRIST, palm_away, palm_toward, pointer_at
-from vrmodeler.core import mathx, panel
+from vrmodeler.core import blade, mathx, overlay, panel
 from vrmodeler.core.inputs import Frame
 from vrmodeler.core.session import Session
 from vrmodeler.core.undolog import Entry
@@ -99,6 +99,13 @@ class PanelToolsTests(unittest.TestCase):
         view = self.session.view()
         self.assertEqual(view["brushes"], [])
         self.assertEqual([b["state"] for b in view["blades"]], ["ready", "ready"])
+        self.assertEqual(view["sculpt_target"], "Blob")
+        right = view["blades"][1]
+        self.assertEqual(right["side"], "right")
+        self.assertLess(mathx.distance(right["normal"], (1.0, 0.0, 0.0)), 1e-9)
+        self.assertAlmostEqual(blade.plane(right)[3], mathx.dot(right["normal"], right["origin"]))
+        colors = [color for color, _, _ in overlay.segments(view)]
+        self.assertIn(overlay.COLORS["blade_ready"], colors)
         aim.trigger = 1.0
         self.step(4, aim)
         self.assertEqual(self.scene.dabs, [])

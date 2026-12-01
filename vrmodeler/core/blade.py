@@ -11,9 +11,14 @@ SIDE = (1.0, 0.0, 0.0)
 def blade(hand, scale):
     forward = mathx.pose_forward(hand.aim)
     up = mathx.q_rotate(hand.aim[1], UP)
-    side = mathx.q_rotate(hand.aim[1], SIDE)
-    return {"origin": hand.aim[0], "forward": forward, "up": up, "side": side,
-            "length": LENGTH * scale, "half_height": HALF_HEIGHT * scale}
+    normal = mathx.q_rotate(hand.aim[1], SIDE)
+    return {"origin": hand.aim[0], "forward": forward, "up": up, "normal": normal,
+            "length": LENGTH * scale, "half_height": HALF_HEIGHT * scale, "scale": scale}
+
+
+def plane(shape):
+    normal = shape["normal"]
+    return (*normal, mathx.dot(normal, shape["origin"]))
 
 
 class BladeTool:

@@ -96,7 +96,7 @@ class OverlayTests(unittest.TestCase):
 class BladeOverlayTests(unittest.TestCase):
     def test_blade_outline_and_side_ticks(self):
         shape = {"origin": (0.0, 0.0, 0.0), "forward": (0.0, 1.0, 0.0), "up": (0.0, 0.0, 1.0),
-                 "side": (1.0, 0.0, 0.0), "length": 1.0, "half_height": 0.2}
+                 "normal": (1.0, 0.0, 0.0), "length": 1.0, "half_height": 0.2}
         coords = overlay.blade_lines(shape)
         self.assertEqual(len(coords), 8 + 2 * len(overlay.TICKS))
         self.assertIn((0.0, 1.0, 0.2), coords)
