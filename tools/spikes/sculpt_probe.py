@@ -83,7 +83,7 @@ def numpy_dabs(obj, count):
 
 def settings_snapshot(ts):
     brush = ts.sculpt.brush
-    ups = ts.unified_paint_settings
+    ups = ts.sculpt.unified_paint_settings
     return {
         "brush": (brush.use_locked_size, brush.unprojected_size, brush.falloff_shape),
         "ups": (ups.use_locked_size, ups.unprojected_size),
@@ -92,7 +92,7 @@ def settings_snapshot(ts):
 
 def settings_apply(ts, snap):
     brush = ts.sculpt.brush
-    ups = ts.unified_paint_settings
+    ups = ts.sculpt.unified_paint_settings
     brush.use_locked_size, brush.unprojected_size, brush.falloff_shape = snap["brush"]
     ups.use_locked_size, ups.unprojected_size = snap["ups"]
 
