@@ -11,7 +11,8 @@ Esito: 10 prove su 10 nel visore (Steam Frame, 72 Hz), add-on a 0,11 ms per fram
 - Da decidere dopo le prove: aggiungere oggetti alla selezione (oggi solo da Blender o dal menu che verra').
 - 0.3.0 (in prova): scultura in VR, prototipo. Grilletto sulla mesh in modalita' scultura = tratto con il pennello attivo di Blender; pressione dal grilletto; raggio in centimetri regolabile; vista del PC allineata per l'inizio del tratto; prova delle strade per l'annulla (E1).
 - 0.3.1-0.3.2: scultura con il raggio, pennelli con direzione, presa dell'oggetto in scultura (provate nel visore).
-- 0.4.0 (in prova): menu sul polso con testo nel visore (pennelli, raggio, forza, direzione, simmetria, modalita'); cerchio del pennello sulla superficie; raggi e riquadri nascosti dietro gli oggetti. Annulla/ripeti restano su A/B (D19).
+- 0.5.0 (in prova): icone di Blender nel pannello, "All brushes" con le schede, pannello attaccato al polso, raggio corretto sugli oggetti scalati, Line Project/Trim/Mask con il controller come lama.
+- 0.4.0 (provata nel visore): menu sul polso con testo nel visore (pennelli, raggio, forza, direzione, simmetria, modalita'); cerchio del pennello sulla superficie; raggi e riquadri nascosti dietro gli oggetti. Annulla/ripeti restano su A/B (D19).
 Traguardo: 30 minuti di lavoro senza nausea ne' frustrazione, frame stabili alla frequenza del visore.
 
 ## Esperimento: scultura con i pennelli di Blender (fatto: E1 in `docs/ESPERIMENTI.md`)

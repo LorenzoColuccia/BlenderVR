@@ -38,11 +38,14 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 | Grip vicino all'oggetto | Lo prendi in mano: lo sposti e lo ruoti; con il grip dell'altra mano lo scali |
 | Grip lontano dall'oggetto | Afferri il mondo |
 
-### Menu sul polso (0.4.0)
-Gira il palmo sinistro verso di te (il menu resta finche' lo tieni girato) oppure premi B sinistro (resta aperto finche' non lo ripremi). Punta con la mano destra e premi il grilletto.
-- In scultura: pennelli preferiti, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z, "Object mode".
+### Menu sul polso (0.5.0)
+Gira il palmo sinistro verso di te (il menu resta finche' lo tieni girato) oppure premi B sinistro (resta aperto finche' non lo ripremi). Il pannello e' attaccato al polso e lo segue. Punta con la mano destra e premi il grilletto.
+- In scultura: strumenti (Brush, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z, "Object mode".
 - In modalita' oggetto: "Sculpt mode" sull'oggetto attivo (se e' una mesh).
 - Annulla e ripeti non sono nel menu: A e B destro.
+
+### Strumenti a lama (Line Project, Line Trim, Line Mask)
+Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Cambia il lato a destra del controller, indicato dalle tacche sul piano: ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.
 
 Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano, raggio viola quando tieni il mondo.
 

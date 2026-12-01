@@ -1,5 +1,14 @@
 # Novita'
 
+## 0.5.0
+Pannello con le icone di Blender, attaccato al polso, e strumenti a lama.
+
+- Pannello con le anteprime dei pennelli di Blender e le icone degli strumenti. Fila degli strumenti: Brush, Line Project, Line Trim, Line Mask, "All brushes".
+- "All brushes" allarga il pannello: schede come nello scaffale di Blender (Add & Subtract, Contrast, Transform, Utilities, Paint) con tutti i pennelli Essentials, tranne quelli di simulazione del tessuto.
+- Il pannello e' attaccato al polso: segue posizione e rotazione della mano invece di girarsi verso la testa.
+- Raggio del pennello giusto anche sugli oggetti scalati: prima, su un oggetto rimpicciolito a meta', il pennello agiva su meta' del cerchio (e quindi anche con meno forza).
+- Line Project, Line Trim e Line Mask con il controller come lama: il piano passa per il raggio del controller e per il suo "su"; tieni premuto il grilletto per vedere la lama accesa, rilascia per tagliare. Il lato che cambia e' quello a destra del controller (le tacche sul piano lo indicano): ruota il polso per cambiare lato. A annulla un taglio.
+
 ## 0.4.0
 Menu sul polso e disegno piu' pulito.
 
