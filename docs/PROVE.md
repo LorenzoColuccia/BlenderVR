@@ -1,4 +1,4 @@
-# Cosa provare (0.2.1)
+# Cosa provare (0.2.2)
 
 Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine manda la registrazione (pannello > Copy Recording Path) o dimmi di leggerla da Blender.
 
