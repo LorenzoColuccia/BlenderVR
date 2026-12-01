@@ -138,6 +138,7 @@ def item_rects(item, hover):
 
 
 def draw_panel(data):
+    icons.new_frame()
     matrix = pose_matrix(data["pose"])
     width = panel.WIDTH / 2.0
     rects = [((-width, -data["height"], width, 0.0), COLORS["panel"], 0.0)]

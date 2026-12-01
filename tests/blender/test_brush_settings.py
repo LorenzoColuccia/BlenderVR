@@ -65,11 +65,23 @@ class IconAndLineTests(unittest.TestCase):
         self.assertNotIn("Simulation", tabs)
         names = dict(catalog)
         self.assertIn("Clay Strips", names["Add & Subtract"])
-        self.assertEqual(icons.CACHE["pixels"]["Clay Strips"].shape, (icons.ICON_SIZE, icons.ICON_SIZE, 4))
+        size = icons.CACHE["size"]
+        self.assertEqual(icons.CACHE["pixels"]["Clay Strips"].shape, (size, size, 4))
         self.assertEqual(len(bpy.data.brushes), 0)
         points, colors = icons.tool_triangles("line_project")
         self.assertEqual(len(points), len(colors))
         self.assertEqual(len(points) % 3, 0)
+
+    def test_shipped_icons_match_this_blender(self):
+        from vrmodeler.blender import icons
+        from vrmodeler.blender.brush_settings import ESSENTIALS
+        import os
+        path = os.path.join(bpy.utils.system_resource("DATAFILES", path="assets"),
+                            ESSENTIALS.split("/Brush/")[0])
+        with bpy.data.libraries.load(path) as (source, _):
+            available = set(source.brushes)
+        for _, names in icons.load():
+            self.assertTrue(set(names) <= available)
 
     def test_line_gesture_needs_a_window_and_scale_aware_radius(self):
         from vrmodeler.blender.sculpt_bridge import object_scale
