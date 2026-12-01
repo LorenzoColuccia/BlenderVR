@@ -15,6 +15,7 @@ class BrushPointTests(unittest.TestCase):
         self.assertEqual(brushes.points("DRAW", a, b, 4), [b])
         self.assertEqual(brushes.points("GRAB", a, b, 4), [a, b])
         self.assertEqual(brushes.points("PLANE", a, b, 0), [a, b])
+        self.assertEqual(brushes.points("TOPOLOGY", a, b, 0), [a, b])
         self.assertEqual(brushes.points("", a, b, 0), [b])
         thumb = brushes.points("CLAY_THUMB", a, b, 0)
         self.assertEqual(thumb, [a] * (brushes.BUILDUP_STEPS + 1) + [b])
