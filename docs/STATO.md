@@ -22,7 +22,7 @@ Aggiornato: 2026-12-01, versione 0.1.0 (fase 1, fondamenta).
 - Frequenze del visore diverse da 72 Hz; scene pesanti.
 
 ## Prossimi passi
-1. Pubblicazione su GitHub (https://github.com/LorenzoColuccia/BlenderVR), test automatici su GitHub, release 0.1.0.
+1. Codice su GitHub (https://github.com/LorenzoColuccia/BlenderVR) con test automatici verdi. Release 0.1.0: la crea l'utente con il workflow `release`.
 2. Fase 2: navigazione (muovere, ruotare e scalare il mondo con due mani), selezione migliore, menu sul polso.
 
 ## Decisioni aperte (chiedere all'utente)

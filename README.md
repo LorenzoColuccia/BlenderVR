@@ -13,6 +13,8 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 Non c'e' ancora un modo per muoversi nella scena in VR (arriva nella fase 2): ci si sposta camminando.
 
 ## Installazione
+Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
+
 1. Blender 5.2 LTS o successivo (il manifest accetta dalla 4.2, ma e' provato solo su 5.2.5 e 5.3.0 in background).
 2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.1.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".

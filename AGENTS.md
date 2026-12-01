@@ -17,8 +17,10 @@ Valgono per persone e agenti AI (Claude). Sono riprese da Go-oN Frame, in attesa
 ## Come si lavora
 - L'utente prova nel visore (Steam Frame) e riferisce; manda le registrazioni `.jsonl.gz` quando qualcosa non va.
 - Chi sviluppa riproduce con `tools/replay.py` e scrive un test che fallisce prima di correggere.
-- Ogni consegna: ZIP dell'extension + elenco breve di cose da provare (`docs/PROVE.md`).
-- Versione in `vrmodeler/core/version.py` e in `vrmodeler/blender_manifest.toml`: devono coincidere. Tag git `vX.Y.Z` a ogni consegna.
+- Ogni lavoro nuovo va su un ramo e diventa una pull request verso `main`, con: cosa cambia, cosa provare nel visore (`docs/PROVE.md`), test automatici verdi (workflow `tests`, che allega anche lo ZIP). `main` resta sempre funzionante.
+- L'utente prova lo ZIP della pull request e la unisce (o chiede di unirla).
+- Versione in `vrmodeler/core/version.py` e in `vrmodeler/blender_manifest.toml`: devono coincidere, con una sezione in `docs/CHANGELOG.md`.
+- Pubblicare una versione: su GitHub, Actions > release > Run workflow su `main`. Il workflow ripete i test, costruisce lo ZIP, crea il tag `vX.Y.Z` e la release. Le sessioni di Claude non possono creare tag o release: lo fa l'utente con quel pulsante.
 
 ## Comandi
 - Tutti i test: `python tools/run_tests.py` (serve il modulo `bpy`: `pip install bpy==5.2.5` in un virtualenv con Python 3.13; `VRM_BLENDER_PYTHON` indica quel Python).
