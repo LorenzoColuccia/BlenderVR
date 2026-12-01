@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: |
+            3.11
+            3.13
+      - name: System libraries for the bpy module
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libglx0 libx11-6 libxext6 libxfixes3 libxi6 libxrender1 libxkbcommon0 libsm6 libice6 libxcb1
+      - name: Blender 5.2 LTS as a Python module
+        run: python3.13 -m pip install bpy==5.2.5
+      - name: Tests
+        env:
+          VRM_CORE_PYTHONS: python3.11:python3.13
+          VRM_BLENDER_PYTHON: python3.13
+        run: python3.13 tools/run_tests.py
+      - name: Build the extension
+        run: python3.13 tools/build.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vrmodeler-extension
+          path: dist/*.zip

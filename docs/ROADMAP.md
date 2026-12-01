@@ -1,0 +1,26 @@
+# Roadmap
+
+Ogni fase si chiude quando le prove nel visore della sua versione riescono. Le versioni escono come pull request: test automatici verdi, ZIP da provare, elenco di prove in `docs/PROVE.md`.
+
+## Fase 1: fondamenta (0.1.0) - fatta
+Nucleo testabile senza Blender, set di azioni OpenXR, ciclo per frame, comandi con annulla, afferra e sposta, simulatore, registrazione e replay, test automatici.
+Esito: 10 prove su 10 nel visore (Steam Frame, 72 Hz), add-on a 0,11 ms per frame.
+
+## Fase 2: interazione di base
+- 0.2.0: muoversi nella scena (presa del mondo con una e due mani: sposta, ruota, scala), rotazione a scatti, ritorno al punto di partenza; selezione con il grilletto; spostamento di tutta la selezione; annulla e ripeti dai controller; riquadri colorati sugli oggetti.
+- 0.3.0: primo menu sul polso, con testo disegnato nel visore.
+Traguardo: 30 minuti di lavoro senza nausea ne' frustrazione, frame stabili alla frequenza del visore.
+
+## Esperimento: scultura con i pennelli di Blender
+Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito atteso: si' o no, con misure. Se no: pennelli propri per la bozza (numpy) o patch in C++.
+
+## Fase 3: interfaccia VR
+Pannelli e menu radiali, testo, suggerimenti, inserimento numeri.
+
+## Fase 4: modellazione poligonale
+Primitive, modifica di vertici, spigoli e facce, estrusione, tagli ad anello, bevel, simmetria, aggancio, misure.
+
+## Decisioni aperte
+- Priorita' tra modellazione poligonale e scultura.
+- Uso di numpy (incluso in Blender).
+- Nome dell'extension (il nome del repository resta BlenderVR).
