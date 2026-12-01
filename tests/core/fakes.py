@@ -26,6 +26,9 @@ class FakeScene:
                       "mirror": [False, False, False]}
         self.mode_ok = True
         self.panel_calls = []
+        self.catalog = [("Add & Subtract", ["Draw", "Clay"]), ("Transform", ["Grab", "Snake Hook"])]
+        self.line_ok = True
+        self.lines = []
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -100,6 +103,13 @@ class FakeScene:
             return {"mode": "OBJECT", "can_sculpt": bool(self.selection)}
         return {"mode": "SCULPT", "brush": self.brush["name"], "strength": self.brush["strength"],
                 "direction": self.brush["direction"], "mirror": tuple(self.brush["mirror"])}
+
+    def brush_catalog(self):
+        return self.catalog
+
+    def line_gesture(self, tool, origin, forward, up):
+        self.lines.append((tool, origin, forward, up))
+        return self.line_ok
 
     def set_brush(self, name):
         self.panel_calls.append(("brush", name))

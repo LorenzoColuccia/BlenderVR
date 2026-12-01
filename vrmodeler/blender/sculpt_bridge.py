@@ -21,6 +21,10 @@ def view3d():
     return None
 
 
+def object_scale(obj):
+    return (obj.matrix_world.to_3x3() @ Vector((1.0, 1.0, 1.0)).normalized()).length
+
+
 def element(region, rv3d, location, index, pressure):
     mouse = view3d_utils.location_3d_to_region_2d(region, rv3d, Vector(location))
     if mouse is None:
@@ -104,8 +108,11 @@ class SculptBridge:
         window, area, region = found
         rv3d = area.spaces.active.region_3d
         brush = paint.brush
-        brush.unprojected_size = radius * 2.0
-        paint.unified_paint_settings.unprojected_size = radius * 2.0
+        name = self.target()
+        scale = object_scale(bpy.data.objects[name]) if name else 1.0
+        size = radius * 2.0 / max(scale, 1e-6)
+        brush.unprojected_size = size
+        paint.unified_paint_settings.unprojected_size = size
         if self.align_view:
             self.look_at(rv3d, origin, points[-1])
         elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]

@@ -19,3 +19,14 @@ def billboard(anchor, head):
         right = mathx.cross((0.0, 0.0, 1.0), normal)
     right = mathx.normalize(right)
     return mathx.q_from_axes(right, mathx.cross(normal, right), normal)
+
+
+PANEL_IN_GRIP = mathx.q_from_axes((0.0, -1.0, 0.0), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0))
+PANEL_OUT = 0.07
+
+
+def anchored(grip, height, scale):
+    rot = mathx.q_normalize(mathx.q_mul(grip[1], PANEL_IN_GRIP))
+    out = mathx.mul(mathx.q_rotate(rot, (0.0, 0.0, 1.0)), PANEL_OUT * scale)
+    up = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), height * 0.5 * scale)
+    return (mathx.add(grip[0], mathx.add(out, up)), rot, scale)

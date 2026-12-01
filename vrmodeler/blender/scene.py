@@ -1,6 +1,7 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
+from . import icons, line_tools
 from .brush_settings import BrushSettings
 from .sculpt_bridge import SculptBridge
 
@@ -25,6 +26,12 @@ class BlenderScene:
 
     def sculpt_brush(self):
         return self.bridge.brush_kind()
+
+    def brush_catalog(self):
+        return icons.load()
+
+    def line_gesture(self, tool, origin, forward, up):
+        return line_tools.apply(tool, origin, forward, up)
 
     def panel_state(self):
         return self.settings.state()

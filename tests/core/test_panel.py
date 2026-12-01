@@ -1,0 +1,126 @@
+import unittest
+
+import fakes
+from test_menu import HEAD, WRIST, palm_away, palm_toward, pointer_at
+from vrmodeler.core import mathx, panel
+from vrmodeler.core.inputs import Frame
+from vrmodeler.core.session import Session
+from vrmodeler.core.undolog import Entry
+
+
+class PanelLayoutTests(unittest.TestCase):
+    def test_object_mode_layout(self):
+        items, height = panel.layout({"mode": "OBJECT", "can_sculpt": False, "fps": 72.0})
+        mode = next(i for i in items if i.key == "mode")
+        self.assertFalse(mode.enabled)
+        self.assertEqual(items[-1].label, "72 fps")
+        self.assertTrue(all(-height <= i.rect[1] < i.rect[3] <= 0.0 for i in items))
+
+    def test_sculpt_layout_fits_and_rows_do_not_overlap(self):
+        state = {"mode": "SCULPT", "brush": "Clay", "radius": 0.05, "strength": None,
+                 "direction": None, "mirror": None}
+        items, height = panel.layout(state)
+        self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(panel.FAVORITES))
+        for item in items:
+            self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
+            self.assertTrue(-height <= item.rect[1])
+        for a in items:
+            for b in items:
+                if a is not b:
+                    self.assertFalse(a.rect[0] < b.rect[2] and b.rect[0] < a.rect[2]
+                                     and a.rect[1] < b.rect[3] and b.rect[1] < a.rect[3])
+        self.assertFalse(next(i for i in items if i.key == "strength").enabled)
+        self.assertIsNone(panel.hit(items, (0.0, -0.001)))
+
+    def test_radius_scale_roundtrip(self):
+        for radius in (0.005, 0.03, 0.3):
+            self.assertAlmostEqual(panel.unit_radius(panel.radius_unit(radius)), radius)
+        self.assertEqual(panel.radius_unit(10.0), 1.0)
+
+
+class PanelToolsTests(unittest.TestCase):
+    def setUp(self):
+        self.scene = fakes.FakeScene()
+        self.scene.add("Blob", (0.0, 2.0, 1.0), radius=0.5)
+        self.scene.sculpt_object = "Blob"
+        self.scene.hit_distance = 1.0
+        self.session = Session(self.scene)
+        self.left = palm_toward(HEAD[0])
+
+    def step(self, t, right=None):
+        frame = Frame(t=t, head=HEAD, left=self.left, right=right or fakes.Hand())
+        return self.session.step(frame)
+
+    def click(self, t, key):
+        data = self.session.view()["panel"]
+        item = next(i for i in data["items"] if i.key == key)
+        local = ((item.rect[0] + item.rect[2]) / 2.0, (item.rect[1] + item.rect[3]) / 2.0)
+        origin, rot, scale = data["pose"]
+        target = mathx.add(origin, mathx.q_rotate(rot, mathx.mul((local[0], local[1], 0.0), scale)))
+        self.step(t, pointer_at(target, trigger=1.0))
+        self.step(t + 1, pointer_at(target))
+
+    def keys(self):
+        return [i.key for i in self.session.view()["panel"]["items"]]
+
+    def test_panel_is_anchored_to_the_wrist(self):
+        self.step(0)
+        first = self.session.view()["panel"]["pose"]
+        turn = mathx.q_from_axis_angle(mathx.q_rotate(self.left.grip[1], (1.0, 0.0, 0.0)), 0.5)
+        self.left = fakes.hand_at(WRIST, rot=mathx.q_mul(turn, self.left.grip[1]))
+        self.step(1)
+        second = self.session.view()["panel"]["pose"]
+        self.assertAlmostEqual(mathx.q_angle(first[1], second[1]), 0.5, places=6)
+        offset = mathx.sub(second[0], WRIST)
+        expected = mathx.q_rotate(turn, mathx.sub(first[0], WRIST))
+        self.assertLess(mathx.distance(offset, expected), 1e-9)
+
+    def test_expand_shows_catalog_tabs_and_brush_icons(self):
+        self.step(0)
+        self.assertIn("brush:Mask", self.keys())
+        self.click(1, "expand")
+        keys = self.keys()
+        self.assertIn("tab:Transform", keys)
+        self.assertIn("brush:Clay", keys)
+        self.assertNotIn("brush:Mask", keys)
+        self.click(3, "tab:Transform")
+        self.assertIn("brush:Snake Hook", self.keys())
+        tile = next(i for i in self.session.view()["panel"]["items"] if i.key == "brush:Grab")
+        self.assertEqual(tile.icon, ("brush", "Grab"))
+        self.click(5, "brush:Grab")
+        self.assertEqual(self.scene.brush["name"], "Grab")
+
+    def test_line_tool_turns_trigger_into_a_blade(self):
+        self.step(0)
+        self.click(1, "tool:line_project")
+        self.left = palm_away()
+        aim = fakes.hand_at((0.0, 1.0, 1.0), rot=mathx.q_look((0.0, 1.0, 0.0)))
+        self.step(3, aim)
+        view = self.session.view()
+        self.assertEqual(view["brushes"], [])
+        self.assertEqual([b["state"] for b in view["blades"]], ["ready", "ready"])
+        aim.trigger = 1.0
+        self.step(4, aim)
+        self.assertEqual(self.scene.dabs, [])
+        self.assertEqual(self.session.view()["blades"][1]["state"], "armed")
+        aim.trigger = 0.0
+        self.step(5, aim)
+        tool, origin, forward, up = self.scene.lines[0]
+        self.assertEqual((tool, origin), ("line_project", (0.0, 1.0, 1.0)))
+        self.assertLess(mathx.distance(forward, (0.0, 1.0, 0.0)), 1e-9)
+        self.assertLess(abs(mathx.dot(forward, up)), 1e-9)
+        self.assertEqual(self.session.undo_log.last(), Entry("line", 1))
+        self.scene.line_ok = False
+        aim.trigger = 1.0
+        self.step(6, aim)
+        aim.trigger = 0.0
+        self.step(7, aim)
+        self.assertEqual((self.session.blade.cuts, self.session.blade.failed), (1, 1))
+        self.left = palm_toward(HEAD[0])
+        self.step(8)
+        self.click(9, "brush:Clay")
+        self.assertEqual(self.session.tool_state.tool, "brush")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17,6 +17,7 @@ class Runtime:
     def __init__(self, source, record):
         self.source = source
         self.scene = BlenderScene()
+        self.scene.brush_catalog()
         self.scene.bridge.align_view = source.kind != "sim"
         self.path = ""
         recorder = None

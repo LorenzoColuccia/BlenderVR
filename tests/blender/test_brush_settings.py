@@ -49,3 +49,33 @@ class BrushSettingsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IconAndLineTests(unittest.TestCase):
+    def setUp(self):
+        bl.reset_scene()
+        bpy.context.view_layer.objects.active = bpy.data.objects["Box"]
+
+    def test_catalog_tabs_previews_and_tool_icons(self):
+        from vrmodeler.blender import icons
+        scene = BlenderScene()
+        catalog = scene.brush_catalog()
+        tabs = [tab for tab, _ in catalog]
+        self.assertEqual(tabs[:3], ["Add & Subtract", "Contrast", "Transform"])
+        self.assertNotIn("Simulation", tabs)
+        names = dict(catalog)
+        self.assertIn("Clay Strips", names["Add & Subtract"])
+        self.assertEqual(icons.CACHE["pixels"]["Clay Strips"].shape, (icons.ICON_SIZE, icons.ICON_SIZE, 4))
+        self.assertEqual(len(bpy.data.brushes), 0)
+        points, colors = icons.tool_triangles("line_project")
+        self.assertEqual(len(points), len(colors))
+        self.assertEqual(len(points) % 3, 0)
+
+    def test_line_gesture_needs_a_window_and_scale_aware_radius(self):
+        from vrmodeler.blender.sculpt_bridge import object_scale
+        scene = BlenderScene()
+        self.assertFalse(scene.line_gesture("line_project", (0, 0, 0), (0, 1, 0), (0, 0, 1)))
+        cube = bpy.data.objects["Box"]
+        cube.scale = (0.5, 0.5, 0.5)
+        bpy.context.view_layer.update()
+        self.assertAlmostEqual(object_scale(cube), 0.5, places=5)

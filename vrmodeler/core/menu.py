@@ -1,19 +1,20 @@
 from . import mathx, panel
-from .wrist import billboard, facing
+from .toolstate import BRUSH, ToolState
+from .wrist import anchored, billboard, facing
 
 MENU_HAND = "left"
 POINTER_HAND = "right"
 MENU_BUTTON = "b"
 SHOW_FACING = 0.7
 HIDE_FACING = 0.45
-LIFT = 0.04
 BADGE_LIFT = 0.06
 SQUEEZE_BLOCK = 0.5
 
 
 class MenuTool:
-    def __init__(self, scene, sculpt, log, haptics=None, fps=None):
+    def __init__(self, scene, sculpt, log, haptics=None, fps=None, tools=None):
         self.scene = scene
+        self.tools = tools or ToolState()
         self.sculpt = sculpt
         self.log = log
         self.haptics = haptics
@@ -71,17 +72,14 @@ class MenuTool:
 
     def state(self):
         state = dict(self.scene.panel_state())
-        state["radius"] = self.sculpt.radius
-        state["fps"] = self.fps()
+        state.update(radius=self.sculpt.radius, fps=self.fps(), tool=self.tools.tool,
+                     expanded=self.tools.expanded, tab=self.tools.tab)
+        if state.get("mode") == "SCULPT":
+            state["catalog"] = self.scene.brush_catalog()
         return state
 
     def place(self, frame):
-        scale = frame.scale()
-        anchor = frame.hand(MENU_HAND).grip[0]
-        rot = billboard(anchor, frame.head)
-        up = mathx.q_rotate(rot, (0.0, 1.0, 0.0))
-        origin = mathx.add(anchor, mathx.mul(up, (self.height + LIFT) * scale))
-        self.pose = (origin, rot, scale)
+        self.pose = anchored(frame.hand(MENU_HAND).grip, self.height, frame.scale())
 
     def aim(self, frame):
         origin, rot, scale = self.pose
@@ -138,8 +136,16 @@ class MenuTool:
             self.act(item)
 
     def act(self, item):
-        if item.key.startswith("brush:"):
-            self.scene.set_brush(item.key[len("brush:"):])
+        kind, _, name = item.key.partition(":")
+        if kind == "brush":
+            self.scene.set_brush(name)
+            self.tools.choose(BRUSH)
+        elif kind == "tool":
+            self.tools.choose(name)
+        elif kind == "tab":
+            self.tools.tab = name
+        elif kind == "expand":
+            self.tools.expanded = not self.tools.expanded
         elif item.key == "direction":
             self.scene.flip_direction()
         elif item.key.startswith("mirror:"):

@@ -4,6 +4,7 @@ from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix, Quaternion
 
 from ..core import panel
+from . import icons
 
 FONT = 0
 FONT_PX = 48
@@ -11,6 +12,8 @@ TEXT_HEIGHT = 0.45
 TEXT_FIT = 0.92
 LIFT = 0.0005
 BADGE_HEIGHT = 0.012
+TILE_LABEL = 0.24
+ICON_FILL = 0.86
 COLORS = {
     "panel": (0.07, 0.07, 0.09, 0.88),
     "button": (0.2, 0.2, 0.24, 0.95),
@@ -68,6 +71,59 @@ def text(matrix, label, rect, color, height):
     gpu.matrix.pop()
 
 
+def image(matrix, rect, texture, z):
+    shader = gpu.shader.from_builtin("IMAGE")
+    x0, y0, x1, y1 = rect
+    coords = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+    batch = batch_for_shader(shader, "TRIS", {"pos": quad(rect, z), "texCoord": coords})
+    gpu.matrix.push()
+    gpu.matrix.multiply_matrix(matrix)
+    shader.bind()
+    shader.uniform_sampler("image", texture)
+    batch.draw(shader)
+    gpu.matrix.pop()
+
+
+def triangles(matrix, rect, shape, z):
+    points, colors = shape
+    x0, y0, x1, y1 = rect
+    pos = [(x0 + u * (x1 - x0), y0 + v * (y1 - y0), z) for u, v in points]
+    shader = gpu.shader.from_builtin("SMOOTH_COLOR")
+    batch = batch_for_shader(shader, "TRIS", {"pos": pos, "color": colors})
+    gpu.matrix.push()
+    gpu.matrix.multiply_matrix(matrix)
+    shader.bind()
+    batch.draw(shader)
+    gpu.matrix.pop()
+
+
+def tile_parts(rect):
+    x0, y0, x1, y1 = rect
+    label = (y1 - y0) * TILE_LABEL
+    size = min(x1 - x0, y1 - y0 - label) * ICON_FILL
+    cx, cy = (x0 + x1) / 2.0, y1 - (y1 - y0 - label) / 2.0
+    return (cx - size / 2.0, cy - size / 2.0, cx + size / 2.0, cy + size / 2.0), (x0, y0, x1, y0 + label)
+
+
+def draw_icon(matrix, item, rect):
+    kind, name = item.icon
+    if kind == "brush":
+        texture = icons.texture(name)
+        if texture is not None:
+            image(matrix, rect, texture, 3.0 * LIFT)
+    elif kind == "tool":
+        shape = icons.tool_triangles(name)
+        if shape is not None:
+            triangles(matrix, rect, shape, 3.0 * LIFT)
+    elif kind == "expand":
+        x0, y0, x1, y1 = rect
+        step = (x1 - x0) / 3.0
+        cells = [((x0 + i * step + step * 0.15, y0 + j * step + step * 0.15,
+                   x0 + (i + 1) * step - step * 0.15, y0 + (j + 1) * step - step * 0.15),
+                  COLORS["text"], 3.0 * LIFT) for i in range(3) for j in range(3)]
+        fill(matrix, cells)
+
+
 def item_rects(item, hover):
     if item.kind == "label":
         return []
@@ -89,8 +145,14 @@ def draw_panel(data):
         rects.extend(item_rects(item, data["hover"]))
     fill(matrix, rects)
     for item in data["items"]:
-        height = (item.rect[3] - item.rect[1]) * TEXT_HEIGHT * (1.4 if item.key == "title" else 1.0)
         color = COLORS["text"] if item.enabled else COLORS["dim"]
+        if item.kind == "tile":
+            icon_rect, label_rect = tile_parts(item.rect)
+            if item.icon is not None:
+                draw_icon(matrix, item, icon_rect)
+            text(matrix, item.label, label_rect, color, (label_rect[3] - label_rect[1]) * 0.8)
+            continue
+        height = (item.rect[3] - item.rect[1]) * TEXT_HEIGHT * (1.4 if item.key == "title" else 1.0)
         text(matrix, item.label, item.rect, color, height)
 
 

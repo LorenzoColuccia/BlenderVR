@@ -4,6 +4,7 @@ import blf
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
+from mathutils import Matrix
 
 from ..core import overlay
 from . import panel_draw
@@ -33,6 +34,27 @@ def draw_lines(view):
         batch.draw(shader)
 
 
+BLADE_FILL = {"ready": (1.0, 0.65, 0.25, 0.1), "armed": (1.0, 0.3, 0.2, 0.22)}
+
+
+def blade_matrix(shape):
+    matrix = Matrix.Identity(4)
+    for row in range(3):
+        matrix[row][0] = shape["forward"][row]
+        matrix[row][1] = shape["up"][row]
+        matrix[row][2] = shape["side"][row]
+        matrix[row][3] = shape["origin"][row]
+    return matrix
+
+
+def draw_blades(view):
+    gpu.state.depth_test_set("LESS_EQUAL")
+    gpu.state.depth_mask_set(False)
+    for shape in view.get("blades", ()):
+        rect = (0.0, -shape["half_height"], shape["length"], shape["half_height"])
+        panel_draw.fill(blade_matrix(shape), [(rect, BLADE_FILL[shape["state"]], 0.0)])
+
+
 def draw_scene():
     view = current()
     if view is None:
@@ -45,6 +67,7 @@ def draw_scene():
             gpu.state.depth_test_set("ALWAYS")
             gpu.state.depth_mask_set(True)
             panel_draw.draw_panel(view["panel"])
+        draw_blades(view)
         draw_lines(view)
         if view.get("badge") is not None:
             gpu.state.depth_test_set("NONE")

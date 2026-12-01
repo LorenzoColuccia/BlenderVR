@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from . import brushes, mathx
 from .inputs import HANDS
+from .toolstate import BRUSH, ToolState
 
 DEFAULT_REACH = 0.5
 SPACING = 0.25
@@ -28,8 +29,9 @@ def ray_point(hand, reach):
 
 
 class SculptTool:
-    def __init__(self, scene, log, note=None, radius=0.05):
+    def __init__(self, scene, log, note=None, radius=0.05, tools=None):
         self.scene = scene
+        self.tools = tools or ToolState()
         self.log = log
         self.note = note
         self.radius = radius
@@ -44,7 +46,7 @@ class SculptTool:
         self.stroke_count = 0
 
     def active(self):
-        return self.scene.sculpt_target() is not None
+        return self.tools.tool == BRUSH and self.scene.sculpt_target() is not None
 
     def update(self, frame, events):
         dt = 0.0 if self.last_t is None else max(0.0, frame.t - self.last_t)

@@ -1,0 +1,43 @@
+import bpy
+from mathutils import Quaternion, Vector
+
+from ..core import mathx
+from .sculpt_bridge import view3d
+
+OPERATORS = {"line_project": "project_line_gesture", "line_trim": "trim_line_gesture",
+             "line_mask": "mask_line_gesture"}
+
+
+def aim_view(rv3d, origin, forward, up):
+    forward = mathx.normalize(forward)
+    rv3d.view_rotation = Quaternion(mathx.q_look(forward, up))
+    rv3d.view_distance = 1.0
+    rv3d.view_location = Vector(origin) + Vector(forward)
+    rv3d.view_perspective = "PERSP"
+    rv3d.update()
+
+
+def apply(tool, origin, forward, up):
+    name = OPERATORS.get(tool)
+    found = view3d()
+    if name is None or found is None:
+        return False
+    window, area, region = found
+    rv3d = area.spaces.active.region_3d
+    saved = (rv3d.view_location.copy(), rv3d.view_rotation.copy(), rv3d.view_distance,
+             rv3d.view_perspective)
+    result = set()
+    try:
+        aim_view(rv3d, origin, forward, up)
+        x = region.width // 2
+        operator = getattr(bpy.ops.sculpt, name)
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            if operator.poll():
+                result = operator(xstart=x, xend=x, ystart=region.height // 4,
+                                  yend=region.height * 3 // 4, flip=False,
+                                  use_front_faces_only=False, use_limit_to_segment=False)
+    finally:
+        (rv3d.view_location, rv3d.view_rotation, rv3d.view_distance,
+         rv3d.view_perspective) = saved
+        rv3d.update()
+    return "FINISHED" in result
