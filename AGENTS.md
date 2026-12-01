@@ -1,10 +1,12 @@
 # Regole per chi lavora su questo repository
 
-Valgono per persone e agenti AI (Claude). Sono riprese da Go-oN Frame, in attesa di conferma dell'utente.
+Valgono per persone e agenti AI (Claude). Riprese da Go-oN Frame; numpy ammesso su richiesta dell'utente (2026-12-01).
 
 ## Regole
 - Mai cancellare file o dati dell'utente senza una richiesta esplicita.
-- Solo libreria standard di Python, piu' i moduli di Blender (`bpy`, `mathutils`, `gpu`, `blf`, `bpy_extras`, `gpu_extras`). Niente pacchetti esterni.
+- Solo libreria standard di Python, numpy (incluso in Blender) e i moduli di Blender (`bpy`, `mathutils`, `gpu`, `blf`, `bpy_extras`, `gpu_extras`, `bmesh`). Niente altri pacchetti esterni.
+- Mai chiamare `bpy.ops.ed.undo`/`redo` dal codice: fanno chiudere Blender se eseguiti da un timer (D12).
+- Esperimenti in `tools/spikes/`: script da eseguire dentro Blender, che lasciano la scena dell'utente com'era. Prima di eseguirli sul PC dell'utente serve il suo permesso.
 - `vrmodeler/core/` non importa mai moduli di Blender: deve girare con un Python qualunque. Lo controlla `tools/check.py`.
 - Nessun commento nel codice. Il perche' delle scelte sta in `docs/DECISIONI.md`.
 - File sotto circa 200 righe (`tools/check.py` blocca sopra 200).
