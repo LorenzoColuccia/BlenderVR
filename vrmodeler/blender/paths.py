@@ -1,0 +1,46 @@
+import datetime
+import os
+
+import bpy
+
+from ..core.version import VERSION
+
+ROOT = __package__.rsplit(".", 1)[0]
+ENV = "VRMODELER_RECORDINGS"
+
+
+def recordings_dir():
+    path = os.environ.get(ENV, "")
+    if not path:
+        try:
+            path = bpy.utils.extension_path_user(ROOT, path="recordings", create=True)
+        except ValueError:
+            path = os.path.join(bpy.utils.user_resource("CONFIG"), "vrmodeler", "recordings")
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def new_recording_path(kind):
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    return os.path.join(recordings_dir(), f"{stamp}-{kind}.jsonl.gz")
+
+
+def header(kind, scene):
+    return {
+        "source": kind,
+        "addon": VERSION,
+        "blender": bpy.app.version_string,
+        "file": bpy.data.filepath,
+        "created": datetime.datetime.now().isoformat(timespec="seconds"),
+        "scene": scene.snapshot(),
+    }
+
+
+def preferences():
+    addon = bpy.context.preferences.addons.get(ROOT)
+    return None if addon is None else addon.preferences
+
+
+def record_enabled():
+    prefs = preferences()
+    return True if prefs is None else prefs.record_sessions

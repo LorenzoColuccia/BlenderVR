@@ -1,0 +1,100 @@
+import os
+import unittest
+
+import bl
+from bl import bpy
+from vrmodeler.blender import actionmap, draw, runtime
+from vrmodeler.blender.sources import ReplaySource, SimSource, XrSource
+from vrmodeler.core import mathx, recording
+
+
+class RuntimeTests(unittest.TestCase):
+    def setUp(self):
+        bl.reset_scene()
+        bl.register()
+
+    def tearDown(self):
+        bl.unregister()
+
+    def drive_sim(self):
+        source = SimSource()
+        current = runtime.start(source, record=True)
+        sim = source.sim
+        head = (mathx.ORIGIN, mathx.IDENTITY_Q)
+        sim.point(head, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+        steps = [(None, False), (None, True), ((1.0, 0.0, 0.0), True),
+                 ((1.0, 0.0, 0.0), True), ((1.0, 0.0, 0.0), False)]
+        for origin, squeeze in steps:
+            if origin is not None:
+                sim.point(head, origin, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+            sim.set_button("squeeze", squeeze)
+            self.assertIsNotNone(current.tick())
+        runtime.stop("test done")
+        return current
+
+    def test_sim_grab_moves_object_and_records(self):
+        current = self.drive_sim()
+        self.assertEqual(current.session.errors, 0)
+        self.assertTrue(mathx.distance(bl.location("Box"), (1.0, 3.0, 0.0)) < 1e-6)
+        self.assertEqual(current.session.commands.history[-1]["name"], "object.set_pose")
+        self.assertTrue(os.path.exists(current.path))
+        self.assertIsNone(current.tick())
+        rec = recording.read(current.path)
+        self.assertEqual(rec.header["source"], "sim")
+        self.assertEqual(len(rec.frames), 5)
+        self.assertEqual(len(rec.commands), 1)
+        self.assertIn("Box", [o["name"] for o in rec.header["scene"]])
+
+    def test_replay_reproduces_sim_session(self):
+        path = self.drive_sim().path
+        bl.reset_scene()
+        rec = recording.read(path)
+        runtime.start(ReplaySource(rec, realtime=False), record=False)
+        current = runtime.run_ticks(100)
+        self.assertFalse(current.active)
+        self.assertEqual(current.status, "finished")
+        self.assertTrue(mathx.distance(bl.location("Box"), (1.0, 3.0, 0.0)) < 1e-6)
+
+    def test_errors_are_counted_and_stop_runtime(self):
+        source = SimSource()
+        current = runtime.start(source, record=True)
+        current.session.tools.append(None)
+        runtime.run_ticks(50)
+        self.assertFalse(current.active)
+        self.assertEqual(current.session.errors, 21)
+        self.assertIn("NoneType", current.session.last_error)
+        rec = recording.read(current.path)
+        self.assertEqual(len(rec.errors), 21)
+        self.assertEqual(rec.notes[-1]["k"], "summary")
+
+    def test_xr_source_without_session(self):
+        source = XrSource("no XR session state")
+        self.assertIsNone(source.read(bpy.context))
+        self.assertFalse(source.finished)
+        source.created -= 1000.0
+        self.assertIsNone(source.read(bpy.context))
+        self.assertTrue(source.finished)
+        self.assertEqual(source.notes(), ["controller actions: no XR session state"])
+        self.assertEqual(actionmap.build(bpy.context), "no XR session state")
+        self.assertFalse(actionmap.activate(bpy.context))
+
+    def test_view_and_draw_provider(self):
+        source = SimSource()
+        runtime.start(source, record=False)
+        runtime.current().tick()
+        view = draw.current()
+        self.assertEqual(view["kind"], "sim")
+        self.assertEqual(view["status"], "running")
+        self.assertEqual(len(draw.HANDLES), 3)
+        runtime.stop()
+        self.assertIsNone(draw.current())
+
+    def test_unregister_clears_handlers(self):
+        bl.unregister()
+        self.assertEqual(draw.HANDLES, [])
+        self.assertNotIn(runtime.on_xr_start, bpy.app.handlers.xr_session_start_pre)
+        bl.register()
+
+
+if __name__ == "__main__":
+    unittest.main()
