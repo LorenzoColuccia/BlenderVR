@@ -1,4 +1,4 @@
-# Cosa provare (0.9.0)
+# Cosa provare (0.9.1, include la 0.9.0)
 
 Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
 
@@ -10,3 +10,7 @@ Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
 6. Extract e Slice con una maschera: creano il nuovo pezzo? (Come in Blender, dopo ti trovi in modalita' oggetto con il pezzo nuovo selezionato.)
 7. Fluidita': scolpisci su una mesh densa con e senza il pannello aperto e con una maschera presente. Va meglio di prima? Quanti fps vedi in basso nel pannello?
 8. Durante una pennellata con la maschera presente: la maschera nel visore si aggiorna alla fine del tratto (prima si aggiornava durante): ti va bene cosi'?
+9. Molti oggetti (una scena con 500 o piu'): gli fps con la mano vicino agli oggetti sono piu' alti di prima? Selezionare, prendere e muovere si comportano come prima (stesso oggetto evidenziato e preso)? Nascondi un oggetto con l'occhio: per un attimo (mezzo secondo) lo puoi ancora puntare, e poi no: ti va bene?
+10. Edit Mode: fai Move, Extrude o Inset piu' volte e premi A (annulla) e B (ripeti): punti, spigoli e facce seguono subito la mesh? Niente scatti ogni due secondi?
+11. Immagini su OneDrive: in una cartella OneDrive con un file "solo online" (icona nuvola, non scaricato) toccalo: compare "Online only (OneDrive)" e Blender non si blocca? Dopo averlo scaricato sul PC (tasto destro > "Mantieni sempre su questo dispositivo") si aggiunge alla scena?
+12. Annulla: dopo molte azioni di fila (anche tratti di scultura), A annulla una azione alla volta e B la ripete, fino in fondo, senza pressioni a vuoto?

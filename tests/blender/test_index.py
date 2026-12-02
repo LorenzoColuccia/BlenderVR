@@ -2,7 +2,6 @@ import random
 import time
 import unittest
 
-import bl
 from bl import bpy
 from mathutils import Vector
 from scenes import (build_scene, reference_image_hit, reference_nearest,

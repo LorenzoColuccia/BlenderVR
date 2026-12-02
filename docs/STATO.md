@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, pull request #5, sopra `menu-polso`) e 0.7.0, immagini di riferimento dal visore (ramo `immagini`, pull request #6), provate nel visore il 2026-12-02 ("esperienza molto positiva"). Provata nel visore: 0.8.2 (2026-12-02: pannello aperto puntando la mano sinistra va bene, troppo vicino alla faccia; fps in calo). In prova: 0.9.0, pannello come le Proprieta', maschera, remesh, fluidita' (ramo `pannello-proprieta`, sopra `comandi`). La 0.8.1 e' stata provata nel visore il 2026-12-02: il gesto dell'orologio per il menu non e' piaciuto, sostituito nella 0.8.2 (Y sinistro o puntare la mano sinistra).
+Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, pull request #5, sopra `menu-polso`) e 0.7.0, immagini di riferimento dal visore (ramo `immagini`, pull request #6), provate nel visore il 2026-12-02 ("esperienza molto positiva"). Provata nel visore: 0.8.2 (2026-12-02: pannello aperto puntando la mano sinistra va bene, troppo vicino alla faccia; fps in calo). In prova: 0.9.0, pannello come le Proprieta', maschera, remesh, fluidita' (ramo `pannello-proprieta`, sopra `comandi`). In prova: 0.9.1, analisi del progetto e miglioramenti (ramo `analisi-miglioramenti`, sopra `pannello-proprieta`). La 0.8.1 e' stata provata nel visore il 2026-12-02: il gesto dell'orologio per il menu non e' piaciuto, sostituito nella 0.8.2 (Y sinistro o puntare la mano sinistra).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -65,8 +65,11 @@ Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 
 - 0.9.0, verifica nel Blender dell'utente (con permesso, 2026-12-02, commit 5a53106 scaricato da GitHub in una cartella temporanea, scena temporanea "VRM Test 090", poi tolta; la scena dell'utente si chiama "VRM Check" e non e' stata toccata, il Cone e' rimasto in scultura): Fill, Invert, Smooth, Sharpen, Grow, Shrink, Contrast +/-, Clear tutte riuscite (0,1-0,3 ms su una sfera); dopo Fill la maschera vale 1. Voxel Remesh a 1 cm su una sfera di 30 cm: 4.446 facce in 11 ms; voxel 0,1 mm rifiutato ("about 28.0M faces"). Extract e Slice creano il nuovo oggetto e, come in Blender, lasciano attivo il pezzo nuovo in modalita' oggetto (Slice con maschera piena svuota l'originale). Pannello con le schede disegnato sulla RTX 4070 SUPER: 0,2 ms per disegno con la cache (3,6 ms la prima volta).
 
+- 0.9.1 [test]: 157 test del nucleo (Python 3.11 e 3.13) e 70 con Blender 5.2.5 come modulo: indice della scena (16 test, confronto con la ricerca di prima su scene casuali, oggetti rimossi, visibilita', immagini), errori ripetuti e chiusura degli strumenti, Edit Mode (intervalli, firma della mesh, annulla dalla VR), immagini solo online, capacita' del registro annulla.
+- 0.9.1 [headless] (Blender 5.2.5 come modulo, scena sintetica, in questo sandbox, senza visore): ricerca dell'oggetto piu' vicino per chiamata da 15,5 a 0,46 ms con 2000 oggetti e da 3,7 a 0,15 ms con 500; `selected()` circa 1000 volte piu' veloce; `EditBridge.state()` da 5,5/20 a 0,004 ms; tolte le ricostruzioni periodiche della sovrimpressione (21,6/91,6 ms). Non e' il visore ne' il PC dell'utente: l'effetto vero si vede dagli fps nel visore (`docs/PROVE.md`, punti 7 e 9).
+
 ## Non ancora provato
-- 0.9.0 nel visore: tutto (`docs/PROVE.md`).
+- 0.9.0 e 0.9.1 nel visore: tutto (`docs/PROVE.md`: punti 1-8 per la 0.9.0, 9-12 per la 0.9.1). Mai provati nel visore: l'indice della scena con la scena dell'utente, il comportamento dei file solo online di OneDrive su Windows vero, il limite dell'annulla.
 - 0.8.0 nel visore: tutto (`docs/PROVE.md`); l'operatore dei tasti riceve `event.xr.action` solo nella sessione VR vera.
 - 0.7.0 nel visore e su Windows: tutto (`docs/PROVE.md`), in particolare luoghi e dischi veri, tempo delle anteprime, immagini nel visore.
 - 0.6.0 nel visore e nel Blender dell'utente: tutto (`docs/PROVE.md`). In particolare: passi di annulla dopo cambio di modalita' e nelle operazioni della Edit Mode (in background Blender non ha la cronologia), sovrimpressione della Edit Mode nel visore, prestazioni.
@@ -74,9 +77,10 @@ Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - Scene pesanti.
 
 ## Prossimi passi
-1. Codice su GitHub (https://github.com/LorenzoColuccia/BlenderVR) con test automatici verdi. Release 0.1.0: la crea l'utente con il workflow `release`.
-2. Prove della 0.2.0 nel visore (pull request `fase-2-navigazione`).
-3. 0.3.0: primo menu sul polso con testo nel visore.
+1. Prove della 0.9.1 nel visore (`docs/PROVE.md`), con gli fps prima e dopo in una scena con molti oggetti.
+2. Quando le prove riescono l'utente dice "unisci": le pull request #3-#8 sono impilate una sopra l'altra e vanno unite in ordine; la nuova e' la cima della pila.
+3. Tasti fisici del Frame: serve sapere quali corrispondono ad A e B (destro) e a X e Y (sinistro) per un binding SteamVR dedicato (D29).
+4. Release: la crea l'utente con il workflow `release` dopo l'unione.
 
 ## Decisioni aperte (chiedere all'utente)
 - Uso principale e tre differenze da Freebird.
