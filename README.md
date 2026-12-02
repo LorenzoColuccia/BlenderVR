@@ -39,7 +39,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 | Grip lontano dall'oggetto | Afferri il mondo |
 
 ### Menu sul polso (0.5.0)
-Gira il palmo sinistro verso di te (il menu resta finche' lo tieni girato) oppure premi B sinistro (resta aperto finche' non lo ripremi). Il pannello e' attaccato al polso e lo segue. Punta con la mano destra e premi il grilletto.
+Si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinistra con il controller destro (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
 - In scultura: strumenti (Brush, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z.
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
@@ -57,9 +57,13 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Solo la mano destra ha il raggio e usa il grilletto.
 
 ### Menu e tasti (0.8.0)
-- Il menu si apre e si chiude con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. La X in alto a destra lo chiude.
+- Il menu si apre con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. Si chiude con la X in alto a destra o con Y sinistro (dalla 0.10.0, con il pannello aperto davanti a te, la pallina non c'e' piu': serve per aprirlo e per chiuderlo quando lo guardi da dietro).
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
+
+### Pannello fissato al controller (0.10.0)
+- Il pannello segue il controller sinistro come se fosse attaccato: tienilo con il palmo verso di te e lo vedi a circa 55 cm. Se lo giri e lo guardi da dietro vedi una piastra scura, che non si preme.
+- Settings > "Panel position": Depth, Height, Side, Tilt e Size con i tasti - e +, "Reset position" per tornare ai valori iniziali. La scelta resta salvata.
 
 ### Immagini di riferimento (0.7.0)
 Scheda "Images" del menu sul polso: luoghi in alto (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi), freccia per salire, cartelle e anteprime delle immagini, frecce in basso per le pagine. Tocca una cartella per entrarci, un'immagine per metterla davanti a te (30 cm). "A-Z" ordina per nome, "Newest" mette prima l'ultima immagine salvata. Poi la prendi con il grip come gli altri oggetti (anche mentre scolpisci o in Edit Mode) e la scali con due mani.
@@ -85,7 +89,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.9.1.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.10.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

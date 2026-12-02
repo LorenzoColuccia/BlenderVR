@@ -1,8 +1,20 @@
-# Cosa provare (0.9.1, include la 0.9.0)
+# Cosa provare (0.10.0, include 0.9.1 e 0.9.0)
 
-Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
+Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti P (pannello nuovo), poi quelli ancora aperti delle versioni precedenti.
 
-1. Apri il menu puntando la pallina nella mano sinistra: il pannello compare accanto alla mano, a una distanza comoda e non davanti alla faccia? Segue la mano quando la muovi?
+P1. Tieni il controller sinistro come lo tieni di solito e apri il pannello (Y sinistro o pallina). Compare attaccato al controller, a una distanza comoda (circa 55 cm, non troppo vicino al viso)? Lo vedi tutto senza muovere troppo la testa?
+P2. Muovi e ruota il controller sinistro: il pannello lo segue come se fosse attaccato, senza oscillare o spostarsi per conto suo? Muovi la testa: il pannello resta fermo rispetto alla mano?
+P3. Puntare i pulsanti con la mano destra: e' piu' facile o piu' difficile di prima? I pulsanti restano evidenziati senza saltare da uno all'altro quando le mani tremano? La vibrazione e' una sola per pulsante?
+P4. Gira il controller in modo da guardarlo da dietro: compare una piastra scura senza contenuto? Mentre e' cosi' il grilletto destro scolpisce (non preme niente)? Girandolo di nuovo verso di te il pannello torna?
+P5. Pallina: con il pannello chiuso, punta la mano sinistra e premi il grilletto: si apre? A pannello aperto davanti a te la pallina non compare piu': per chiuderlo trovi comoda la X in alto a destra, oppure Y sinistro? Se vuoi ancora chiuderlo puntando la mano, dimmelo.
+P6. Settings > "Panel position": punta il titolo, poi prova - e + di Depth, Height, Side, Tilt e Size. Il pannello si muove subito nel verso che ti aspetti (Depth + lo allontana da te, Height + lo alza, Side + lo sposta a destra, Tilt + inclina l'alto lontano da te, Size + lo ingrandisce)? Trovi una posizione che preferisci? Quali valori usi alla fine? (li leggo anche dalla registrazione)
+P7. "Reset position" riporta i valori iniziali? Dopo aver chiuso e riaperto Blender e la sessione VR i tuoi valori ci sono ancora?
+P8. Lavora un po' con il pannello aperto mentre scolpisci: ti disturba nella vista? Lo porti fuori dalla vista con la mano sinistra o preferiresti che sparisse da solo mentre scolpisci (dimmi quale)?
+P9. Cambia scheda e modalita' (Brushes, Mask, Images, Settings): l'intestazione (modalita' e X) resta ferma rispetto al controller anche se la lunghezza del pannello cambia?
+
+Precedenti, ancora da provare:
+
+1. (sostituito da P1-P2)
 2. La mano sinistra non ha piu' il raggio. Il suo grilletto non fa nulla. Il grip sinistro prende e muove ancora oggetti e mondo, e il ridimensionamento a due mani funziona?
 3. Schede a destra: le icone si riconoscono? Puntandole compare il nome? Brushes e Mask in alto; Images, Modifiers, Settings piu' in basso.
 4. Remesh: scegli un "Voxel" e premi "Remesh". Funziona? A lo annulla? Con un voxel molto piccolo compare il messaggio "Voxel too small" invece di bloccarsi?

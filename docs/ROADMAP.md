@@ -26,6 +26,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.8.0 (provata nel visore): scheda Settings con i tasti assegnabili, Delete e il contorno degli oggetti; il gesto dell'orologio per il menu non e' piaciuto ed e' stato sostituito nella 0.8.2 da Y sinistro o dal puntare la mano sinistra.
 - 0.9.0 (in prova): schede verticali come le Proprieta', scheda Mask, Remesh nel pannello.
 - 0.9.1 (in prova): analisi del progetto: ricerca degli oggetti con indice numerico, Edit Mode senza ricostruzioni inutili, errori che non fermano la sessione, immagini OneDrive solo online, annulla allineato a Blender.
+- 0.10.0 (in prova): pannello fissato al controller sinistro, con posizione regolabile da Settings e retro scuro quando lo guardi da dietro.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale
