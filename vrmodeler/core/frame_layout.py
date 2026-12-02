@@ -11,13 +11,14 @@ def header(state, y):
     rows = Rows(-WIDTH / 2.0 + PAD, WIDTH / 2.0 - PAD, y - (HEADER - 0.022) / 2.0)
     cells = [cell("mode:" + key, label, "mode", on=key == mode,
                   enabled=key == "OBJECT" or can_edit, weight=1.6) for key, label in MODES]
-    cells.append(cell("spacer", "", "label", weight=1.0))
+    cells.append(cell("spacer", "", "label", weight=0.4))
     if mode == "EDIT":
         chosen = state.get("select_mode") or (True, False, False)
         cells += [glyph(f"smode:{i}", name, on=bool(chosen[i]), weight=0.6)
                   for i, name in enumerate(SELECT_MODES)]
     else:
         cells.append(cell("spacer2", "", "label", weight=1.8))
+    cells.append(glyph("close", "remove", weight=0.6))
     rows.row(cells, 0.022)
     return rows.items, y - HEADER
 

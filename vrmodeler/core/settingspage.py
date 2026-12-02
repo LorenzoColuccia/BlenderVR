@@ -16,7 +16,7 @@ def rows(rows_, state):
     if not settings:
         return
     if settings["capture"]:
-        rows_.row([cell("heading", "Press A, B, X, Y or a stick for: "
+        rows_.row([cell("heading", "Press A, B, X or a stick for: "
                         + LABELS[settings["capture"]], "heading")], ROW)
         rows_.row([cell("sccancel", "Cancel")])
         return
@@ -34,4 +34,5 @@ def rows(rows_, state):
     rows_.row([cell("outline-label", "Object outline", "label", weight=1.6)]
               + [cell("outline:" + name, name.title(), "toggle", on=settings["outline"] == name)
                  for name in OUTLINES])
-    rows_.row([cell("showstatus", "Status near the hand", "toggle", on=settings["status"])])
+    rows_.row([cell("showstatus", "Mode and brush label at the left hand", "toggle",
+                    on=settings["status"])])

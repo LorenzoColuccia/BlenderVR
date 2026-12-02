@@ -117,6 +117,7 @@ HANDLERS = {
     "mdel": modifier_call(lambda scene, name: scene.modifier_remove(name), "Remove Modifier"),
     "mset": on_mset,
 }
+HANDLERS["close"] = lambda menu, name, item: menu.toggle_pin()
 HANDLERS.update(image_actions.HANDLERS)
 HANDLERS.update(settings_actions.HANDLERS)
 

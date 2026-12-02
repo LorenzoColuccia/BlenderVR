@@ -2,8 +2,7 @@ import unittest
 
 import fakes
 from test_interface import UiSession
-from test_menu import HEAD, WRIST, palm_toward
-from vrmodeler.core import mathx, shortcuts, wrist
+from vrmodeler.core import shortcuts
 from vrmodeler.core.calibrate import Calibration
 from vrmodeler.core.inputs import Buttons, ButtonEvent, Frame
 
@@ -31,33 +30,6 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(frame.left.squeeze, 0.5)
 
 
-class WatchTests(unittest.TestCase):
-    def test_back_of_hand_and_gaze_with_dwell(self):
-        gesture = wrist.WatchGesture()
-        hand = palm_toward(HEAD[0])
-        self.assertFalse(gesture.update(hand, HEAD, 0.0))
-        self.assertFalse(gesture.update(hand, HEAD, 0.1))
-        self.assertTrue(gesture.update(hand, HEAD, 0.25))
-        away = (HEAD[0], mathx.q_look((1.0, 0.0, 0.0)))
-        self.assertTrue(gesture.update(hand, away, 0.3))
-        self.assertFalse(gesture.update(hand, away, 0.6))
-        palm = fakes.hand_at(WRIST, rot=mathx.q_between((1.0, 0.0, 0.0),
-                                                       mathx.sub(HEAD[0], WRIST)))
-        fresh = wrist.WatchGesture()
-        self.assertFalse(fresh.update(palm, HEAD, 0.0) or fresh.update(palm, HEAD, 1.0))
-        self.assertFalse(fresh.update(hand, HEAD, 2.0, blocked=True))
-
-    def test_watch_pose_faces_the_head_above_the_wrist(self):
-        hand = palm_toward(HEAD[0])
-        origin, rot, scale = wrist.watch_pose(hand.grip, HEAD, 0.2, 1.0)
-        normal = mathx.q_rotate(rot, (0.0, 0.0, 1.0))
-        center = mathx.sub(origin, mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), 0.1))
-        anchor = mathx.add(WRIST, mathx.mul(mathx.q_rotate(hand.grip[1], wrist.BACK), 0.07))
-        self.assertLess(mathx.distance(center, anchor), 1e-9)
-        to_head = mathx.normalize(mathx.sub(HEAD[0], anchor))
-        self.assertGreater(mathx.dot(normal, to_head), 0.999)
-
-
 class ShortcutTests(UiSession):
     def press(self, hand, button):
         events = self.session.shortcuts.update(None, [ButtonEvent(hand, button, True),
@@ -68,8 +40,8 @@ class ShortcutTests(UiSession):
         tool = self.session.shortcuts
         self.assertEqual(tool.resolve("right", "a"), "undo")
         self.assertIsNone(tool.resolve("left", "b"))
-        self.press("left", "b")
-        self.assertTrue(self.session.menu.pinned)
+        left_b = [ButtonEvent("left", "b", True)]
+        self.assertEqual(tool.update(None, left_b), left_b)
         self.step()
         self.click("ptab:Settings")
         self.click("scset:*")

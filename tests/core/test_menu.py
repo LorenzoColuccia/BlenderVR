@@ -8,7 +8,7 @@ from vrmodeler.core.undolog import Entry
 
 WRIST = (0.0, 0.0, 1.2)
 HEAD = ((0.0, -0.5, 1.5), mathx.q_look(mathx.normalize(mathx.sub(WRIST, (0.0, -0.5, 1.5)))))
-BACK = (-1.0, 0.0, 0.0)
+PALM = (1.0, 0.0, 0.0)
 
 
 def palm_toward(target, amount=1.0):
@@ -16,11 +16,11 @@ def palm_toward(target, amount=1.0):
     away = mathx.normalize(mathx.cross(to_target, (1.0, 0.0, 0.0)))
     direction = mathx.normalize(mathx.add(mathx.mul(to_target, amount),
                                           mathx.mul(away, (1.0 - amount * amount) ** 0.5)))
-    return fakes.hand_at(WRIST, rot=mathx.q_between(BACK, direction))
+    return fakes.hand_at(WRIST, rot=mathx.q_between(PALM, direction))
 
 
 def palm_away():
-    return fakes.hand_at(WRIST, rot=mathx.q_between(BACK, (0.0, 1.0, 0.0)))
+    return fakes.hand_at(WRIST, rot=mathx.q_between(PALM, (0.0, 1.0, 0.0)))
 
 
 def pointer_at(target, trigger=0.0):
@@ -36,7 +36,7 @@ class MenuTests(unittest.TestCase):
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
         self.session = Session(self.scene)
-        fakes.instant_wrist(self)
+        fakes.open_menu(self)
 
     def step(self, t, left=None, right=None):
         frame = Frame(t=t, head=HEAD, left=left or fakes.Hand(), right=right or fakes.Hand())
@@ -59,6 +59,7 @@ class MenuTests(unittest.TestCase):
         self.step(t + 1, left, pointer_at(target))
 
     def test_left_b_toggles_panel_and_is_not_undo(self):
+        self.session.menu.pinned = False
         hand = palm_away()
         self.step(0, hand)
         self.assertIsNone(self.session.view()["panel"])
@@ -72,22 +73,23 @@ class MenuTests(unittest.TestCase):
         self.step(3, hand)
         self.assertIsNone(self.session.view()["panel"])
 
-    def test_wrist_turn_with_hysteresis_and_squeeze_block(self):
-        self.step(0, palm_toward(HEAD[0], 0.6))
-        self.assertIsNone(self.session.view()["panel"])
-        self.step(1, palm_toward(HEAD[0], 0.9))
+    def test_pointing_at_the_left_hand_toggles_the_panel(self):
+        self.session.menu.pinned = False
+        left = palm_toward(HEAD[0])
+        self.step(0, left, pointer_at((0.5, 0.5, 1.2)))
+        self.assertIsNone(self.session.view()["ball"])
+        self.step(1, left, pointer_at(WRIST))
+        self.assertEqual(self.session.view()["ball"][0], WRIST)
+        self.step(2, left, pointer_at(WRIST, trigger=1.0))
         data = self.session.view()["panel"]
         self.assertIsNotNone(data)
         normal = mathx.q_rotate(data["pose"][1], (0.0, 0.0, 1.0))
         self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], WRIST))), 0.89)
-        self.step(2, palm_toward(HEAD[0], 0.6))
-        self.assertIsNotNone(self.session.view()["panel"])
-        self.step(3, palm_toward(HEAD[0], 0.3))
+        self.step(3, left, pointer_at(WRIST))
+        self.assertIsNone(self.session.view()["ball"])
+        self.click(4, "close", left)
         self.assertIsNone(self.session.view()["panel"])
-        squeezing = palm_toward(HEAD[0], 1.0)
-        squeezing.squeeze = 1.0
-        self.step(4, squeezing)
-        self.assertIsNone(self.session.view()["panel"])
+        self.assertFalse(self.session.menu.pinned)
 
     def test_pointing_at_a_brush_selects_it_without_sculpting(self):
         left = palm_toward(HEAD[0])
@@ -147,6 +149,7 @@ class MenuTests(unittest.TestCase):
         self.assertIn("ptab:Object", items)
 
     def test_badge_in_sculpt_mode_when_panel_is_closed(self):
+        self.session.menu.pinned = False
         self.step(0, palm_away())
         self.assertIsNone(self.session.view()["badge"])
         self.session.menu.show_status = True

@@ -1,5 +1,10 @@
 # Novita'
 
+## 0.8.2
+- Pannello come nella 0.7 (stessa posizione sul polso), ma non compare piu' da solo: si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinistra con il controller destro e premendo il grilletto (quando la punti compare un cerchio e senti una vibrazione). Nuovo pulsante X in alto a destra per chiuderlo.
+- Y sinistro resta sempre il tasto del menu e non compare piu' fra i tasti assegnabili in Settings; "Show menu" tolto dalle azioni.
+- Settings: "Status near the hand" ora si chiama "Mode and brush label at the left hand" (la scritta con modalita', oggetto, pennello e raggio vicino alla mano sinistra a menu chiuso).
+
 ## 0.8.1
 - Scheda Images: pulsanti "A-Z" e "Newest" accanto al percorso. Con "Newest" le immagini vengono prima, dalla piu' recente (data di modifica), e le cartelle dopo. La scelta resta salvata.
 

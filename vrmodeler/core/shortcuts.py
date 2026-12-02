@@ -3,14 +3,12 @@ from .toolstate import MODE_TOOLS
 
 BUTTONS = ("a", "b", "stick_click")
 INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
-          ("left:b", "Left Y"), ("right:stick_click", "Right stick"),
-          ("left:stick_click", "Left stick"))
-ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("menu", "Show menu"),
-           ("home", "Reset view"), ("mode_object", "Object Mode"),
+          ("right:stick_click", "Right stick"), ("left:stick_click", "Left stick"))
+ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Reset view"), ("mode_object", "Object Mode"),
            ("mode_sculpt", "Sculpt Mode"), ("mode_edit", "Edit Mode"),
            ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"))
-DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "menu",
+DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo",
             "right:stick_click": "home", "left:stick_click": "home"}
 HISTORY = ("undo", "redo")
 OUTLINES = ("corners", "box", "off")
@@ -66,9 +64,7 @@ def change(session, action, label):
 
 def execute(session, action, hand):
     scene = session.scene
-    if action == "menu":
-        session.menu.toggle_pin()
-    elif action == "home":
+    if action == "home":
         session.navigation.go_home(hand)
     elif action.startswith("mode_"):
         mode = action[len("mode_"):].upper()
@@ -108,7 +104,7 @@ class ShortcutTool:
     def update(self, frame, events):
         rest = []
         for event in events:
-            if event.button not in BUTTONS:
+            if event.button not in BUTTONS or f"{event.hand}:{event.button}" not in INPUT_KEYS:
                 rest.append(event)
                 continue
             if not event.pressed:

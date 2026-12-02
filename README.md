@@ -51,8 +51,8 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Modifiers: occhio, triangolo per aprire i parametri, su/giu', applica, elimina; "Add Modifier" per Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate.
 
 ### Menu e tasti (0.8.0)
-- Il menu compare quando giri il polso sinistro come per guardare l'orologio e lo guardi. Y sinistro lo tiene aperto.
-- Scheda Settings: a ogni tasto (A, B, X, Y, click delle levette) assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, Y menu, levette vista iniziale. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
+- Il menu si apre e si chiude con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. La X in alto a destra lo chiude.
+- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
 ### Immagini di riferimento (0.7.0)
