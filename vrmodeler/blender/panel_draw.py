@@ -1,5 +1,5 @@
 from ..core import glyphs
-from . import icons, theme, widgets
+from . import icons, theme, thumbs, widgets
 from .gpu_draw import (TEXT_PAD, colored, draw_tool, fit, flat, image, pose_matrix, square, text,
                        text_width)
 
@@ -35,10 +35,12 @@ def icon_rect(item):
 def draw_icon(matrix, item, color, glyph_shapes):
     kind, name = item.icon
     rect = icon_rect(item)
-    if kind == "brush":
-        texture = icons.texture(name)
+    if kind in ("brush", "thumb"):
+        texture = icons.texture(name) if kind == "brush" else thumbs.texture(name)
         if texture is not None:
             image(matrix, rect, texture)
+        elif kind == "thumb":
+            glyph_shapes.append((fit(square(rect, 0.6), glyphs.triangles("picture")), color))
     elif kind == "tool":
         shape = icons.tool_triangles(name)
         if shape is not None:
@@ -58,6 +60,7 @@ def label_rect(item):
 
 def draw_panel(data):
     icons.new_frame()
+    thumbs.new_frame()
     palette = theme.colors()
     matrix = pose_matrix(data["pose"])
     shapes = [(flat(rect), palette["regions"][name]) for name, rect in data.get("regions", ())]

@@ -10,6 +10,8 @@ class FakeEditMixin:
         self.edit_calls = []
         self.added = []
         self.mods = []
+        self.images = []
+        self.folder = None
 
     def current_mode(self):
         if self.sculpt_object is not None:
@@ -102,3 +104,24 @@ class FakeEditMixin:
             mod["show"] = bool(value)
         else:
             mod["values"][prop] = value
+
+    def image_folder(self):
+        return self.folder
+
+    def remember_folder(self, folder):
+        self.folder = folder
+
+    def add_image(self, path, location, rotation, size):
+        name = path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        self.add(name, location, radius=size / 2.0, rot=rotation)
+        self.images.append((name, path, size))
+        return name
+
+    def nearest_image(self, point, radius):
+        names = {name for name, _, _ in self.images}
+        best = None
+        for name in names:
+            gap = self.gap(name, point)
+            if gap <= radius and (best is None or gap < best[0]):
+                best = (gap, name)
+        return None if best is None else best[1]

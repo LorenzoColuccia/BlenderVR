@@ -1,4 +1,4 @@
-from . import modpage
+from . import imagepage, modpage
 from .panel import ROW, cell, radius_unit
 from .toolstate import BRUSH
 
@@ -102,7 +102,7 @@ def object_page(rows, state):
 
 
 PAGES = {"Brushes": brushes_page, "Mesh": mesh_page, "Object": object_page,
-         "Modifiers": modpage.rows}
+         "Modifiers": modpage.rows, "Images": imagepage.rows}
 
 
 def page(rows, state):

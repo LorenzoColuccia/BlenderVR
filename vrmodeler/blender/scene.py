@@ -3,6 +3,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 from . import icons, line_tools, steps, surface
 from .brush_settings import BrushSettings
+from .scene_images import ImageScene
 from .scene_modeling import ModelingScene
 from .sculpt_bridge import SculptBridge
 
@@ -17,7 +18,7 @@ def box_distance(obj, point):
     return (world @ clamped - point).length
 
 
-class BlenderScene(ModelingScene):
+class BlenderScene(ModelingScene, ImageScene):
     def __init__(self):
         self.bridge = SculptBridge()
         self.settings = BrushSettings()
@@ -100,13 +101,17 @@ class BlenderScene(ModelingScene):
 
     def gap(self, name, point):
         obj = bpy.data.objects.get(name)
-        return float("inf") if obj is None else box_distance(obj, Vector(point))
+        if obj is None:
+            return float("inf")
+        image = self.image_gap(obj, point)
+        return box_distance(obj, Vector(point)) if image is None else image
 
     def nearest(self, point, radius):
         point = Vector(point)
         best = None
         for obj in self.candidates():
-            gap = box_distance(obj, point)
+            image = self.image_gap(obj, point)
+            gap = box_distance(obj, point) if image is None else image
             if gap <= radius and (best is None or gap < best[0]):
                 best = (gap, obj.name)
         return None if best is None else best[1]
@@ -114,14 +119,13 @@ class BlenderScene(ModelingScene):
     def pick(self, origin, direction, limit=1000.0):
         context = bpy.context
         depsgraph = context.evaluated_depsgraph_get()
-        hit, _, _, _, obj, _ = context.scene.ray_cast(
+        hit, location, _, _, obj, _ = context.scene.ray_cast(
             depsgraph, Vector(origin), Vector(direction), distance=limit)
-        if not hit or obj is None:
-            return None
-        original = obj.original or obj
-        if original.hide_select:
-            return None
-        return original.name
+        original = (obj.original or obj) if hit and obj is not None else None
+        mesh_hit = None
+        if original is not None and not original.hide_select:
+            mesh_hit = (tuple(location), original.name)
+        return self.pick_with_images(origin, direction, limit, mesh_hit)
 
     def selected(self):
         layer = bpy.context.view_layer
@@ -145,6 +149,9 @@ class BlenderScene(ModelingScene):
         obj = bpy.data.objects.get(name)
         if obj is None:
             return []
+        image = self.image_box(obj)
+        if image is not None:
+            return image
         world = obj.matrix_world
         return [tuple(world @ Vector(c)) for c in obj.bound_box]
 

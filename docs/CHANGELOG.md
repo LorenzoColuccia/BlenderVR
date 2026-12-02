@@ -1,5 +1,14 @@
 # Novita'
 
+## 0.7.0
+Immagini di riferimento scelte dal visore.
+
+- Nuova scheda "Images" in tutte le modalita': sfogli le cartelle del PC dal visore (Home, Desktop, Pictures, Downloads, Documents, OneDrive e i dischi; freccia per salire; 12 elementi per pagina), con le anteprime delle immagini.
+- Toccando un'immagine la metti nella scena davanti a te, girata verso di te, larga 30 cm (in scala con il mondo). E' un'immagine di riferimento di Blender (empty di tipo immagine), quindi la vedi anche sul PC e resta nel file.
+- Le immagini si prendono con il grip, si spostano, si ruotano e si scalano con due mani come gli altri oggetti, anche mentre scolpisci o sei in Edit Mode. Con il grilletto si selezionano.
+- Nel visore le immagini sono disegnate dall'add-on (la vista VR di Blender non mostra le immagini di riferimento), con i colori giusti e la trasparenza dell'oggetto.
+- La cartella scelta si ricorda finche' Blender resta aperto.
+
 ## 0.6.0
 Pannello in stile Blender, modificatori e prima Edit Mode in VR.
 

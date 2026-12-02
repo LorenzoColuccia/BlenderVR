@@ -39,7 +39,9 @@ class GrabTool:
         limit = self.reach * frame.scale()
         if target is None:
             return self.scene.nearest(point, limit)
-        return target if self.scene.gap(target, point) <= limit else None
+        if self.scene.gap(target, point) <= limit:
+            return target
+        return self.scene.nearest_image(point, limit)
 
     def handle(self, frame, event, target):
         side = event.hand

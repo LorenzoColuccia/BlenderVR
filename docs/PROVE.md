@@ -1,24 +1,15 @@
-# Cosa provare (0.6.0)
+# Cosa provare (0.7.0)
 
-Prima: salva il file. Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine dimmi di leggere la registrazione.
+Prima: salva il file. Per ogni punto: funziona / non funziona / cosa hai visto. Le prove della 0.6.0 restano valide (pannello, modificatori, Edit Mode): se non le hai ancora fatte, fai anche quelle (sono nella pull request #5).
 
-## Pannello
-1. Apri il menu sul polso: somiglia all'interfaccia di Blender? Si legge? Intestazione con Object/Sculpt/Edit, strumenti a sinistra, schede, barra di stato in basso.
-2. Punta uno strumento della barra a sinistra: compare il nome accanto? Le icone si riconoscono?
-3. In scultura: i pennelli funzionano come prima (preferiti, "All Brushes" con le schede, raggio, forza, direzione, X/Y/Z)? Le icone hanno lo sfondo giusto (non bianco)?
-
-## Modalita' oggetto e modificatori
-4. Object > Add Mesh: il cubo (e le altre primitive) compare davanti a te? A lo toglie?
-5. Modifiers > Add Modifier > Subdivision: l'oggetto si arrotonda? Apri il modificatore con il triangolo e muovi "Levels". A rimette il valore di prima?
-6. Mirror: cambia gli assi. Bevel: Width e Segments. Occhio, su/giu', applica, elimina: fanno quello che ti aspetti?
-7. Remesh su un oggetto da scolpire: il "Voxel size" iniziale e' ragionevole per la grandezza dell'oggetto?
-
-## Edit Mode
-8. Edit dall'intestazione: vedi nel visore vertici e spigoli neri, selezionati arancioni? A ti riporta in modalita' oggetto?
-9. Vertici/spigoli/facce (tre icone in alto a destra): puntando la mesh, l'elemento sotto il raggio si illumina di bianco?
-10. Select: grilletto su un elemento lo seleziona, nel vuoto deseleziona. "Extend" ne aggiunge altri. All/None/Invert.
-11. Move: grilletto su una faccia e muovi la mano, la faccia segue? Rilasci: A lo annulla in un passo?
-12. Extrude Region su una faccia: esce una nuova parte mentre tiri? Inset e Bevel: il valore cambia allontanando la mano? Bevel con "Segments" piu' alto.
-13. Scheda Mesh: Subdivide, Fill, Merge, Delete, Flip Normals... funzionano e A li annulla uno alla volta?
-14. Grip in Edit Mode: prendi e ruoti l'oggetto intero (come in scultura)?
-15. Fluidita': fps con il pannello aperto e in Edit Mode su una mesh di qualche migliaio di vertici.
+## Immagini
+1. Menu sul polso > scheda "Images": vedi la tua cartella Pictures (o la Home), con i luoghi (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi) e la freccia per salire?
+2. Entra in una cartella con delle immagini: compaiono le anteprime? Quanto ci mettono la prima volta? E la seconda volta che apri la stessa cartella?
+3. Mentre le anteprime si caricano, il visore scatta o resta fluido?
+4. Pagine: con piu' di 12 elementi, le frecce in basso cambiano pagina?
+5. Tocca un'immagine: compare davanti a te, girata verso di te, con i colori giusti? Sul PC c'e' come immagine di riferimento?
+6. Prendila con il grip: la sposti e la ruoti? Con due mani la scali? Con il grilletto la selezioni?
+7. In scultura (o Edit Mode): puoi prendere l'immagine con il grip vicino a lei, senza toccare l'oggetto che scolpisci?
+8. In modalita' oggetto, A dopo aver aggiunto un'immagine la toglie?
+9. Un'immagine PNG con trasparenza: le parti trasparenti si vedono trasparenti nel visore?
+10. Un disco (C:, D:) e una cartella senza permessi: cosa succede?

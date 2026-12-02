@@ -30,6 +30,16 @@ STATES = {
     "modifiers": {"mode": "OBJECT", "page": "Modifiers", "modifiers": MODS,
                   "open_mod": "Bevel", "object": "Cube"},
     "object": {"mode": "OBJECT", "page": "Object", "object": "Cube"},
+    "images": {"mode": "SCULPT", "tool": "brush", "page": "Images", "object": "Head",
+               "brush": "Draw", "radius": 0.04, "strength": 0.5, "direction": "ADD",
+               "mirror": (True, False, False),
+               "files": {"folder": "C:\\Users\\lorenzo\\Pictures\\Reference", "page": 0,
+                         "pages": 2, "error": None, "can_up": True,
+                         "places": [("Home", ""), ("Desktop", ""), ("Pictures", ""),
+                                    ("Downloads", ""), ("Documents", ""), ("OneDrive", ""),
+                                    ("C:", ""), ("D:", "")],
+                         "entries": [("folder", "Anatomy", ""), ("folder", "Cars", "")]
+                         + [("image", f"ref_{i:02d}.jpg", f"/nope/{i}.jpg") for i in range(10)]}},
 }
 
 

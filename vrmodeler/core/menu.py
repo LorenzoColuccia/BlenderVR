@@ -1,4 +1,5 @@
 from . import frame_layout, mathx, menu_actions, pages, panel
+from .files import Browser
 from .toolstate import MODE_TABS, ToolState
 from .wrist import anchored, billboard, facing
 
@@ -29,6 +30,7 @@ class MenuTool:
         self.head = ((0.0, 0.0, 0.0), mathx.IDENTITY_Q)
         self.scale = 1.0
         self.slide_start = None
+        self.files = None
         self.local = None
         self.pointer = None
         self.hover = None
@@ -78,6 +80,11 @@ class MenuTool:
             return False
         return facing(hand, head) > (HIDE_FACING if self.gesture else SHOW_FACING)
 
+    def browser(self):
+        if self.files is None:
+            self.files = Browser(self.scene.image_folder())
+        return self.files
+
     def state(self):
         state = dict(self.scene.panel_state())
         mode = self.tools.sync(state.get("mode"))
@@ -88,6 +95,8 @@ class MenuTool:
                      adding=tools.adding, open_mod=tools.open_mod)
         if mode == "SCULPT" and state["page"] == "Brushes":
             state["catalog"] = self.scene.brush_catalog()
+        if state["page"] == "Images":
+            state["files"] = self.browser().view()
         if state["page"] == "Modifiers" and state.get("can_edit"):
             state["modifiers"] = self.scene.modifier_state()
         state["status"] = pages.status(state)
@@ -164,14 +173,9 @@ class MenuTool:
     def close(self):
         if self.drag is not None:
             menu_actions.end_slide(self, self.slide_start)
-        self.slide_start = None
-        self.pose = None
+        self.slide_start = self.pose = self.local = self.plane = None
+        self.pointer = self.hover = self.drag = None
         self.items = []
-        self.local = None
-        self.plane = None
-        self.pointer = None
-        self.hover = None
-        self.drag = None
         self.capture = False
 
     def pulse(self, amplitude):

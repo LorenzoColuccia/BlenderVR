@@ -1,4 +1,4 @@
-from . import mathx, modifiers
+from . import image_actions, mathx, modifiers
 from .pages import AXES
 from .panel import unit_radius
 from .toolstate import BRUSH
@@ -117,6 +117,7 @@ HANDLERS = {
     "mdel": modifier_call(lambda scene, name: scene.modifier_remove(name), "Remove Modifier"),
     "mset": on_mset,
 }
+HANDLERS.update(image_actions.HANDLERS)
 
 
 def act(menu, item):
