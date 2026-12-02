@@ -1,3 +1,4 @@
+from .files import SORTS
 from .toolstate import MODE_TOOLS
 
 BUTTONS = ("a", "b", "stick_click")
@@ -26,10 +27,12 @@ class Preferences:
                                if k in INPUT_KEYS and v in ACTION_KEYS})
         self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
         self.status = bool(data.get("status", False))
+        self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.saver = save
 
     def to_dict(self):
-        return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status}
+        return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
+                "image_sort": self.image_sort}
 
     def save(self):
         if self.saver is not None:

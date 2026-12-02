@@ -31,7 +31,7 @@ class BrowserTests(unittest.TestCase):
 
     def test_listing_sorting_paging_and_up(self):
         browser = files.Browser(self.root, home=self.root, places=[("Home", self.root)])
-        names = [(kind, name) for kind, name, _ in browser.listing()]
+        names = [(entry[0], entry[1]) for entry in browser.listing()]
         self.assertEqual(names, [("folder", "A_dir"), ("folder", "b_dir"), ("image", "a.jpg"),
                                  ("image", "c.webp"), ("image", "z.PNG")])
         for i in range(20):
@@ -45,6 +45,18 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(browser.view()["entries"], [])
         browser.up()
         self.assertEqual(os.path.normpath(browser.folder), os.path.normpath(self.root))
+
+    def test_newest_first_keeps_images_before_folders(self):
+        for index, name in enumerate(("z.PNG", "a.jpg", "c.webp")):
+            os.utime(os.path.join(self.root, name), (1000 + index * 100, 1000 + index * 100))
+        browser = files.Browser(self.root, home=self.root, places=[], sort="newest")
+        self.assertEqual([e[1] for e in browser.listing()],
+                         ["c.webp", "a.jpg", "z.PNG", "A_dir", "b_dir"])
+        browser.turn(1)
+        browser.set_sort("name")
+        self.assertEqual(browser.page, 0)
+        self.assertEqual(browser.listing()[0][1], "A_dir")
+        self.assertEqual(files.Browser(self.root, sort="bogus").sort, "name")
 
     def test_missing_folder_and_places(self):
         browser = files.Browser(self.root, home=self.root, places=[])
@@ -94,6 +106,12 @@ class ImagePageTests(UiSession):
         self.assertEqual(self.session.undo_log.last(), Entry("object", 1))
         self.click("files:up")
         self.assertEqual(self.items()["file:0"].label, "refs")
+        self.click("sort:newest")
+        self.assertTrue(self.items()["sort:newest"].on)
+        self.assertEqual(self.scene.preferences["image_sort"], "newest")
+        self.session.menu.files = None
+        self.step()
+        self.assertEqual(self.session.menu.browser().sort, "newest")
 
 
 class ImageGrabTests(unittest.TestCase):

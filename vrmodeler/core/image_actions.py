@@ -42,7 +42,7 @@ def on_file(menu, index, item):
     index = int(index)
     if not 0 <= index < len(visible):
         return
-    kind, _, path = visible[index]
+    kind, path = visible[index][0], visible[index][2]
     if kind == "folder":
         browser.open(path)
         menu.scene.remember_folder(path)
@@ -53,4 +53,11 @@ def on_file(menu, index, item):
         menu.log.push("object", 1)
 
 
-HANDLERS = {"files": on_files, "place": on_place, "file": on_file}
+def on_sort(menu, name, item):
+    menu.browser().set_sort(name)
+    if menu.shortcuts is not None:
+        menu.shortcuts.prefs.image_sort = menu.browser().sort
+        menu.shortcuts.prefs.save()
+
+
+HANDLERS = {"files": on_files, "place": on_place, "file": on_file, "sort": on_sort}

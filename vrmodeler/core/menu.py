@@ -76,7 +76,8 @@ class MenuTool:
 
     def browser(self):
         if self.files is None:
-            self.files = Browser(self.scene.image_folder())
+            sort = self.shortcuts.prefs.image_sort if self.shortcuts is not None else "name"
+            self.files = Browser(self.scene.image_folder(), sort=sort)
         return self.files
 
     def state(self):

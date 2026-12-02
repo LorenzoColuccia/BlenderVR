@@ -1,5 +1,8 @@
 # Novita'
 
+## 0.8.1
+- Scheda Images: pulsanti "A-Z" e "Newest" accanto al percorso. Con "Newest" le immagini vengono prima, dalla piu' recente (data di modifica), e le cartelle dopo. La scelta resta salvata.
+
 ## 0.8.0
 Correzioni dalla prova nel visore del 2026-12-02 e comandi personalizzabili.
 

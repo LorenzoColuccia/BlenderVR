@@ -56,7 +56,7 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
 ### Immagini di riferimento (0.7.0)
-Scheda "Images" del menu sul polso: luoghi in alto (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi), freccia per salire, cartelle e anteprime delle immagini, frecce in basso per le pagine. Tocca una cartella per entrarci, un'immagine per metterla davanti a te (30 cm). Poi la prendi con il grip come gli altri oggetti (anche mentre scolpisci o in Edit Mode) e la scali con due mani.
+Scheda "Images" del menu sul polso: luoghi in alto (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi), freccia per salire, cartelle e anteprime delle immagini, frecce in basso per le pagine. Tocca una cartella per entrarci, un'immagine per metterla davanti a te (30 cm). "A-Z" ordina per nome, "Newest" mette prima l'ultima immagine salvata. Poi la prendi con il grip come gli altri oggetti (anche mentre scolpisci o in Edit Mode) e la scali con due mani.
 
 ### Edit Mode (0.6.0, prima versione)
 | Comando | Cosa fa |

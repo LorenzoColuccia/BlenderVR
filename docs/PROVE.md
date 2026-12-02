@@ -1,4 +1,4 @@
-# Cosa provare (0.8.0)
+# Cosa provare (0.8.1)
 
 Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
 
@@ -16,3 +16,6 @@ Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
 9. Assegna Undo a un altro tasto (per esempio X): annulla davvero?
 10. Chiudi e riapri la sessione VR (o Blender): le scelte sono rimaste? "Reset" rimette quelle iniziali (A/X annulla, B ripeti, Y menu, levette = vista iniziale)?
 11. Quali tasti del Frame fanno cosa? Dimmi quali tasti fisici corrispondono a "Right A", "Right B", "Left X", "Left Y" (per esempio croce direzionale, bumper): serve per i prossimi passi.
+
+## Ordine delle immagini (0.8.1)
+12. Scheda Images, "Newest": la prima immagine e' l'ultima che hai salvato? "A-Z" rimette l'ordine per nome con le cartelle in alto? Riaprendo la sessione resta l'ordine scelto?
