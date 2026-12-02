@@ -1,3 +1,4 @@
+from . import placement
 from .files import SORTS
 from .toolstate import MODE_TOOLS
 
@@ -26,11 +27,12 @@ class Preferences:
         self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
         self.status = bool(data.get("status", False))
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
+        self.placement = placement.clean(data.get("placement"))
         self.saver = save
 
     def to_dict(self):
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
-                "image_sort": self.image_sort}
+                "image_sort": self.image_sort, "placement": dict(self.placement)}
 
     def save(self):
         if self.saver is not None:
@@ -43,6 +45,14 @@ class Preferences:
 
     def reset(self):
         self.shortcuts = dict(DEFAULTS)
+        self.save()
+
+    def nudge(self, name, direction):
+        placement.nudge(self.placement, name, direction)
+        self.save()
+
+    def reset_placement(self):
+        self.placement = placement.clean(None)
         self.save()
 
 

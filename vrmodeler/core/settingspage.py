@@ -1,3 +1,4 @@
+from . import placement
 from .panel import ROW, cell
 from .shortcuts import ACTIONS, INPUTS, OUTLINES
 
@@ -23,6 +24,9 @@ def rows(rows_, state):
     if settings["choosing"]:
         chooser(rows_, settings["choosing"])
         return
+    if settings["placing"]:
+        placed(rows_, settings["placement"])
+        return
     rows_.row([cell("heading", "Controller shortcuts", "heading")], ROW * 0.8)
     for key, label in INPUTS:
         rows_.row([cell("in:" + key, label, "label", weight=2.0),
@@ -36,3 +40,14 @@ def rows(rows_, state):
                  for name in OUTLINES])
     rows_.row([cell("showstatus", "Mode and brush label at the left hand", "toggle",
                     on=settings["status"])])
+    rows_.row([cell("plcopen", "Panel position", "panelhead")])
+
+
+def placed(rows_, values):
+    rows_.row([cell("plcopen", "Panel position", "panelhead", on=True)])
+    for name in placement.NAMES:
+        rows_.row([cell("in:" + name, placement.LABELS[name], "label", weight=2.0),
+                   cell(f"plc:{name}:-1", "-", weight=1.0),
+                   cell("val:" + name, placement.text(name, values[name]), "label", weight=2.0),
+                   cell(f"plc:{name}:1", "+", weight=1.0)])
+    rows_.row([cell("plcreset", "Reset position", weight=3.0)])

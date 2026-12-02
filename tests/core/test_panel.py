@@ -2,7 +2,7 @@ import unittest
 
 import fakes
 from test_menu import HEAD, WRIST, palm_away, palm_toward, pointer_at
-from vrmodeler.core import blade, frame_layout, mathx, overlay, pages, panel
+from vrmodeler.core import blade, frame_layout, mathx, overlay, pages, panel, placement
 from vrmodeler.core.inputs import Frame
 from vrmodeler.core.session import Session
 from vrmodeler.core.undolog import Entry
@@ -73,21 +73,25 @@ class PanelToolsTests(unittest.TestCase):
     def keys(self):
         return [i.key for i in self.session.view()["panel"]["items"]]
 
-    def test_panel_is_anchored_to_the_wrist(self):
+    def test_panel_is_rigidly_anchored_to_the_controller(self):
         self.step(0)
         first = self.session.view()["panel"]
         origin, rot, scale = first["pose"]
-        up = mathx.q_rotate(rot, (0.0, 1.0, 0.0))
-        center = mathx.sub(origin, mathx.mul(up, first["height"] / 2.0))
-        self.assertGreaterEqual(mathx.distance(center, HEAD[0]), 0.5 - 1e-9)
-        right = mathx.q_rotate(rot, (1.0, 0.0, 0.0))
-        self.assertGreater(mathx.dot(mathx.sub(center, WRIST), right), 0.15)
         normal = mathx.q_rotate(rot, (0.0, 0.0, 1.0))
-        self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], center))), 0.999)
-        self.left = fakes.hand_at(mathx.add(WRIST, (0.0, 0.1, 0.0)), rot=self.left.grip[1])
+        up = mathx.q_rotate(rot, (0.0, 1.0, 0.0))
+        centre = mathx.sub(origin, mathx.mul(up, placement.REFERENCE_HEIGHT / 2.0))
+        self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], WRIST))), 0.999)
+        self.assertAlmostEqual(mathx.dot(mathx.sub(centre, WRIST), normal), -0.10)
+        self.assertGreaterEqual(mathx.distance(centre, HEAD[0]), 0.5)
+        before = mathx.pose_mul(mathx.pose_inv(self.left.grip), (origin, rot))
+        self.left = fakes.hand_at(mathx.add(WRIST, (0.1, 0.1, -0.05)),
+                                  rot=mathx.q_mul(mathx.q_from_axis_angle((0.0, 0.0, 1.0), 0.6),
+                                                  self.left.grip[1]))
         self.step(1)
-        moved = self.session.view()["panel"]["pose"][0]
-        self.assertGreater(moved[1], origin[1] + 0.05)
+        moved = self.session.view()["panel"]["pose"]
+        after = mathx.pose_mul(mathx.pose_inv(self.left.grip), (moved[0], moved[1]))
+        self.assertLess(mathx.distance(before[0], after[0]), 1e-9)
+        self.assertLess(mathx.q_angle(before[1], after[1]), 1e-6)
 
     def test_expand_shows_catalog_tabs_and_brush_icons(self):
         self.step(0)

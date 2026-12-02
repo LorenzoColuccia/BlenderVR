@@ -21,6 +21,7 @@ class ToolState:
         self.extend = False
         self.segments = 1
         self.choosing = None
+        self.placing = False
         self.note = None
 
     def sync(self, mode):

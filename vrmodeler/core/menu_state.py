@@ -1,0 +1,22 @@
+from . import pages, settings_actions
+from .toolstate import MODE_TABS
+
+
+def build(menu):
+    state = dict(menu.scene.panel_state())
+    mode = menu.tools.sync(state.get("mode"))
+    tools = menu.tools
+    state.update(mode=mode, radius=menu.sculpt.radius, fps=menu.fps(), tool=tools.tool,
+                 expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
+                 tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
+                 adding=tools.adding, open_mod=tools.open_mod, note=tools.note)
+    if mode == "SCULPT" and state["page"] == "Brushes":
+        state["catalog"] = menu.scene.brush_catalog()
+    if state["page"] == "Settings" and menu.shortcuts is not None:
+        state["settings"] = settings_actions.state(menu)
+    if state["page"] == "Images":
+        state["files"] = menu.browser().view()
+    if state["page"] == "Modifiers" and state.get("can_edit"):
+        state["modifiers"] = menu.scene.modifier_state()
+    state["status"] = pages.status(state)
+    return state

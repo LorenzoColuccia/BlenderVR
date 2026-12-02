@@ -10,7 +10,7 @@ import gpu
 from mathutils import Matrix
 
 from vrmodeler.blender import edit_overlay, icons, panel_draw
-from vrmodeler.core import frame_layout, panel
+from vrmodeler.core import frame_layout, panel, placement
 from vrmodeler.core.toolstate import MODE_TABS
 
 PIXELS_PER_METER = 3200
@@ -39,7 +39,14 @@ STATES = {
                                             "right:stick_click": "delete",
                                             "left:stick_click": "home"},
                               "outline": "corners", "status": False, "choosing": None,
-                              "capture": None, "assigned": "right:stick_click"}},
+                              "capture": None, "assigned": "right:stick_click",
+                              "placing": False, "placement": placement.DEFAULTS}},
+    "settings_place": {"mode": "OBJECT", "page": "Settings", "object": "Cube",
+                       "settings": {"shortcuts": {}, "outline": "corners", "status": False,
+                                    "choosing": None, "capture": None, "assigned": None,
+                                    "placing": True,
+                                    "placement": {**placement.DEFAULTS, "side": -0.03,
+                                                  "tilt": 10.0, "size": 1.1}}},
     "images": {"mode": "SCULPT", "tool": "brush", "page": "Images", "object": "Head",
                "brush": "Draw", "radius": 0.04, "strength": 0.5, "direction": "ADD",
                "mirror": (True, False, False),
@@ -80,13 +87,13 @@ def ortho(x0, x1, y0, y1):
                    (0.0, 0.0, -1.0, 0.0), (0.0, 0.0, 0.0, 1.0)))
 
 
-def render(name, folder, hover=None):
+def render(name, folder, hover=None, back=False):
     built = frame_layout.layout(state_for(name))
     width = int(panel.WIDTH * PIXELS_PER_METER)
     height = int(built.height * PIXELS_PER_METER)
     offscreen = gpu.types.GPUOffScreen(width, height)
     data = {"pose": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 1.0), "height": built.height,
-            "items": built.items, "regions": built.regions, "hover": hover}
+            "items": built.items, "regions": built.regions, "hover": hover, "back": back}
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
         fb.clear(color=(0.05, 0.05, 0.05, 1.0))
@@ -100,7 +107,7 @@ def render(name, folder, hover=None):
         buffer = fb.read_color(0, 0, width, height, 4, 0, "UBYTE")
     offscreen.free()
     buffer.dimensions = width * height * 4
-    path = os.path.join(folder, f"panel_{name}.png")
+    path = os.path.join(folder, f"panel_{name}{'_back' if back else ''}.png")
     write_png(path, width, height, list(buffer))
     return path
 
@@ -113,6 +120,7 @@ def main():
     hovers = {"edit": "tool:inset", "sculpt": "brush:Clay"}
     for name in STATES:
         print(render(name, folder, hovers.get(name)))
+    print(render("sculpt", folder, back=True))
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
