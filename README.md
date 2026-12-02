@@ -40,9 +40,25 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 ### Menu sul polso (0.5.0)
 Gira il palmo sinistro verso di te (il menu resta finche' lo tieni girato) oppure premi B sinistro (resta aperto finche' non lo ripremi). Il pannello e' attaccato al polso e lo segue. Punta con la mano destra e premi il grilletto.
-- In scultura: strumenti (Brush, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z, "Object mode".
-- In modalita' oggetto: "Sculpt mode" sull'oggetto attivo (se e' una mesh).
+- In scultura: strumenti (Brush, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z.
+- Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
+
+### Pannello in stile Blender (0.6.0)
+In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della modalita' (punta un'icona per leggerne il nome); sotto l'intestazione le impostazioni dello strumento; poi le schede: Brushes in scultura, Mesh in Edit Mode, Object in modalita' oggetto, Modifiers in tutte. In basso modalita', oggetto e fps. Colori presi dal tema di Blender.
+
+- Object: aggiunge primitive davanti a te (20 cm), Shade Smooth/Flat, Duplicate, Apply Scale.
+- Modifiers: occhio, triangolo per aprire i parametri, su/giu', applica, elimina; "Add Modifier" per Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate.
+
+### Edit Mode (0.6.0, prima versione)
+| Comando | Cosa fa |
+|---|---|
+| Icone vertice/spigolo/faccia in alto | Cosa scegli con il raggio (l'elemento puntato diventa bianco) |
+| Select + grilletto | Seleziona l'elemento (con "Extend" lo aggiunge o lo toglie); nel vuoto deseleziona |
+| Move / Extrude Region + grilletto | Prendi l'elemento (o la selezione) e lo sposti con la mano; Extrude prima estrude |
+| Inset Faces / Bevel + grilletto | Allontana la mano per aumentare lo spessore; Bevel usa "Segments" |
+| Scheda Mesh | Subdivide, Fill, Bridge Loops, Merge, Dissolve, Delete, Duplicate, Smooth, normali, Shade |
+| A / B | Annulla / ripeti un'operazione alla volta |
 
 ### Strumenti a lama (Line Project, Line Trim, Line Mask)
 Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Sull'oggetto vedi una linea gialla dove la lama incontra la superficie e la parte che cambiera' colorata di rosso. Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Cambia il lato a destra del controller, indicato dalle tacche sul piano: ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.

@@ -26,6 +26,9 @@ def run(kind, op):
         repeat(op, value)
     elif action == "transforms":
         set_transforms(current.scene, value)
+    elif action == "values":
+        for name, prop, item in value:
+            current.scene.modifier_set(name, prop, item)
 
 
 class VRMODELER_OT_undo(bpy.types.Operator):

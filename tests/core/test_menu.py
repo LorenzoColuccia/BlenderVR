@@ -4,6 +4,7 @@ import fakes
 from vrmodeler.core import mathx, panel
 from vrmodeler.core.inputs import Frame
 from vrmodeler.core.session import Session
+from vrmodeler.core.undolog import Entry
 
 HEAD = ((0.0, -0.5, 1.5), mathx.IDENTITY_Q)
 WRIST = (0.0, 0.0, 1.2)
@@ -136,16 +137,17 @@ class MenuTests(unittest.TestCase):
         self.step(5, left, pointer_at(point, trigger=1.0))
         self.step(6, left, pointer_at(point))
         self.assertAlmostEqual(self.scene.brush["strength"], 0.25)
-        self.click(7, "mode", left)
+        self.click(7, "mode:OBJECT", left)
         self.assertEqual(self.scene.panel_calls, [("mode", "OBJECT")])
-        self.assertIsNone(self.session.undo_log.last())
-        labels = [i.label for i in self.session.view()["panel"]["items"]]
-        self.assertIn("Sculpt mode", labels)
+        self.assertEqual(self.session.undo_log.last(), Entry("mode", 1))
+        items = {i.key: i for i in self.session.view()["panel"]["items"]}
+        self.assertTrue(items["mode:OBJECT"].on)
+        self.assertIn("ptab:Object", items)
 
     def test_badge_in_sculpt_mode_when_panel_is_closed(self):
         self.step(0, palm_away())
         badge = self.session.view()["badge"]
-        self.assertTrue(badge["text"].startswith("Draw  |  5.0 cm"))
+        self.assertTrue(badge["text"].endswith("Blob  |  Draw 5.0 cm"))
         self.assertGreater(badge["pose"][0][2], WRIST[2])
         self.scene.sculpt_object = None
         self.step(1, palm_away())

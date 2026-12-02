@@ -3,15 +3,18 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from vrmodeler.core import mathx, navigation
+from fakes_edit import FakeEditMixin
+from fakes_nav import FakeNavigator, Rig
+from vrmodeler.core import mathx
 from vrmodeler.core.inputs import Frame, Hand
 
 CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
            (1, -1, -1), (1, -1, 1), (1, 1, 1), (1, 1, -1))
 
 
-class FakeScene:
+class FakeScene(FakeEditMixin):
     def __init__(self):
+        self.setup_edit()
         self.objects = {}
         self.undo_steps = []
         self.selection = []
@@ -87,7 +90,7 @@ class FakeScene:
         return [mathx.add(center, mathx.mul(c, r)) for c in CORNERS]
 
     def undo_push(self, label):
-        if self.sculpt_object is not None:
+        if self.sculpt_object is not None or self.edit_object is not None:
             return False
         self.undo_steps.append(label)
         return True
@@ -99,10 +102,14 @@ class FakeScene:
         return self.brush_kind
 
     def panel_state(self):
-        if self.sculpt_object is None:
-            return {"mode": "OBJECT", "can_sculpt": bool(self.selection)}
-        return {"mode": "SCULPT", "brush": self.brush["name"], "strength": self.brush["strength"],
-                "direction": self.brush["direction"], "mirror": tuple(self.brush["mirror"])}
+        name = self.active_name()
+        state = {"mode": self.current_mode(), "can_edit": name is not None, "object": name}
+        if self.edit_object is not None:
+            state.update(self.edit_state())
+        if self.sculpt_object is not None:
+            state.update(brush=self.brush["name"], strength=self.brush["strength"],
+                         direction=self.brush["direction"], mirror=tuple(self.brush["mirror"]))
+        return state
 
     def brush_catalog(self):
         return self.catalog
@@ -130,7 +137,9 @@ class FakeScene:
         self.panel_calls.append(("mode", mode))
         if not self.mode_ok:
             return False
-        self.sculpt_object = (self.selection or ["Blob"])[0] if mode == "SCULPT" else None
+        name = (self.selection or ["Blob"])[0]
+        self.sculpt_object = name if mode == "SCULPT" else None
+        self.edit_object = name if mode == "EDIT" else None
         return True
 
     def sculpt_hit(self, origin, direction):
@@ -147,43 +156,6 @@ class FakeScene:
 
     def sculpt_end(self):
         self.sculpt_calls.append("end")
-
-
-class FakeNavigator:
-    def __init__(self, limits=(0.05, 50.0), enabled=True):
-        self.sim = navigation.IDENTITY
-        self.low_high = limits
-        self.enabled = enabled
-        self.sets = 0
-
-    def get(self):
-        return self.sim if self.enabled else None
-
-    def set(self, sim):
-        self.sim = sim
-        self.sets += 1
-
-    def limits(self):
-        return self.low_high
-
-
-class Rig:
-    def __init__(self, navigator, head=(0.0, 0.0, 1.6)):
-        self.navigator = navigator
-        self.head = head
-
-    def world(self, local, rot=mathx.IDENTITY_Q):
-        sim = self.navigator.sim
-        return (navigation.sim_apply(sim, local), mathx.q_normalize(mathx.q_mul(sim[1], rot)))
-
-    def hand(self, local, squeeze=0.0, stick=(0.0, 0.0), stick_click=0.0, rot=mathx.IDENTITY_Q):
-        pose = self.world(local, rot)
-        return Hand(grip=pose, aim=pose, squeeze=squeeze, stick=stick,
-                    stick_click=stick_click, active=True)
-
-    def frame(self, t, left=None, right=None):
-        return Frame(t=t, head=self.world(self.head), left=left or Hand(),
-                     right=right or Hand(), nav=self.navigator.sim)
 
 
 def hand_at(loc, rot=mathx.IDENTITY_Q, squeeze=0.0, trigger=0.0, aim=None, stick=(0.0, 0.0)):

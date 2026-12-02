@@ -1,8 +1,9 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import icons, line_tools, surface
+from . import icons, line_tools, steps, surface
 from .brush_settings import BrushSettings
+from .scene_modeling import ModelingScene
 from .sculpt_bridge import SculptBridge
 
 
@@ -16,10 +17,11 @@ def box_distance(obj, point):
     return (world @ clamped - point).length
 
 
-class BlenderScene:
+class BlenderScene(ModelingScene):
     def __init__(self):
         self.bridge = SculptBridge()
         self.settings = BrushSettings()
+        self.setup_modeling()
 
     def sculpt_target(self):
         return self.bridge.target()
@@ -35,7 +37,10 @@ class BlenderScene:
         return line_tools.apply(tool, origin, forward, up)
 
     def panel_state(self):
-        return self.settings.state()
+        state = self.settings.state()
+        if state.get("mode") == "EDIT":
+            state.update(self.edit.state())
+        return state
 
     def set_brush(self, name):
         return self.settings.set_brush(name)
@@ -50,7 +55,7 @@ class BlenderScene:
         self.settings.set_mirror(axis, on)
 
     def set_mode(self, mode):
-        return self.settings.set_mode(mode)
+        return self.switch_mode(mode)
 
     def sculpt_hit(self, origin, direction):
         return self.bridge.hit(origin, direction)
@@ -143,20 +148,10 @@ class BlenderScene:
         world = obj.matrix_world
         return [tuple(world @ Vector(c)) for c in obj.bound_box]
 
-    def run_in_window(self, op, **kwargs):
-        windows = bpy.context.window_manager.windows
-        if bpy.app.background or not windows:
-            return False
-        with bpy.context.temp_override(window=windows[0]):
-            if not op.poll():
-                return False
-            op(**kwargs)
-        return True
-
     def undo_push(self, label):
-        if self.bridge.target() is not None:
+        if self.bridge.target() is not None or self.edit_target() is not None:
             return False
-        return self.run_in_window(bpy.ops.ed.undo_push, message=label)
+        return steps.push(label)
 
     def snapshot(self):
         return [{"name": o.name, "m": [list(row) for row in o.matrix_world]}

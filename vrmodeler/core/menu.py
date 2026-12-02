@@ -1,5 +1,5 @@
-from . import mathx, panel
-from .toolstate import BRUSH, ToolState
+from . import frame_layout, mathx, menu_actions, pages, panel
+from .toolstate import MODE_TABS, ToolState
 from .wrist import anchored, billboard, facing
 
 MENU_HAND = "left"
@@ -23,7 +23,12 @@ class MenuTool:
         self.gesture = False
         self.pose = None
         self.items = []
+        self.regions = ()
         self.height = 0.0
+        self.last_state = {}
+        self.head = ((0.0, 0.0, 0.0), mathx.IDENTITY_Q)
+        self.scale = 1.0
+        self.slide_start = None
         self.local = None
         self.pointer = None
         self.hover = None
@@ -40,6 +45,8 @@ class MenuTool:
                     self.pinned = not self.pinned
                 continue
             rest.append(event)
+        self.head = frame.head
+        self.scale = frame.scale()
         hand = frame.hand(MENU_HAND)
         self.gesture = self.wrist_turned(hand, frame.head)
         if not hand.active or not (self.pinned or self.gesture):
@@ -47,7 +54,9 @@ class MenuTool:
             self.badge = self.make_badge(frame) if hand.active else None
             return rest
         self.badge = None
-        self.items, self.height = panel.layout(self.state())
+        self.last_state = self.state()
+        built = frame_layout.layout(self.last_state)
+        self.items, self.regions, self.height = built.items, built.regions, built.height
         self.place(frame)
         self.aim(frame)
         out = []
@@ -57,8 +66,7 @@ class MenuTool:
                     self.press()
                     continue
                 if not event.pressed and self.capture:
-                    self.capture = False
-                    self.drag = None
+                    self.release()
                     continue
             out.append(event)
         if self.drag is not None and self.plane is not None:
@@ -72,10 +80,17 @@ class MenuTool:
 
     def state(self):
         state = dict(self.scene.panel_state())
-        state.update(radius=self.sculpt.radius, fps=self.fps(), tool=self.tools.tool,
-                     expanded=self.tools.expanded, tab=self.tools.tab)
-        if state.get("mode") == "SCULPT":
+        mode = self.tools.sync(state.get("mode"))
+        tools = self.tools
+        state.update(mode=mode, radius=self.sculpt.radius, fps=self.fps(), tool=tools.tool,
+                     expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
+                     tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
+                     adding=tools.adding, open_mod=tools.open_mod)
+        if mode == "SCULPT" and state["page"] == "Brushes":
             state["catalog"] = self.scene.brush_catalog()
+        if state["page"] == "Modifiers" and state.get("can_edit"):
+            state["modifiers"] = self.scene.modifier_state()
+        state["status"] = pages.status(state)
         return state
 
     def place(self, frame):
@@ -110,11 +125,9 @@ class MenuTool:
         self.hover = key
 
     def make_badge(self, frame):
-        if self.scene.sculpt_target() is None:
+        if self.scene.sculpt_target() is None and self.scene.edit_target() is None:
             return None
-        state = self.state()
-        text = "{}  |  {:.1f} cm  |  {:.0f} fps".format(state.get("brush") or "-",
-                                                     state["radius"] * 100.0, state["fps"])
+        text = pages.status(self.state())
         anchor = frame.hand(MENU_HAND).grip[0]
         rot = billboard(anchor, frame.head)
         lift = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), BADGE_LIFT * frame.scale())
@@ -131,40 +144,27 @@ class MenuTool:
         self.pulse(0.3)
         if item.kind == "slider":
             self.drag = item.key
+            self.slide_start = menu_actions.begin_slide(self, item.key)
             self.slide()
         else:
-            self.act(item)
-
-    def act(self, item):
-        kind, _, name = item.key.partition(":")
-        if kind == "brush":
-            self.scene.set_brush(name)
-            self.tools.choose(BRUSH)
-        elif kind == "tool":
-            self.tools.choose(name)
-        elif kind == "tab":
-            self.tools.tab = name
-        elif kind == "expand":
-            self.tools.expanded = not self.tools.expanded
-        elif item.key == "direction":
-            self.scene.flip_direction()
-        elif item.key.startswith("mirror:"):
-            self.scene.set_mirror(panel.AXES.index(item.key[-1]), not item.on)
-        elif item.key == "mode":
-            target = "OBJECT" if self.scene.panel_state().get("mode") == "SCULPT" else "SCULPT"
-            self.scene.set_mode(target)
+            menu_actions.act(self, item)
 
     def slide(self):
         item = self.find(self.drag)
-        if item is None:
-            return
-        unit = panel.slider_unit(item, self.plane[0])
-        if item.key == "radius":
-            self.sculpt.radius = panel.unit_radius(unit)
-        elif item.key == "strength":
-            self.scene.set_strength(unit)
+        if item is not None:
+            menu_actions.slide(self, item.key, panel.slider_unit(item, self.plane[0]))
+
+    def release(self):
+        self.capture = False
+        if self.drag is not None:
+            menu_actions.end_slide(self, self.slide_start)
+        self.drag = None
+        self.slide_start = None
 
     def close(self):
+        if self.drag is not None:
+            menu_actions.end_slide(self, self.slide_start)
+        self.slide_start = None
         self.pose = None
         self.items = []
         self.local = None
@@ -186,5 +186,7 @@ class MenuTool:
     def view(self):
         if self.pose is None:
             return {"panel": None, "badge": self.badge}
-        return {"badge": None, "panel": {"pose": self.pose, "height": self.height, "items": self.items,
-                          "hover": self.hover, "pointer": self.pointer, "drag": self.drag}}
+        return {"badge": None, "panel": {"pose": self.pose, "height": self.height,
+                                         "items": self.items, "regions": self.regions,
+                                         "hover": self.hover, "pointer": self.pointer,
+                                         "drag": self.drag}}

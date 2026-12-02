@@ -24,7 +24,7 @@ class GrabTool:
         return {item[0] for hold in self.held.values() for item in hold.items}
 
     def update(self, frame, events):
-        target = self.scene.sculpt_target()
+        target = self.scene.sculpt_target() or self.scene.edit_target()
         rest = [event for event in events if not self.handle(frame, event, target)]
         for side, hold in self.held.items():
             if self.pair is not None and self.pair.holder == side:

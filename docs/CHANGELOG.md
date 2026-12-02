@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.6.0
+Pannello in stile Blender, modificatori e prima Edit Mode in VR.
+
+- Pannello rifatto come l'interfaccia di Blender: intestazione con le modalita' (Object, Sculpt, Edit), barra degli strumenti verticale a sinistra con le icone di Blender (nome dello strumento quando lo punti), impostazioni dello strumento sotto l'intestazione, schede come nelle Proprieta', barra di stato in basso. Colori, arrotondamento e testo presi dal tema di Blender in uso.
+- Modalita' oggetto: scheda "Object" con le primitive (Cube, UV Sphere, Ico Sphere, Cylinder, Cone, Torus, Plane, Monkey, create davanti a te a 20 cm di grandezza) e Shade Smooth/Flat, Duplicate, Apply Scale.
+- Scheda "Modifiers" in tutte le modalita': pila dei modificatori dell'oggetto attivo con occhio, apri/chiudi, su/giu', applica, elimina; "Add Modifier" con Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate e i loro parametri principali.
+- Edit Mode: vertici, spigoli e facce disegnati nel visore con i colori del tema; selezione vertici/spigoli/facce dall'intestazione; strumenti Select, Move, Extrude Region, Inset Faces, Bevel con il grilletto (si vede il risultato mentre muovi la mano); scheda "Mesh" con Subdivide, Fill, Bridge Loops, Merge, Dissolve, Delete, Duplicate, Smooth Verts, Flip/Recalc Normals, Shade Smooth/Flat.
+- Cambiare modalita' dal pannello ora e' un passo di annulla, come in Blender.
+- Corretto: dopo il primo testo del pannello Blender spegneva la trasparenza, quindi le icone dei pennelli potevano avere il fondo bianco e le parti disegnate dopo il pannello (maschera, lama) perdere la trasparenza.
+
 ## 0.5.3
 Correzione: con gli strumenti a lama il visore non disegnava niente.
 

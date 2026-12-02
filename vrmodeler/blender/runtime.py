@@ -6,7 +6,7 @@ from bpy.app.handlers import persistent
 
 from ..core.recording import Recorder
 from ..core.session import Session
-from . import actionmap, draw, paths
+from . import actionmap, draw, edit_overlay, paths
 from .scene import BlenderScene
 from .sources import XrSource
 
@@ -56,6 +56,7 @@ class Runtime:
                 for note in self.source.notes():
                     self.note(note)
             self.session.step(frame)
+            edit_overlay.prepare(self.session.scene.edit_target())
             self.cached_view = None
         except Exception:
             text = traceback.format_exc()

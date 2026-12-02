@@ -1,0 +1,90 @@
+import bpy
+
+from . import edit_overlay, object_ops, steps, surface
+from .edit_bridge import EditBridge, edit_object
+from .modifier_bridge import ModifierBridge
+
+TOGGLE = {"OBJECT": "Toggle Object Mode", "SCULPT": "Toggle Sculpt Mode",
+          "EDIT": "Toggle Edit Mode"}
+
+
+def changed():
+    surface.mark_changed()
+    edit_overlay.mark_changed()
+
+
+class ModelingScene:
+    def setup_modeling(self):
+        self.edit = EditBridge()
+        self.mods = ModifierBridge()
+
+    def current_mode(self):
+        obj = bpy.context.view_layer.objects.active
+        return obj.mode if obj is not None else "OBJECT"
+
+    def edit_target(self):
+        obj = edit_object()
+        return obj.name if obj is not None else None
+
+    def edit_pick(self, origin, direction):
+        return self.edit.pick(origin, direction)
+
+    def edit_select(self, element, extend):
+        return self.edit.select(element, extend)
+
+    def edit_select_all(self, action):
+        return self.edit.select_all(action)
+
+    def edit_op(self, name):
+        return self.edit.op(name)
+
+    def edit_begin(self, tool, element, options):
+        return self.edit.begin(tool, element, options)
+
+    def edit_update(self, value):
+        self.edit.update(value)
+
+    def edit_end(self, commit, label):
+        return self.edit.end(commit, label)
+
+    def set_select_mode(self, index):
+        self.edit.set_select_mode(index)
+
+    def add_primitive(self, kind, location, size):
+        return object_ops.add_primitive(kind, location, size)
+
+    def object_op(self, name):
+        return object_ops.object_op(name)
+
+    def modifier_state(self):
+        return self.mods.state()
+
+    def modifier_add(self, kind):
+        name = self.mods.add(kind)
+        changed()
+        return name
+
+    def modifier_remove(self, name):
+        changed()
+        return self.mods.remove(name)
+
+    def modifier_move(self, name, delta):
+        changed()
+        return self.mods.move(name, delta)
+
+    def modifier_apply(self, name):
+        changed()
+        return self.mods.apply(name)
+
+    def modifier_get(self, name, prop):
+        return self.mods.get(name, prop)
+
+    def modifier_set(self, name, prop, value):
+        self.mods.set(name, prop, value)
+        changed()
+
+    def switch_mode(self, mode):
+        if not self.settings.set_mode(mode):
+            return 0
+        changed()
+        return 1 if steps.push(TOGGLE.get(mode, "Toggle Mode")) else 0

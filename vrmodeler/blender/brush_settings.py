@@ -42,7 +42,8 @@ class BrushSettings:
     def state(self):
         obj = self.active()
         mode = obj.mode if obj is not None else None
-        out = {"mode": mode, "can_sculpt": obj is not None and obj.type == "MESH"}
+        out = {"mode": mode, "can_edit": obj is not None and obj.type == "MESH",
+               "object": obj.name if obj is not None else None}
         if mode != "SCULPT":
             return out
         out["mirror"] = tuple(getattr(obj.data, name) for name in MIRROR)
