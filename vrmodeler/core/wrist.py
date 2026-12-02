@@ -1,12 +1,6 @@
 from . import mathx
 
-PALM = (1.0, 0.0, 0.0)
 FALLBACK_NORMAL = (0.0, -1.0, 0.0)
-
-
-def facing(hand, head):
-    to_head = mathx.normalize(mathx.sub(head[0], hand.grip[0]))
-    return mathx.dot(mathx.q_rotate(hand.grip[1], PALM), to_head)
 
 
 def billboard(anchor, head):
@@ -21,17 +15,6 @@ def billboard(anchor, head):
     return mathx.q_from_axes(right, mathx.cross(normal, right), normal)
 
 
-PANEL_IN_GRIP = mathx.q_from_axes((0.0, -1.0, 0.0), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0))
-PANEL_OUT = 0.07
-
-
-def anchored(grip, height, scale):
-    rot = mathx.q_normalize(mathx.q_mul(grip[1], PANEL_IN_GRIP))
-    out = mathx.mul(mathx.q_rotate(rot, (0.0, 0.0, 1.0)), PANEL_OUT * scale)
-    up = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), height * 0.5 * scale)
-    return (mathx.add(grip[0], mathx.add(out, up)), rot, scale)
-
-
 BADGE_LIFT = 0.06
 BALL_RADIUS = 0.05
 
@@ -40,6 +23,8 @@ def badge_pose(anchor, head, scale):
     rot = billboard(anchor, head)
     lift = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), BADGE_LIFT * scale)
     return (mathx.add(anchor, lift), rot, scale)
+
+
 BALL_REACH = 3.0
 
 

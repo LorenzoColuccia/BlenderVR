@@ -4,7 +4,6 @@ from . import mathx
 from .inputs import POINTERS
 from .toolstate import EDIT_TOOLS
 
-DRAG_TOOLS = ("move", "extrude", "inset", "bevel")
 AMOUNT_TOOLS = ("inset", "bevel")
 MIN_MOVE = 0.004
 LABELS = {"move": "Move", "extrude": "Extrude Region", "inset": "Inset Faces",
