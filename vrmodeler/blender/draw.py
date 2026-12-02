@@ -12,6 +12,7 @@ from . import edit_overlay, gpu_draw, image_overlay, panel_draw, surface
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
 ERRORS = {}
+MAX_DRAW_ERRORS = 20
 REDRAW_INTERVAL = 1.0 / 30.0
 LINE_WIDTH = 3.0
 
@@ -69,15 +70,21 @@ def draw_badge(view):
         panel_draw.draw_badge(view["badge"])
 
 
+def note_error(name, error):
+    text = f"{name}: {type(error).__name__}: {error}"
+    if text not in ERRORS and len(ERRORS) >= MAX_DRAW_ERRORS:
+        text = "other draw errors"
+    if text not in ERRORS:
+        print(f"VR Modeler draw error, {text}")
+    ERRORS[text] = ERRORS.get(text, 0) + 1
+
+
 def guarded(name, function, *args):
     gpu.state.blend_set("ALPHA")
     try:
         function(*args)
     except Exception as error:
-        text = f"{name}: {type(error).__name__}: {error}"
-        if text not in ERRORS:
-            print(f"VR Modeler draw error, {text}")
-        ERRORS[text] = ERRORS.get(text, 0) + 1
+        note_error(name, error)
 
 
 def draw_scene(region):

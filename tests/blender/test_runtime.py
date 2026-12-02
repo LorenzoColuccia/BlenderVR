@@ -1,9 +1,11 @@
+import contextlib
+import io
 import os
 import unittest
 
 import bl
 from bl import bpy
-from vrmodeler.blender import actionmap, draw, runtime
+from vrmodeler.blender import actionmap, draw, edit_overlay, runtime
 from vrmodeler.blender.scene import BlenderScene
 from vrmodeler.blender.sources import ReplaySource, SimSource, XrSource
 from vrmodeler.core import mathx, recording
@@ -66,8 +68,37 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(current.session.errors, 21)
         self.assertIn("NoneType", current.session.last_error)
         rec = recording.read(current.path)
-        self.assertEqual(len(rec.errors), 21)
+        self.assertEqual(len(rec.errors), 4)
         self.assertEqual(rec.notes[-1]["k"], "summary")
+
+    def test_overlay_errors_keep_the_session_alive_and_do_not_flood_the_log(self):
+        current = runtime.start(SimSource(), record=True)
+        original = edit_overlay.prepare
+
+        def broken(name):
+            raise ValueError("overlay boom")
+
+        edit_overlay.prepare = broken
+        printed = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(printed):
+                runtime.run_ticks(60)
+        finally:
+            edit_overlay.prepare = original
+        self.assertTrue(current.active)
+        self.assertEqual(current.session.errors, 60)
+        self.assertEqual(printed.getvalue().count("ValueError: overlay boom"), 3)
+        runtime.stop("test done")
+        self.assertEqual(len(recording.read(current.path).errors), 3)
+
+    def test_draw_error_list_stays_bounded(self):
+        draw.ERRORS.clear()
+        with contextlib.redirect_stdout(io.StringIO()):
+            for number in range(500):
+                draw.note_error("panel", ValueError(f"object {number}"))
+        self.assertLessEqual(len(draw.ERRORS), draw.MAX_DRAW_ERRORS + 1)
+        self.assertEqual(sum(draw.ERRORS.values()), 500)
+        draw.ERRORS.clear()
 
     def test_xr_source_without_session(self):
         source = XrSource("no XR session state")

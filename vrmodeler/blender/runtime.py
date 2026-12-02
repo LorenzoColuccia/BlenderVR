@@ -61,8 +61,10 @@ class Runtime:
             self.cached_view = None
         except Exception:
             text = traceback.format_exc()
-            print(text)
-            if not self.session.fail(text):
+            keep_going = self.session.fail(text)
+            if self.session.logged:
+                print(text)
+            if not keep_going:
                 self.stop("stopped after repeated errors")
                 return None
         draw.tag_redraw()
