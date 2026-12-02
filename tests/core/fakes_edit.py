@@ -14,6 +14,7 @@ class FakeEditMixin:
         self.preferences = {}
         self.voxel = 0.01
         self.folder = None
+        self.capacity = 256
 
     def current_mode(self):
         if self.sculpt_object is not None:
@@ -133,6 +134,9 @@ class FakeEditMixin:
 
     def save_preferences(self, data):
         self.preferences = data
+
+    def undo_capacity(self):
+        return self.capacity
 
     def mask_op(self, name):
         self.edit_calls.append(("mask", name))

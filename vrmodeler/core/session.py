@@ -31,7 +31,7 @@ class Session:
         self.clock = clock
         self.commands = Commands(scene)
         register_builtin(self.commands)
-        self.undo_log = UndoLog()
+        self.undo_log = UndoLog(capacity=scene.undo_capacity)
         self.commands.undo_listeners.append(lambda label: self.undo_log.push("step", 1))
         self.buttons = Buttons()
         self.calibration = Calibration()

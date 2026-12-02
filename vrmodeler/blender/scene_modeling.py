@@ -28,6 +28,9 @@ class ModelingScene:
         except OSError:
             pass
 
+    def undo_capacity(self):
+        return bpy.context.preferences.edit.undo_steps
+
     def mask_op(self, name):
         return mask_ops.mask_op(name)
 
