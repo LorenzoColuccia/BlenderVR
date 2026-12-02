@@ -83,7 +83,7 @@ class SculptToolTests(unittest.TestCase):
         self.assertTrue(mathx.distance(brush["center"], (0.0, 0.0, 1.0 - sculpt.DEFAULT_REACH)) < 1e-9)
         self.assertTrue(mathx.distance(brush["normal"], (0.0, 0.0, 1.0)) < 1e-9)
 
-    def test_circle_follows_surface_normal_and_keeps_it_while_stroking(self):
+    def test_brush_normal_follows_surface_and_is_kept_while_stroking(self):
         self.scene.hit_normal = (1.0, 0.0, 0.0)
         self.step(0, pen(0.0))
         self.assertEqual(self.session.view()["brushes"][0]["normal"], (1.0, 0.0, 0.0))
