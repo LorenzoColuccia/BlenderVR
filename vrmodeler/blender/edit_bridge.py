@@ -48,7 +48,6 @@ class EditBridge:
         self.tree = None
         self.key = None
         self.built = 0.0
-        self.counts = None
         self.live = edit_live.Live()
 
     def mesh(self):
@@ -56,7 +55,7 @@ class EditBridge:
         return (obj, bmesh.from_edit_mesh(obj.data)) if obj is not None else (None, None)
 
     def tree_for(self, obj, bm):
-        key = (obj.name, len(bm.verts), len(bm.faces), edit_overlay.version())
+        key = (obj.name, len(bm.verts), len(bm.faces), edit_overlay.geometry_version())
         now = time.perf_counter()
         if self.tree is None or self.key != key or now - self.built > REFRESH:
             for seq in (bm.verts, bm.edges, bm.faces):
@@ -65,16 +64,15 @@ class EditBridge:
             self.tree = BVHTree.FromBMesh(bm)
             self.key = key
             self.built = now
-            self.counts = (sum(1 for v in bm.verts if v.select), len(bm.verts))
         return self.tree
 
     def state(self):
         obj, bm = self.mesh()
         if obj is None:
             return {}
-        self.tree_for(obj, bm)
         chosen = bpy.context.scene.tool_settings.mesh_select_mode
-        return {"select_mode": tuple(bool(v) for v in chosen), "counts": self.counts}
+        return {"select_mode": tuple(bool(v) for v in chosen),
+                "counts": (obj.data.total_vert_sel, len(bm.verts))}
 
     def pick(self, origin, direction):
         obj, bm = self.mesh()
@@ -122,19 +120,19 @@ class EditBridge:
             bm.select_history.add(found)
         bm.select_flush_mode()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
-        edit_overlay.mark_changed()
+        edit_overlay.mark_changed(geometry=False)
         return steps.push("Select")
 
     def select_all(self, action):
         if edit_object() is None or not steps.call(bpy.ops.mesh.select_all, action=action):
             return False
-        edit_overlay.mark_changed()
+        edit_overlay.mark_changed(geometry=False)
         return steps.push("(De)select All")
 
     def set_select_mode(self, index):
         if edit_object() is not None:
             steps.call(bpy.ops.mesh.select_mode, type=KINDS[index])
-            edit_overlay.mark_changed()
+            edit_overlay.mark_changed(geometry=False)
 
     def op(self, name):
         if edit_object() is None or name not in OPS:

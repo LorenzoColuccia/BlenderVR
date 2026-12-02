@@ -1,5 +1,6 @@
 import time
 
+import bmesh
 import bpy
 import gpu
 import numpy as np
@@ -10,7 +11,9 @@ from . import edit_shapes, theme
 
 MAX_VERTS = 300000
 MIN_REBUILD = 1.0 / 60.0
+COST_FACTOR = 4.0
 REFRESH = 2.0
+FORCE_REFRESH = 30.0
 DEPTH_BIAS = {"faces": 0.0001, "edges": 0.0002, "verts": 0.0003}
 SIZE = {"faces": 0.0, "edges": 1.1, "verts": 3.2}
 HOVER_SIZE = {"faces": 0.0, "edges": 2.2, "verts": 5.5}
@@ -41,15 +44,22 @@ void main()
   FragColor = finalColor;
 }
 """
-STATE = {"version": 0, "shader": None, "failed": "", "cache": None, "arrays": None}
+STATE = {"version": 0, "geometry": 0, "shader": None, "failed": "", "cache": None,
+         "arrays": None, "clock": time.perf_counter}
 
 
-def mark_changed():
+def mark_changed(geometry=True):
     STATE["version"] += 1
+    if geometry:
+        STATE["geometry"] += 1
 
 
 def version():
     return STATE["version"]
+
+
+def geometry_version():
+    return STATE["geometry"]
 
 
 def shader():
@@ -103,23 +113,40 @@ def batches(parts):
             for name, (attrs, index) in parts.items()}
 
 
+def signature(obj):
+    mesh = obj.data
+    bm = bmesh.from_edit_mesh(mesh)
+    return (len(bm.verts), len(bm.edges), len(bm.faces), mesh.total_vert_sel,
+            mesh.total_edge_sel, mesh.total_face_sel)
+
+
+def stale(found, obj, now):
+    age = now - found["time"]
+    if found["name"] != obj.name or age >= FORCE_REFRESH:
+        return True
+    if found["version"] != STATE["version"]:
+        return age >= max(MIN_REBUILD, COST_FACTOR * found["cost"])
+    if now - found["checked"] >= REFRESH:
+        found["checked"] = now
+        return signature(obj) != found["signature"]
+    return False
+
+
 def prepare(name):
     obj = bpy.data.objects.get(name) if name else None
     if obj is None or obj.mode != "EDIT":
         STATE["arrays"] = None
         return
+    now = STATE["clock"]()
     found = STATE["arrays"]
-    now = time.perf_counter()
-    fresh = (found is not None and found["name"] == obj.name
-             and (found["version"] == STATE["version"] or now - found["time"] < MIN_REBUILD)
-             and now - found["time"] < REFRESH)
-    if fresh:
+    if found is not None and not stale(found, obj, now):
         return
     parts = {}
     if len(obj.data.vertices) <= MAX_VERTS:
         parts = edit_shapes.mesh_parts(*mesh_arrays(obj), theme.edit_colors())
     STATE["arrays"] = {"name": obj.name, "version": STATE["version"], "time": now,
-                       "parts": parts}
+                       "checked": now, "signature": signature(obj),
+                       "cost": STATE["clock"]() - now, "parts": parts}
 
 
 def current(obj):
