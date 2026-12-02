@@ -1,8 +1,12 @@
+import functools
 import math
 
 STYLE = {"button": "wcol_regular", "toggle": "wcol_toggle", "slider": "wcol_numslider",
          "tile": "wcol_tool", "tool": "wcol_toolbar_item", "tab": "wcol_tab", "mode": "wcol_radio",
-         "glyph": "wcol_regular", "panelhead": "wcol_regular"}
+         "glyph": "wcol_regular", "panelhead": "wcol_regular", "ptab": "wcol_tab"}
+GLYPH_TINT = {"wrench": (0.36, 0.6, 1.0, 1.0), "object": (0.95, 0.58, 0.22, 1.0),
+              "mesh": (0.35, 0.85, 0.6, 1.0), "mask": (0.75, 0.75, 0.8, 1.0),
+              "picture": (0.85, 0.45, 0.45, 1.0), "gear": (0.8, 0.8, 0.8, 1.0)}
 CORNER_STEPS = 4
 HOVER_LIFT = 0.06
 DISABLED_FADE = 0.45
@@ -17,6 +21,7 @@ def faded(color, factor):
     return color[:3] + (color[3] * factor,)
 
 
+@functools.lru_cache(maxsize=8192)
 def rounded(rect, radius):
     x0, y0, x1, y1 = rect
     radius = max(0.0, min(radius, (x1 - x0) / 2.0, (y1 - y0) / 2.0))
@@ -30,7 +35,7 @@ def rounded(rect, radius):
     tris = []
     for index, point in enumerate(ring):
         tris += [center, point, ring[(index + 1) % len(ring)]]
-    return tris
+    return tuple(tris)
 
 
 def shrink(rect, amount):

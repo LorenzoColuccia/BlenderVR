@@ -1,7 +1,7 @@
 from ..core import glyphs
 from . import icons, theme, thumbs, widgets
-from .gpu_draw import (TEXT_PAD, colored, draw_tool, fit, flat, image, pose_matrix, square, text,
-                       text_width)
+from .gpu_draw import (TEXT_PAD, colored, colored_batch, draw_batch, fit, flat, image, pose_matrix,
+                       square, text, text_width)
 
 TEXT_HEIGHT = 0.45
 TILE_LABEL = 0.24
@@ -27,26 +27,38 @@ def leading(rect):
 def icon_rect(item):
     if item.kind == "tile":
         return tile_parts(item.rect)[0]
-    if item.kind in ("tool", "glyph"):
-        return square(item.rect, ICON_FILL if item.kind == "tool" else GLYPH_FILL)
+    if item.kind in ("tool", "glyph", "ptab"):
+        return square(item.rect, GLYPH_FILL if item.kind == "glyph" else ICON_FILL)
     return leading(item.rect)
 
 
-def draw_icon(matrix, item, color, glyph_shapes):
-    kind, name = item.icon
-    rect = icon_rect(item)
-    if kind in ("brush", "thumb"):
+TOOL_BATCHES = {}
+CACHE = {"key": None}
+
+
+def tool_batch(name, rect):
+    key = (name, rect)
+    if key not in TOOL_BATCHES:
+        shape = icons.tool_triangles(name)
+        if shape is None:
+            return None
+        points, colors = shape
+        TOOL_BATCHES[key] = colored_batch([((p,), c) for p, c in zip(fit(rect, points), colors)])
+    return TOOL_BATCHES[key]
+
+
+def draw_icons(matrix, found):
+    placeholders = []
+    for kind, name, rect, color in found:
+        if kind == "tool":
+            draw_batch(matrix, tool_batch(name, rect))
+            continue
         texture = icons.texture(name) if kind == "brush" else thumbs.texture(name)
         if texture is not None:
             image(matrix, rect, texture)
         elif kind == "thumb":
-            glyph_shapes.append((fit(square(rect, 0.6), glyphs.triangles("picture")), color))
-    elif kind == "tool":
-        shape = icons.tool_triangles(name)
-        if shape is not None:
-            draw_tool(matrix, rect, shape)
-    elif kind == "glyph":
-        glyph_shapes.append((fit(rect, glyphs.triangles(name)), color))
+            placeholders.append((fit(square(rect, 0.6), glyphs.triangles("picture")), color))
+    colored(matrix, placeholders)
 
 
 def label_rect(item):
@@ -58,42 +70,62 @@ def label_rect(item):
     return item.rect
 
 
+def prepare(data, palette):
+    key = (data["items"], data["hover"], data.get("regions"))
+    if CACHE["key"] == key:
+        return CACHE
+    shapes = [(flat(rect), palette["regions"][name]) for name, rect in data.get("regions", ())]
+    glyph_shapes, found, texts = [], [], []
+    for item in data["items"]:
+        parts, color = widgets.widget(item, data["hover"], palette)
+        shapes += parts
+        color = color or palette["widgets"]["wcol_regular"]["text"]
+        if item.kind == "panelhead":
+            arrow = "down" if item.on else "right"
+            glyph_shapes.append((fit(leading(item.rect), glyphs.triangles(arrow)), color))
+        if item.icon is not None:
+            kind, name = item.icon[0], item.icon[1]
+            if kind == "glyph":
+                tint = widgets.GLYPH_TINT.get(name, color)
+                glyph_shapes.append((fit(icon_rect(item), glyphs.triangles(name)), tint))
+            else:
+                found.append((kind, name, icon_rect(item), color))
+        if item.kind not in ("tool", "glyph", "ptab") and item.label:
+            rect = label_rect(item)
+            height = (rect[3] - rect[1]) * (0.8 if item.kind == "tile" else TEXT_HEIGHT)
+            texts.append((item.label, rect, color, height, widgets.align(item)))
+    tip = next((i for i in data["items"] if i.key == data["hover"]
+                and i.kind in ("tool", "ptab")), None)
+    CACHE.update(key=key, fill=colored_batch(shapes), glyphs=colored_batch(glyph_shapes),
+                 icons=found, texts=texts, tip=tip)
+    return CACHE
+
+
 def draw_panel(data):
     icons.new_frame()
     thumbs.new_frame()
     palette = theme.colors()
     matrix = pose_matrix(data["pose"])
-    shapes = [(flat(rect), palette["regions"][name]) for name, rect in data.get("regions", ())]
-    texts = []
-    for item in data["items"]:
-        parts, color = widgets.widget(item, data["hover"], palette)
-        shapes += parts
-        texts.append((item, color or palette["widgets"]["wcol_regular"]["text"]))
-    colored(matrix, shapes)
-    glyph_shapes = []
-    for item, color in texts:
-        if item.kind == "panelhead":
-            glyph_shapes.append((fit(leading(item.rect), glyphs.triangles(
-                "down" if item.on else "right")), color))
-        if item.icon is not None:
-            draw_icon(matrix, item, color, glyph_shapes)
-    colored(matrix, glyph_shapes)
-    for item, color in texts:
-        if item.kind in ("tool", "glyph") or not item.label:
-            continue
-        rect = label_rect(item)
-        height = (rect[3] - rect[1]) * (0.8 if item.kind == "tile" else TEXT_HEIGHT)
-        text(matrix, item.label, rect, color, height, widgets.align(item))
-    tool = next((i for i in data["items"] if i.key == data["hover"] and i.kind == "tool"), None)
-    if tool is not None:
-        tooltip(matrix, tool, palette)
+    ready = prepare(data, palette)
+    draw_batch(matrix, ready["fill"])
+    draw_batch(matrix, ready["glyphs"])
+    draw_icons(matrix, ready["icons"])
+    for label, rect, color, height, align in ready["texts"]:
+        text(matrix, label, rect, color, height, align)
+    if ready["tip"] is not None:
+        tooltip(matrix, ready["tip"], palette)
 
 
 def tooltip(matrix, item, palette):
     height = TOOLTIP * TEXT_HEIGHT * 1.2
     width = text_width(item.label, height) + 2.0 * TEXT_PAD
     cy = (item.rect[1] + item.rect[3]) / 2.0
-    rect = (item.rect[2] + 0.004, cy - TOOLTIP / 2.0, item.rect[2] + 0.004 + width, cy + TOOLTIP / 2.0)
+    if item.rect[0] > 0.0:
+        rect = (item.rect[0] - 0.004 - width, cy - TOOLTIP / 2.0, item.rect[0] - 0.004,
+                cy + TOOLTIP / 2.0)
+    else:
+        rect = (item.rect[2] + 0.004, cy - TOOLTIP / 2.0, item.rect[2] + 0.004 + width,
+                cy + TOOLTIP / 2.0)
     colored(matrix, [(widgets.rounded(rect, 0.003), palette["regions"]["tooltip"])])
     text(matrix, item.label, rect, WHITE, height)
 

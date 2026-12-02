@@ -4,7 +4,7 @@ import traceback
 from .commands import Commands, register_builtin
 from .edit import EditTool
 from .grab import GrabTool
-from .inputs import Buttons, Frame
+from .inputs import POINTERS, Buttons, Frame
 from .blade import BladeTool
 from .calibrate import Calibration
 from . import shortcuts
@@ -67,7 +67,8 @@ class Session:
         self.tool_state.sync(self.scene.current_mode())
         raw = frame
         frame = self.calibration.apply(raw, self.buttons.is_down)
-        events = self.buttons.update(frame)
+        events = [e for e in self.buttons.update(frame)
+                  if e.button != "trigger" or e.hand in POINTERS]
         for tool in self.tools:
             events = tool.update(frame, events)
         work = self.clock() - start

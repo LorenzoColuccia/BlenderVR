@@ -24,6 +24,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.6.0 (in prova): pannello in stile Blender (intestazione con le modalita', barra degli strumenti, schede, barra di stato, colori del tema), scheda dei modificatori.
 - 0.7.0 (in prova): scheda "Images" con le cartelle del PC e le anteprime; immagini di riferimento messe davanti a te e prese con le mani.
 - 0.8.0 (in prova): menu con il gesto dell'orologio, scheda Settings con i tasti assegnabili e il contorno degli oggetti.
+- 0.9.0 (in prova): schede verticali come le Proprieta', scheda Mask, Remesh nel pannello.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

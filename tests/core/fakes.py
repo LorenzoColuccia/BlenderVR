@@ -107,7 +107,8 @@ class FakeScene(FakeEditMixin):
         if self.edit_object is not None:
             state.update(self.edit_state())
         if self.sculpt_object is not None:
-            state.update(brush=self.brush["name"], strength=self.brush["strength"],
+            state.update(voxel=self.voxel, brush=self.brush["name"],
+                         strength=self.brush["strength"],
                          direction=self.brush["direction"], mirror=tuple(self.brush["mirror"]))
         return state
 

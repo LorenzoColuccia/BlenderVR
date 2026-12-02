@@ -75,15 +75,19 @@ class PanelToolsTests(unittest.TestCase):
 
     def test_panel_is_anchored_to_the_wrist(self):
         self.step(0)
-        first = self.session.view()["panel"]["pose"]
-        turn = mathx.q_from_axis_angle(mathx.q_rotate(self.left.grip[1], (1.0, 0.0, 0.0)), 0.5)
-        self.left = fakes.hand_at(WRIST, rot=mathx.q_mul(turn, self.left.grip[1]))
+        first = self.session.view()["panel"]
+        origin, rot, scale = first["pose"]
+        up = mathx.q_rotate(rot, (0.0, 1.0, 0.0))
+        center = mathx.sub(origin, mathx.mul(up, first["height"] / 2.0))
+        self.assertGreaterEqual(mathx.distance(center, HEAD[0]), 0.5 - 1e-9)
+        right = mathx.q_rotate(rot, (1.0, 0.0, 0.0))
+        self.assertGreater(mathx.dot(mathx.sub(center, WRIST), right), 0.15)
+        normal = mathx.q_rotate(rot, (0.0, 0.0, 1.0))
+        self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], center))), 0.999)
+        self.left = fakes.hand_at(mathx.add(WRIST, (0.0, 0.1, 0.0)), rot=self.left.grip[1])
         self.step(1)
-        second = self.session.view()["panel"]["pose"]
-        self.assertAlmostEqual(mathx.q_angle(first[1], second[1]), 0.5, places=6)
-        offset = mathx.sub(second[0], WRIST)
-        expected = mathx.q_rotate(turn, mathx.sub(first[0], WRIST))
-        self.assertLess(mathx.distance(offset, expected), 1e-9)
+        moved = self.session.view()["panel"]["pose"][0]
+        self.assertGreater(moved[1], origin[1] + 0.05)
 
     def test_expand_shows_catalog_tabs_and_brush_icons(self):
         self.step(0)
@@ -109,9 +113,9 @@ class PanelToolsTests(unittest.TestCase):
         self.step(3, aim)
         view = self.session.view()
         self.assertEqual(view["brushes"], [])
-        self.assertEqual([b["state"] for b in view["blades"]], ["ready", "ready"])
+        self.assertEqual([(b["side"], b["state"]) for b in view["blades"]], [("right", "ready")])
         self.assertEqual(view["sculpt_target"], "Blob")
-        right = view["blades"][1]
+        right = view["blades"][0]
         self.assertEqual(right["side"], "right")
         self.assertLess(mathx.distance(right["normal"], (1.0, 0.0, 0.0)), 1e-9)
         self.assertAlmostEqual(blade.plane(right)[3], mathx.dot(right["normal"], right["origin"]))
@@ -120,7 +124,7 @@ class PanelToolsTests(unittest.TestCase):
         aim.trigger = 1.0
         self.step(4, aim)
         self.assertEqual(self.scene.dabs, [])
-        self.assertEqual(self.session.view()["blades"][1]["state"], "armed")
+        self.assertEqual(self.session.view()["blades"][0]["state"], "armed")
         aim.trigger = 0.0
         self.step(5, aim)
         tool, origin, forward, up = self.scene.lines[0]

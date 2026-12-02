@@ -1,0 +1,41 @@
+import math
+
+from .toolstate import BRUSH
+
+VOXEL_MIN = 0.0005
+VOXEL_MAX = 0.1
+
+
+def voxel_unit(size):
+    size = min(VOXEL_MAX, max(VOXEL_MIN, size))
+    return math.log(size / VOXEL_MIN) / math.log(VOXEL_MAX / VOXEL_MIN)
+
+
+def unit_voxel(unit):
+    return VOXEL_MIN * (VOXEL_MAX / VOXEL_MIN) ** min(1.0, max(0.0, unit))
+
+
+def on_mask(menu, name, item):
+    menu.log.push("mask", 1 if menu.scene.mask_op(name) else 0)
+
+
+def on_mask_brush(menu, name, item):
+    menu.scene.set_brush("Mask")
+    menu.tools.choose(BRUSH)
+
+
+def on_remesh(menu, name, item):
+    done, note = menu.scene.voxel_remesh()
+    menu.tools.note = note
+    menu.log.push("remesh", 1 if done else 0)
+
+
+def slide(menu, key, unit):
+    if key != "voxel":
+        return False
+    menu.scene.set_voxel(unit_voxel(unit))
+    menu.tools.note = None
+    return True
+
+
+HANDLERS = {"maskop": on_mask, "maskbrush": on_mask_brush, "remesh": on_remesh}

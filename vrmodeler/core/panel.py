@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass
 
-WIDTH = 0.32
+WIDTH = 0.34
 ROW = 0.024
 TILE = 0.044
 GAP = 0.003

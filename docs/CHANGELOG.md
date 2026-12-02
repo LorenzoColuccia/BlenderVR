@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.9.0
+Pannello riorganizzato come le Proprieta' di Blender, maschera e remesh, piu' fluidita'.
+
+- Schede verticali con icone sul lato destro del pannello, come le Proprieta' di Blender (nome quando le punti). In alto quelle della modalita' (Brushes e Mask in scultura, Mesh in Edit Mode, Object in modalita' oggetto), sotto, staccate, quelle comuni: Images, Modifiers (chiave inglese), Settings (ingranaggio).
+- Scultura: "Voxel" (grandezza del voxel, da 0,05 mm a 10 cm) e pulsante "Remesh" sempre in alto nel pannello. Se il voxel e' troppo piccolo per l'oggetto (oltre circa 2 milioni di facce) il remesh non parte e lo dice, per non bloccare Blender.
+- Nuova scheda Mask: Mask Brush, Line Mask; Clear, Invert, Fill, Smooth, Sharpen, Grow, Shrink, Contrast + e -; Extract e Slice. Ognuna e' un passo di annulla.
+- Il pannello compare accanto alla mano sinistra (a destra della mano), girato verso di te e ad almeno 50 cm dagli occhi, invece che davanti al viso.
+- La mano sinistra non ha piu' il raggio e il suo grilletto non scolpisce, non taglia e non seleziona (resta il grip per prendere e muovere).
+- Fluidita': la grafica del pannello si costruisce solo quando il pannello cambia e serve a tutti e due gli occhi (prima ogni frame, per ogni occhio); mentre scolpisci la sovrimpressione della maschera non rilegge la mesh a ogni pennellata ma alla fine.
+
 ## 0.8.2
 - Pannello come nella 0.7 (stessa posizione sul polso), ma non compare piu' da solo: si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinistra con il controller destro e premendo il grilletto (quando la punti compare un cerchio e senti una vibrazione). Nuovo pulsante X in alto a destra per chiuderlo.
 - Y sinistro resta sempre il tasto del menu e non compare piu' fra i tasti assegnabili in Settings; "Show menu" tolto dalle azioni.

@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass
 
 from . import brushes, mathx
-from .inputs import HANDS
+from .inputs import POINTERS
 from .toolstate import BRUSH, ToolState
 
 DEFAULT_REACH = 0.5
@@ -79,7 +79,7 @@ class SculptTool:
 
     def aim(self, frame):
         self.tips = {}
-        for side in HANDS:
+        for side in POINTERS:
             hand = frame.hand(side)
             if not hand.active:
                 self.reach.pop(side, None)

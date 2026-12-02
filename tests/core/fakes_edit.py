@@ -12,6 +12,7 @@ class FakeEditMixin:
         self.mods = []
         self.images = []
         self.preferences = {}
+        self.voxel = 0.01
         self.folder = None
 
     def current_mode(self):
@@ -132,3 +133,14 @@ class FakeEditMixin:
 
     def save_preferences(self, data):
         self.preferences = data
+
+    def mask_op(self, name):
+        self.edit_calls.append(("mask", name))
+        return True
+
+    def voxel_remesh(self):
+        self.edit_calls.append(("remesh",))
+        return (self.voxel >= 0.002, None if self.voxel >= 0.002 else "Voxel too small")
+
+    def set_voxel(self, world):
+        self.voxel = world

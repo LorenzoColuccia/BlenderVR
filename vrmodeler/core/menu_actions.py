@@ -1,4 +1,4 @@
-from . import image_actions, mathx, modifiers, settings_actions
+from . import image_actions, mathx, modifiers, sculpt_actions, settings_actions
 from .pages import AXES
 from .panel import unit_radius
 from .toolstate import BRUSH
@@ -120,6 +120,7 @@ HANDLERS = {
 HANDLERS["close"] = lambda menu, name, item: menu.toggle_pin()
 HANDLERS.update(image_actions.HANDLERS)
 HANDLERS.update(settings_actions.HANDLERS)
+HANDLERS.update(sculpt_actions.HANDLERS)
 
 
 def act(menu, item):
@@ -148,6 +149,8 @@ def begin_slide(menu, key):
 
 
 def slide(menu, key, unit):
+    if sculpt_actions.slide(menu, key, unit):
+        return
     if key == "radius":
         menu.sculpt.radius = unit_radius(unit)
     elif key == "strength":

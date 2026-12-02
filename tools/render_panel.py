@@ -19,7 +19,10 @@ MODS = [{"name": "Mirror", "type": "MIRROR", "show": True,
         {"name": "Bevel", "type": "BEVEL", "show": True, "values": {"width": 0.01, "segments": 2}},
         {"name": "Subdivision", "type": "SUBSURF", "show": False, "values": {"levels": 2}}]
 STATES = {
-    "sculpt": {"mode": "SCULPT", "tool": "brush", "brush": "Clay Strips", "radius": 0.04,
+    "mask": {"mode": "SCULPT", "tool": "line_mask", "brush": "Draw", "radius": 0.04,
+             "strength": 0.6, "direction": "ADD", "mirror": (False, False, False), "voxel": 0.005,
+             "page": "Mask", "object": "Head", "fps": 72.0},
+    "sculpt": {"mode": "SCULPT", "tool": "brush", "brush": "Clay Strips", "radius": 0.04, "voxel": 0.005,
                "strength": 0.6, "direction": "ADD", "mirror": (True, False, False),
                "page": "Brushes", "object": "Head", "fps": 72.0},
     "sculpt_all": {"mode": "SCULPT", "tool": "line_project", "brush": "Draw", "radius": 0.04,

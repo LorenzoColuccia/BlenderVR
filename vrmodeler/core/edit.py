@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from . import mathx
-from .inputs import HANDS
+from .inputs import POINTERS
 from .toolstate import EDIT_TOOLS
 
 DRAG_TOOLS = ("move", "extrude", "inset", "bevel")
@@ -36,7 +36,7 @@ class EditTool:
             self.interrupt()
             self.hover.clear()
             return events
-        for side in HANDS:
+        for side in POINTERS:
             hand = frame.hand(side)
             busy = self.drag is not None and self.drag.side == side
             if hand.active and not busy:

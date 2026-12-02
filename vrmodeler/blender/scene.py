@@ -1,7 +1,7 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import icons, line_tools, steps, surface
+from . import icons, line_tools, mask_ops, steps, surface
 from .brush_settings import BrushSettings
 from .scene_images import ImageScene
 from .scene_modeling import ModelingScene
@@ -41,6 +41,9 @@ class BlenderScene(ModelingScene, ImageScene):
         state = self.settings.state()
         if state.get("mode") == "EDIT":
             state.update(self.edit.state())
+        target = mask_ops.sculpt_object()
+        if target is not None:
+            state["voxel"] = mask_ops.voxel_size(target)
         return state
 
     def set_brush(self, name):

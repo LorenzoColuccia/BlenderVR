@@ -86,8 +86,13 @@ class MenuTests(unittest.TestCase):
         normal = mathx.q_rotate(data["pose"][1], (0.0, 0.0, 1.0))
         self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], WRIST))), 0.89)
         self.step(3, left, pointer_at(WRIST))
-        self.assertIsNone(self.session.view()["ball"])
-        self.click(4, "close", left)
+        self.assertIsNotNone(self.session.view()["ball"])
+        self.step(4, left, pointer_at(WRIST, trigger=1.0))
+        self.assertIsNone(self.session.view()["panel"])
+        self.step(5, left, pointer_at(WRIST))
+        self.step(6, left, pointer_at(WRIST, trigger=1.0))
+        self.step(7, left)
+        self.click(8, "close", left)
         self.assertIsNone(self.session.view()["panel"])
         self.assertFalse(self.session.menu.pinned)
 
@@ -109,7 +114,9 @@ class MenuTests(unittest.TestCase):
     def test_trigger_away_from_panel_still_sculpts(self):
         left = palm_toward(HEAD[0])
         self.step(0, left)
-        self.step(1, left, pointer_at((0.0, 2.0, 1.0), trigger=1.0))
+        start = (-0.4, -0.4, 1.3)
+        aim = mathx.normalize(mathx.sub((0.0, 2.0, 1.0), start))
+        self.step(1, left, fakes.hand_at(start, rot=mathx.q_look(aim), trigger=1.0))
         self.assertEqual(len(self.scene.dabs), 1)
 
     def test_radius_slider_follows_the_pointer(self):
