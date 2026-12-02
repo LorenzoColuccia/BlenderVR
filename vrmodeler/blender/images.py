@@ -66,11 +66,6 @@ def ray(obj, origin, direction):
     return (obj.matrix_world @ hit - Vector(origin)).length
 
 
-def visible(layer=None):
-    layer = layer or bpy.context.view_layer
-    return [o for o in layer.objects if is_image(o) and o.visible_get(view_layer=layer)]
-
-
 def add_image(path, location, rotation, size):
     try:
         image = bpy.data.images.load(path, check_existing=True)

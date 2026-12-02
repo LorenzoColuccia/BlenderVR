@@ -1,7 +1,7 @@
-import bpy
 from mathutils import Vector
 
 from . import images
+from .index import INDEX
 
 
 class ImageScene:
@@ -16,9 +16,7 @@ class ImageScene:
 
     def nearest_image(self, point, radius):
         best = None
-        for obj in images.visible():
-            if obj.hide_select:
-                continue
+        for obj in INDEX.shortlist(point, radius, only_images=True):
             gap = images.distance(obj, point)
             if gap <= radius and (best is None or gap < best[0]):
                 best = (gap, obj.name)
@@ -26,7 +24,7 @@ class ImageScene:
 
     def image_hit(self, origin, direction, limit):
         best = None
-        for obj in images.visible():
+        for obj in INDEX.pictures():
             if obj.hide_select:
                 continue
             found = images.ray(obj, origin, direction)
@@ -48,6 +46,3 @@ class ImageScene:
 
     def image_box(self, obj):
         return images.box(obj) if images.is_image(obj) else None
-
-    def image_objects(self):
-        return [o.name for o in images.visible(bpy.context.view_layer)]

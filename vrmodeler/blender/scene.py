@@ -3,6 +3,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 from . import icons, line_tools, mask_ops, steps, surface
 from .brush_settings import BrushSettings
+from .index import INDEX
 from .scene_images import ImageScene
 from .scene_modeling import ModelingScene
 from .sculpt_bridge import SculptBridge
@@ -77,11 +78,6 @@ class BlenderScene(ModelingScene, ImageScene):
     def close(self):
         self.bridge.close()
 
-    def candidates(self):
-        layer = bpy.context.view_layer
-        return [o for o in layer.objects
-                if not o.hide_select and o.visible_get(view_layer=layer)]
-
     def get_pose(self, name):
         loc, rot, _ = bpy.data.objects[name].matrix_world.decompose()
         return (tuple(loc), tuple(rot))
@@ -112,7 +108,7 @@ class BlenderScene(ModelingScene, ImageScene):
     def nearest(self, point, radius):
         point = Vector(point)
         best = None
-        for obj in self.candidates():
+        for obj in INDEX.shortlist(point, radius):
             image = self.image_gap(obj, point)
             gap = box_distance(obj, point) if image is None else image
             if gap <= radius and (best is None or gap < best[0]):
@@ -131,21 +127,20 @@ class BlenderScene(ModelingScene, ImageScene):
         return self.pick_with_images(origin, direction, limit, mesh_hit)
 
     def selected(self):
-        layer = bpy.context.view_layer
-        return [o.name for o in layer.objects if o.select_get()]
+        return [o.name for o in bpy.context.view_layer.objects.selected if o is not None]
 
     def select_only(self, name):
         layer = bpy.context.view_layer
-        for obj in layer.objects:
-            if obj.select_get():
+        for obj in list(layer.objects.selected):
+            if obj is not None:
                 obj.select_set(False)
         target = bpy.data.objects[name]
         target.select_set(True)
         layer.objects.active = target
 
     def deselect_all(self):
-        for obj in bpy.context.view_layer.objects:
-            if obj.select_get():
+        for obj in list(bpy.context.view_layer.objects.selected):
+            if obj is not None:
                 obj.select_set(False)
 
     def box(self, name):
