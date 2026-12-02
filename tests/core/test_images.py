@@ -1,6 +1,8 @@
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 import fakes
 from test_interface import UiSession
@@ -68,6 +70,37 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual([label for label, _ in found], ["Home", "Pictures", "C:"])
         self.assertTrue(files.short("x" * 80).startswith("..."))
 
+    def test_online_only_files_are_recognized_from_the_windows_attributes(self):
+        local = SimpleNamespace(st_file_attributes=0x20, st_size=10)
+        offline = SimpleNamespace(st_file_attributes=files.OFFLINE | 0x20, st_size=10)
+        recall = SimpleNamespace(st_file_attributes=files.RECALL_ON_DATA_ACCESS, st_size=10)
+        on_open = SimpleNamespace(st_file_attributes=files.RECALL_ON_OPEN, st_size=10)
+        plain = SimpleNamespace(st_size=10)
+        self.assertEqual([files.online_only(i) for i in (local, offline, recall, on_open, plain)],
+                         [False, True, True, True, False])
+        self.assertTrue(files.online_only_path("x", stat=lambda path: recall))
+        self.assertFalse(files.online_only_path("x", stat=lambda path: local))
+
+        def missing(path):
+            raise FileNotFoundError(path)
+
+        self.assertFalse(files.online_only_path("x", stat=missing))
+        self.assertTrue(files.thumbnail_allowed(local))
+        self.assertFalse(files.thumbnail_allowed(recall))
+        huge = SimpleNamespace(st_file_attributes=0x20, st_size=files.MAX_THUMBNAIL_BYTES + 1)
+        self.assertFalse(files.thumbnail_allowed(huge))
+        edge = SimpleNamespace(st_file_attributes=0x20, st_size=files.MAX_THUMBNAIL_BYTES)
+        self.assertTrue(files.thumbnail_allowed(edge))
+
+    def test_notice_is_cleared_by_every_navigation(self):
+        browser = files.Browser(self.root, home=self.root, places=[])
+        for action in (lambda: browser.turn(1), lambda: browser.set_sort("newest"),
+                       lambda: browser.open(self.root), browser.up):
+            browser.notice = files.ONLINE_NOTICE
+            self.assertEqual(browser.view()["notice"], files.ONLINE_NOTICE)
+            action()
+            self.assertEqual(browser.view()["notice"], "")
+
     def test_facing_pose_looks_back_at_the_head(self):
         head = (HEAD[0], mathx.q_look((0.0, 1.0, 0.0)))
         location, rotation = facing(head, 0.5)
@@ -112,6 +145,19 @@ class ImagePageTests(UiSession):
         self.session.menu.files = None
         self.step()
         self.assertEqual(self.session.menu.browser().sort, "newest")
+
+
+    def test_online_only_image_is_not_added_and_says_why(self):
+        self.step()
+        self.click("ptab:Images")
+        self.click("file:0")
+        with mock.patch.object(files, "online_only_path", return_value=True):
+            self.click("file:0")
+        self.assertEqual(self.scene.images, [])
+        self.assertEqual(self.items()["pageinfo"].label, files.ONLINE_NOTICE)
+        self.click("file:0")
+        self.assertEqual(len(self.scene.images), 1)
+        self.assertTrue(self.items()["pageinfo"].label.startswith("Page"))
 
 
 class ImageGrabTests(unittest.TestCase):
