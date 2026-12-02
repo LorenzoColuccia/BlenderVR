@@ -1,4 +1,5 @@
 import datetime
+import json
 import os
 
 import bpy
@@ -18,6 +19,31 @@ def recordings_dir():
             path = os.path.join(bpy.utils.user_resource("CONFIG"), "vrmodeler", "recordings")
     os.makedirs(path, exist_ok=True)
     return path
+
+
+def user_file(name):
+    try:
+        folder = bpy.utils.extension_path_user(ROOT, create=True)
+    except ValueError:
+        folder = os.path.join(bpy.utils.user_resource("CONFIG"), "vrmodeler")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, name)
+
+
+def load_json(name):
+    try:
+        with open(user_file(name), encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_json(name, data):
+    path = user_file(name)
+    temp = path + ".tmp"
+    with open(temp, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=1)
+    os.replace(temp, path)
 
 
 def new_recording_path(kind):

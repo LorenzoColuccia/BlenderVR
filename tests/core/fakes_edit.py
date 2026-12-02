@@ -11,6 +11,7 @@ class FakeEditMixin:
         self.added = []
         self.mods = []
         self.images = []
+        self.preferences = {}
         self.folder = None
 
     def current_mode(self):
@@ -125,3 +126,9 @@ class FakeEditMixin:
             if gap <= radius and (best is None or gap < best[0]):
                 best = (gap, name)
         return None if best is None else best[1]
+
+    def load_preferences(self):
+        return dict(self.preferences)
+
+    def save_preferences(self, data):
+        self.preferences = data

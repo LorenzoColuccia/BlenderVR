@@ -57,7 +57,28 @@ class VRMODELER_OT_redo(bpy.types.Operator):
         return {"FINISHED"}
 
 
-CLASSES = (VRMODELER_OT_undo, VRMODELER_OT_redo)
+class VRMODELER_OT_shortcut(bpy.types.Operator):
+    bl_idname = "vrmodeler.shortcut"
+    bl_label = "VR Shortcut"
+    bl_description = "Run the undo or redo assigned to this controller button"
+
+    def invoke(self, context, event):
+        xr = getattr(event, "xr", None)
+        current = runtime.current()
+        if xr is None or current is None:
+            return {"CANCELLED"}
+        hand = "left" if xr.user_path == LEFT else "right"
+        action = current.session.shortcuts.resolve(hand, xr.action)
+        if action == "undo":
+            run("undo", bpy.ops.ed.undo)
+        elif action == "redo":
+            run("redo", bpy.ops.ed.redo)
+        else:
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+CLASSES = (VRMODELER_OT_undo, VRMODELER_OT_redo, VRMODELER_OT_shortcut)
 
 
 def register():

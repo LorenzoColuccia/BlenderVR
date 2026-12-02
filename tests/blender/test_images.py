@@ -76,3 +76,25 @@ class ImageObjectTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PreferencesAndDeleteTests(unittest.TestCase):
+    def test_preferences_round_trip_and_delete(self):
+        from vrmodeler.blender import paths
+        cube = bl.reset_scene()
+        scene = BlenderScene()
+        with tempfile.TemporaryDirectory() as folder:
+            saved = paths.user_file
+            paths.user_file = lambda name: os.path.join(folder, name)
+            try:
+                self.assertEqual(scene.load_preferences(), {})
+                scene.save_preferences({"outline": "box", "shortcuts": {"right:a": "delete"}})
+                self.assertEqual(scene.load_preferences()["outline"], "box")
+            finally:
+                paths.user_file = saved
+        bpy.ops.object.select_all(action="DESELECT")
+        cube.select_set(True)
+        bpy.context.view_layer.objects.active = cube
+        name = cube.name
+        self.assertTrue(scene.object_op("delete"))
+        self.assertNotIn(name, bpy.data.objects)

@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.8.0
+Correzioni dalla prova nel visore del 2026-12-02 e comandi personalizzabili.
+
+- Corretto: ridimensionare un oggetto con due mani funzionava solo a volte. Nella registrazione il grip sinistro del controller resta a circa 0,41 anche a mano aperta (il destro a 0), quindi dopo la prima stretta restava "premuto" e la stretta successiva non veniva vista. Ora il punto di riposo di ogni grip si misura da solo.
+- Il menu sul polso compare solo con il gesto dell'orologio: dorso della mano sinistra verso gli occhi e sguardo sul polso, per un quinto di secondo. Compare sopra il polso, girato verso di te. La scritta di stato vicino alla mano e' spenta (si riaccende in Settings).
+- Eliminare: pulsante "Delete" nella scheda Object (oggetti selezionati, immagini comprese) e azione "Delete" assegnabile a un tasto (in Edit Mode cancella vertici, spigoli o facce).
+- Contorno degli oggetti: al posto della gabbia intera solo gli angoli; in Settings si sceglie Corners, Box oppure Off.
+- Nuova scheda "Settings": a ogni tasto (A, B, X, Y, click delle levette) si assegna un'azione dalla lista, oppure "Assign by pressing a button": scegli l'azione e premi il tasto che preferisci. Azioni: Undo, Redo, Show menu, Reset view, Object/Sculpt/Edit Mode, Next tool, Delete, Duplicate, Brush direction, Mirror X. Le scelte restano salvate.
+- Cambiando modalita' resti nella stessa scheda (Images, Modifiers, Settings) se esiste anche li'.
+
 ## 0.7.0
 Immagini di riferimento scelte dal visore.
 

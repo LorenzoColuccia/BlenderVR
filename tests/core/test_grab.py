@@ -112,7 +112,7 @@ class GrabTests(unittest.TestCase):
         self.step(2, hand)
         self.assertEqual(self.session.grab.view()["held"], {})
         self.assertEqual(self.scene.get_pose("Cube")[0], (7.0, 7.0, 7.0))
-        self.assertEqual(self.session.undo_watch.seen, 1)
+        self.assertEqual(self.session.shortcuts.seen, 1)
         self.step(3, fakes.hand_at((4.0, 0.0, 0.95)))
         self.assertEqual(self.scene.undo_steps, ["VR Select"])
 

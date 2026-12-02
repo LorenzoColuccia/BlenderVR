@@ -6,8 +6,9 @@ from vrmodeler.core.inputs import Frame
 from vrmodeler.core.session import Session
 from vrmodeler.core.undolog import Entry
 
-HEAD = ((0.0, -0.5, 1.5), mathx.IDENTITY_Q)
 WRIST = (0.0, 0.0, 1.2)
+HEAD = ((0.0, -0.5, 1.5), mathx.q_look(mathx.normalize(mathx.sub(WRIST, (0.0, -0.5, 1.5)))))
+BACK = (-1.0, 0.0, 0.0)
 
 
 def palm_toward(target, amount=1.0):
@@ -15,11 +16,11 @@ def palm_toward(target, amount=1.0):
     away = mathx.normalize(mathx.cross(to_target, (1.0, 0.0, 0.0)))
     direction = mathx.normalize(mathx.add(mathx.mul(to_target, amount),
                                           mathx.mul(away, (1.0 - amount * amount) ** 0.5)))
-    return fakes.hand_at(WRIST, rot=mathx.q_between((1.0, 0.0, 0.0), direction))
+    return fakes.hand_at(WRIST, rot=mathx.q_between(BACK, direction))
 
 
 def palm_away():
-    return fakes.hand_at(WRIST, rot=mathx.q_between((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)))
+    return fakes.hand_at(WRIST, rot=mathx.q_between(BACK, (0.0, 1.0, 0.0)))
 
 
 def pointer_at(target, trigger=0.0):
@@ -35,6 +36,7 @@ class MenuTests(unittest.TestCase):
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
         self.session = Session(self.scene)
+        fakes.instant_wrist(self)
 
     def step(self, t, left=None, right=None):
         frame = Frame(t=t, head=HEAD, left=left or fakes.Hand(), right=right or fakes.Hand())
@@ -63,7 +65,7 @@ class MenuTests(unittest.TestCase):
         hand.b = 1.0
         self.step(1, hand)
         self.assertIsNotNone(self.session.view()["panel"])
-        self.assertEqual(self.session.undo_watch.seen, 0)
+        self.assertEqual(self.session.shortcuts.seen, 0)
         hand.b = 0.0
         self.step(2, hand)
         hand.b = 1.0
@@ -146,6 +148,9 @@ class MenuTests(unittest.TestCase):
 
     def test_badge_in_sculpt_mode_when_panel_is_closed(self):
         self.step(0, palm_away())
+        self.assertIsNone(self.session.view()["badge"])
+        self.session.menu.show_status = True
+        self.step(1, palm_away())
         badge = self.session.view()["badge"]
         self.assertTrue(badge["text"].endswith("Blob  |  Draw 5.0 cm"))
         self.assertGreater(badge["pose"][0][2], WRIST[2])

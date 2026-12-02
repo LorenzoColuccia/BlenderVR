@@ -24,6 +24,7 @@ class UiSession(unittest.TestCase):
         self.scene.add("Blob", (0.0, 2.0, 1.0), radius=0.5)
         self.scene.selection = ["Blob"]
         self.session = Session(self.scene)
+        fakes.instant_wrist(self)
         self.left = palm_toward(HEAD[0])
         self.head = (HEAD[0], mathx.q_look((0.0, 1.0, 0.0)))
         self.t = 0

@@ -59,13 +59,15 @@ class NavigationTool:
                 else:
                     self.anchors.pop(event.hand, None)
                 self.reanchor(frame)
-            elif event.button == "stick_click" and event.pressed:
-                self.navigator.set(self.home)
-                self.anchors.clear()
-                self.pulse(event.hand, 0.5)
             else:
                 rest.append(event)
         return rest
+
+    def go_home(self, side):
+        if self.available():
+            self.navigator.set(self.home)
+            self.anchors.clear()
+            self.pulse(side, 0.5)
 
     def one_hand_delta(self, side, frame, scale, dt):
         anchor = self.anchors[side]

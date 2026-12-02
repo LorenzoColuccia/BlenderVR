@@ -54,6 +54,7 @@ class PanelToolsTests(unittest.TestCase):
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
         self.session = Session(self.scene)
+        fakes.instant_wrist(self)
         self.left = palm_toward(HEAD[0])
 
     def step(self, t, right=None):

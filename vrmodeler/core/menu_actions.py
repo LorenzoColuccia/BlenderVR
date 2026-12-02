@@ -1,4 +1,4 @@
-from . import image_actions, mathx, modifiers
+from . import image_actions, mathx, modifiers, settings_actions
 from .pages import AXES
 from .panel import unit_radius
 from .toolstate import BRUSH
@@ -118,6 +118,7 @@ HANDLERS = {
     "mset": on_mset,
 }
 HANDLERS.update(image_actions.HANDLERS)
+HANDLERS.update(settings_actions.HANDLERS)
 
 
 def act(menu, item):

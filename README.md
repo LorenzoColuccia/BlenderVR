@@ -50,6 +50,11 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Object: aggiunge primitive davanti a te (20 cm), Shade Smooth/Flat, Duplicate, Apply Scale.
 - Modifiers: occhio, triangolo per aprire i parametri, su/giu', applica, elimina; "Add Modifier" per Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate.
 
+### Menu e tasti (0.8.0)
+- Il menu compare quando giri il polso sinistro come per guardare l'orologio e lo guardi. Y sinistro lo tiene aperto.
+- Scheda Settings: a ogni tasto (A, B, X, Y, click delle levette) assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, Y menu, levette vista iniziale. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
+- Delete nella scheda Object elimina gli oggetti selezionati.
+
 ### Immagini di riferimento (0.7.0)
 Scheda "Images" del menu sul polso: luoghi in alto (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi), freccia per salire, cartelle e anteprime delle immagini, frecce in basso per le pagine. Tocca una cartella per entrarci, un'immagine per metterla davanti a te (30 cm). Poi la prendi con il grip come gli altri oggetti (anche mentre scolpisci o in Edit Mode) e la scali con due mani.
 

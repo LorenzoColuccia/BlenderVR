@@ -1,13 +1,11 @@
-from . import frame_layout, mathx, menu_actions, pages, panel
+from . import frame_layout, mathx, menu_actions, pages, panel, settings_actions
 from .files import Browser
 from .toolstate import MODE_TABS, ToolState
-from .wrist import anchored, billboard, facing
+from .wrist import WatchGesture, billboard, watch_pose
 
 MENU_HAND = "left"
 POINTER_HAND = "right"
 MENU_BUTTON = "b"
-SHOW_FACING = 0.7
-HIDE_FACING = 0.45
 BADGE_LIFT = 0.06
 SQUEEZE_BLOCK = 0.5
 
@@ -22,6 +20,9 @@ class MenuTool:
         self.fps = fps or (lambda: 0.0)
         self.pinned = False
         self.gesture = False
+        self.watch = WatchGesture()
+        self.show_status = False
+        self.shortcuts = None
         self.pose = None
         self.items = []
         self.regions = ()
@@ -40,20 +41,15 @@ class MenuTool:
         self.badge = None
 
     def update(self, frame, events):
-        rest = []
-        for event in events:
-            if event.hand == MENU_HAND and event.button == MENU_BUTTON:
-                if event.pressed:
-                    self.pinned = not self.pinned
-                continue
-            rest.append(event)
+        rest = list(events)
         self.head = frame.head
         self.scale = frame.scale()
         hand = frame.hand(MENU_HAND)
-        self.gesture = self.wrist_turned(hand, frame.head)
+        self.gesture = self.watch.update(hand, frame.head, frame.t,
+                                         hand.squeeze >= SQUEEZE_BLOCK)
         if not hand.active or not (self.pinned or self.gesture):
             self.close()
-            self.badge = self.make_badge(frame) if hand.active else None
+            self.badge = self.make_badge(frame) if hand.active and self.show_status else None
             return rest
         self.badge = None
         self.last_state = self.state()
@@ -75,10 +71,8 @@ class MenuTool:
             self.slide()
         return out
 
-    def wrist_turned(self, hand, head):
-        if not hand.active or hand.squeeze >= SQUEEZE_BLOCK:
-            return False
-        return facing(hand, head) > (HIDE_FACING if self.gesture else SHOW_FACING)
+    def toggle_pin(self):
+        self.pinned = not self.pinned
 
     def browser(self):
         if self.files is None:
@@ -95,6 +89,8 @@ class MenuTool:
                      adding=tools.adding, open_mod=tools.open_mod)
         if mode == "SCULPT" and state["page"] == "Brushes":
             state["catalog"] = self.scene.brush_catalog()
+        if state["page"] == "Settings" and self.shortcuts is not None:
+            state["settings"] = settings_actions.state(self)
         if state["page"] == "Images":
             state["files"] = self.browser().view()
         if state["page"] == "Modifiers" and state.get("can_edit"):
@@ -103,7 +99,7 @@ class MenuTool:
         return state
 
     def place(self, frame):
-        self.pose = anchored(frame.hand(MENU_HAND).grip, self.height, frame.scale())
+        self.pose = watch_pose(frame.hand(MENU_HAND).grip, frame.head, self.height, frame.scale())
 
     def aim(self, frame):
         origin, rot, scale = self.pose

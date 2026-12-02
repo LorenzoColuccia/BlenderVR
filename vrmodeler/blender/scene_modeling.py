@@ -1,9 +1,10 @@
 import bpy
 
-from . import edit_overlay, object_ops, steps, surface
+from . import edit_overlay, object_ops, paths, steps, surface
 from .edit_bridge import EditBridge, edit_object
 from .modifier_bridge import ModifierBridge
 
+PREFERENCES = "preferences.json"
 TOGGLE = {"OBJECT": "Toggle Object Mode", "SCULPT": "Toggle Sculpt Mode",
           "EDIT": "Toggle Edit Mode"}
 
@@ -17,6 +18,15 @@ class ModelingScene:
     def setup_modeling(self):
         self.edit = EditBridge()
         self.mods = ModifierBridge()
+
+    def load_preferences(self):
+        return paths.load_json(PREFERENCES)
+
+    def save_preferences(self, data):
+        try:
+            paths.save_json(PREFERENCES, data)
+        except OSError:
+            pass
 
     def current_mode(self):
         obj = bpy.context.view_layer.objects.active

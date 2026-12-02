@@ -49,10 +49,21 @@ def hand_lines(hand, scale=1.0):
     return coords
 
 
+CORNER = 0.25
+
+
 def box_lines(corners):
     coords = []
     for a, b in BOX_EDGES:
         coords += [corners[a], corners[b]]
+    return coords
+
+
+def corner_lines(corners):
+    coords = []
+    for a, b in BOX_EDGES:
+        pa, pb = corners[a], corners[b]
+        coords += [pa, mathx.lerp(pa, pb, CORNER), pb, mathx.lerp(pb, pa, CORNER)]
     return coords
 
 
@@ -106,9 +117,11 @@ def segments(view):
         hand = frame.hand(side)
         if hand.active:
             out.append((COLORS[hand_state(view, side)], hand_lines(hand, frame.scale()), True))
+    outline = view.get("outline", "corners")
     for state, corners in view.get("boxes", ()):
-        if corners:
-            out.append((COLORS[state], box_lines(corners), True))
+        if corners and outline != "off":
+            lines = box_lines(corners) if outline == "box" else corner_lines(corners)
+            out.append((COLORS[state], lines, True))
     for shape in view.get("blades", ()):
         out.append((COLORS["blade_" + shape["state"]], blade_lines(shape), True))
     for brush in view.get("brushes", ()):

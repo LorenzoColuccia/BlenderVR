@@ -166,3 +166,10 @@ def hand_at(loc, rot=mathx.IDENTITY_Q, squeeze=0.0, trigger=0.0, aim=None, stick
 
 def frame(t, right=None, left=None):
     return Frame(t=t, right=right or Hand(), left=left or Hand())
+
+
+def instant_wrist(test):
+    from vrmodeler.core import wrist
+    saved = (wrist.DWELL, wrist.GRACE)
+    wrist.DWELL = wrist.GRACE = 0.0
+    test.addCleanup(lambda: setattr(wrist, "DWELL", saved[0]) or setattr(wrist, "GRACE", saved[1]))
