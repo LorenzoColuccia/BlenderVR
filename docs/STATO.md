@@ -63,8 +63,10 @@ Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 
 - 0.9.0 [test]: 142 test del nucleo e 44 con Blender 5.2 come modulo (schede, pagina Mask, remesh con stima e rifiuto, mano sinistra senza grilletto, posizione del pannello). Pannelli disegnati fuori schermo. Disegno del pannello misurato prima e dopo la cache (D30).
 
+- 0.9.0, verifica nel Blender dell'utente (con permesso, 2026-12-02, commit 5a53106 scaricato da GitHub in una cartella temporanea, scena temporanea "VRM Test 090", poi tolta; la scena dell'utente si chiama "VRM Check" e non e' stata toccata, il Cone e' rimasto in scultura): Fill, Invert, Smooth, Sharpen, Grow, Shrink, Contrast +/-, Clear tutte riuscite (0,1-0,3 ms su una sfera); dopo Fill la maschera vale 1. Voxel Remesh a 1 cm su una sfera di 30 cm: 4.446 facce in 11 ms; voxel 0,1 mm rifiutato ("about 28.0M faces"). Extract e Slice creano il nuovo oggetto e, come in Blender, lasciano attivo il pezzo nuovo in modalita' oggetto (Slice con maschera piena svuota l'originale). Pannello con le schede disegnato sulla RTX 4070 SUPER: 0,2 ms per disegno con la cache (3,6 ms la prima volta).
+
 ## Non ancora provato
-- 0.9.0: operazioni della maschera, Extract, Slice e Voxel Remesh non provati da nessuna parte (vanno in crash nel Blender come modulo dei test): da provare nel Blender vero prima del visore.
+- 0.9.0 nel visore: tutto (`docs/PROVE.md`).
 - 0.8.0 nel visore: tutto (`docs/PROVE.md`); l'operatore dei tasti riceve `event.xr.action` solo nella sessione VR vera.
 - 0.7.0 nel visore e su Windows: tutto (`docs/PROVE.md`), in particolare luoghi e dischi veri, tempo delle anteprime, immagini nel visore.
 - 0.6.0 nel visore e nel Blender dell'utente: tutto (`docs/PROVE.md`). In particolare: passi di annulla dopo cambio di modalita' e nelle operazioni della Edit Mode (in background Blender non ha la cronologia), sovrimpressione della Edit Mode nel visore, prestazioni.

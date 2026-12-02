@@ -7,6 +7,6 @@ Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
 3. Schede a destra: le icone si riconoscono? Puntandole compare il nome? Brushes e Mask in alto; Images, Modifiers, Settings piu' in basso.
 4. Remesh: scegli un "Voxel" e premi "Remesh". Funziona? A lo annulla? Con un voxel molto piccolo compare il messaggio "Voxel too small" invece di bloccarsi?
 5. Scheda Mask: Mask Brush e Line Mask; poi Clear, Invert, Fill, Smooth, Sharpen, Grow, Shrink, Contrast + e -: la maschera cambia e si vede nel visore? A annulla una alla volta?
-6. Extract e Slice con una maschera: creano il nuovo pezzo?
+6. Extract e Slice con una maschera: creano il nuovo pezzo? (Come in Blender, dopo ti trovi in modalita' oggetto con il pezzo nuovo selezionato.)
 7. Fluidita': scolpisci su una mesh densa con e senza il pannello aperto e con una maschera presente. Va meglio di prima? Quanti fps vedi in basso nel pannello?
 8. Durante una pennellata con la maschera presente: la maschera nel visore si aggiorna alla fine del tratto (prima si aggiornava durante): ti va bene cosi'?
