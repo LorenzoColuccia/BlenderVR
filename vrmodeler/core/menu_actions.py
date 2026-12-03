@@ -1,4 +1,5 @@
 from . import (
+    boolean_actions,
     collection_actions,
     image_actions,
     lens_actions,
@@ -117,6 +118,7 @@ HANDLERS = {
     "op": on_edit("op"),
     "add": on_add,
     "obj": lambda menu, name, item: object_step(menu, menu.scene.object_op(name), item.label),
+    "bool": lambda menu, name, item: boolean_actions.run(menu.scene, menu.log, menu.tools, name),
     "madd": on_madd,
     "mcancel": lambda menu, name, item: setattr(menu.tools, "adding", False),
     "mopen": on_mopen,

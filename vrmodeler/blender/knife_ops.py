@@ -3,9 +3,8 @@ import numpy as np
 from mathutils import Vector
 
 from ..core import knife
-from . import mask_ops, shape_ops
+from . import boolean_ops, mask_ops, shape_ops
 
-MODIFIER = "VRM Knife"
 MARGIN = 1e-4
 MAX_FACES = mask_ops.MAX_FACES
 
@@ -53,22 +52,6 @@ def twin(obj):
     return piece
 
 
-def inside(piece, tool):
-    others = [(mod, mod.show_viewport) for mod in piece.modifiers]
-    for mod, _ in others:
-        mod.show_viewport = False
-    mod = piece.modifiers.new(MODIFIER, "BOOLEAN")
-    mod.operation, mod.operand_type, mod.object, mod.solver = "INTERSECT", "OBJECT", tool, "MANIFOLD"
-    try:
-        bpy.context.view_layer.update()
-        depsgraph = bpy.context.evaluated_depsgraph_get()
-        return bpy.data.meshes.new_from_object(piece.evaluated_get(depsgraph), depsgraph=depsgraph)
-    finally:
-        piece.modifiers.remove(mod)
-        for other, shown in others:
-            other.show_viewport = shown
-
-
 def discard_piece(piece):
     mesh = piece.data
     bpy.data.objects.remove(piece, do_unlink=True)
@@ -81,7 +64,7 @@ def slice_object(obj, cutter):
     tool = shape_ops.helper(cutter)
     piece = twin(obj)
     try:
-        mesh = inside(piece, tool)
+        mesh = boolean_ops.mesh_of(piece, tool, "INTERSECT")
     finally:
         shape_ops.discard(piece, tool)
     cut = volume(mesh)

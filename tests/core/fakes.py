@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from fakes_collections import FakeCollectionMixin
 from fakes_edit import FakeEditMixin
 from fakes_look import FakeLookMixin
+from fakes_modeling import FakeModelingMixin
 from fakes_nav import FakeNavigator, Rig
 from vrmodeler.core import mathx
 from vrmodeler.core.inputs import Frame, Hand
@@ -14,11 +15,12 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
            (1, -1, -1), (1, -1, 1), (1, 1, 1), (1, 1, -1))
 
 
-class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin):
+class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingMixin):
     def __init__(self):
         self.setup_edit()
         self.setup_look()
         self.setup_collections()
+        self.setup_modeling()
         self.objects = {}
         self.undo_steps = []
         self.selection = []
@@ -38,8 +40,6 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin):
         self.lines = []
         self.shapes = []
         self.shape_result = (True, None, 1)
-        self.knives = []
-        self.knife_result = (True, None, 2)
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -140,10 +140,6 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin):
     def shape_apply(self, shape, sign):
         self.shapes.append((shape, sign))
         return self.shape_result
-
-    def knife_cut(self, points, hint, scale):
-        self.knives.append((points, hint, scale))
-        return self.knife_result
 
     def set_brush(self, name):
         self.panel_calls.append(("brush", name))
