@@ -1,9 +1,13 @@
+from vrmodeler.core import array_spec
+
+
 class FakeModelingMixin:
     def setup_modeling(self):
         self.knives = []
         self.knife_result = (True, None, 2)
         self.booleans = []
         self.boolean_result = (True, "Bool +: A with B")
+        self.setup_array()
 
     def knife_cut(self, points, hint, scale):
         self.knives.append((points, hint, scale))
@@ -12,3 +16,34 @@ class FakeModelingMixin:
     def boolean(self, operation):
         self.booleans.append(operation)
         return self.boolean_result
+
+    def setup_array(self):
+        self.array = None
+        self.array_calls = []
+        self.array_result = (True, "Array Linear: 3 copies")
+
+    def array_state(self):
+        return None if self.array is None else dict(self.array)
+
+    def array_start(self, mode):
+        self.array_calls.append(("start", mode))
+        if self.array_result[0]:
+            self.array = dict(array_spec.clean(self.array or {}), mode=mode, size=0.5)
+        return self.array_result
+
+    def array_set(self, prop, value):
+        self.array_calls.append(("set", prop, value))
+        if self.array is None:
+            return False, "Start an array first"
+        self.array[prop] = value
+        return True, None
+
+    def array_apply(self):
+        self.array_calls.append(("apply",))
+        self.array = None
+        return True, "Array applied"
+
+    def array_remove(self):
+        self.array_calls.append(("remove",))
+        self.array = None
+        return True, "Array removed"

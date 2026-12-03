@@ -1,6 +1,6 @@
 import bpy
 
-from . import steps
+from . import array_ops, steps
 
 PRIMITIVES = {
     "cube": ("primitive_cube_add", lambda s: {"size": s}),
@@ -38,4 +38,7 @@ def object_op(name):
     if name not in OBJECT_OPS or not object_mode():
         return False
     op_name, kwargs = OBJECT_OPS[name]
-    return steps.call(getattr(bpy.ops.object, op_name), **kwargs)
+    done = steps.call(getattr(bpy.ops.object, op_name), **kwargs)
+    if done and name == "delete":
+        array_ops.discard_orphans()
+    return done

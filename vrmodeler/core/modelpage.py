@@ -1,3 +1,4 @@
+from . import array_spec
 from .boolean_actions import OPERATIONS
 from .panel import ROW, TILE, cell, glyph
 
@@ -50,6 +51,7 @@ def object_page(rows, state):
     rows.grid([cell("obj:" + key, label, enabled=bool(state.get("can_edit")))
                for key, label in OBJECT_OPS], ROW, 2)
     boolean_card(rows, state)
+    array_card(rows, state)
 
 
 def boolean_card(rows, state):
@@ -59,3 +61,31 @@ def boolean_card(rows, state):
     rows.row([cell("hint", "Keeps the selected object: uses a second selected one or the nearest", "label")])
     if state.get("bool_note"):
         rows.row([cell("note", state["bool_note"], "label")])
+
+
+def array_slider(info, prop):
+    return cell("arr:" + prop, array_spec.text(prop, info[prop]), "slider",
+                value=array_spec.to_unit(prop, info[prop], info.get("size", 1.0)))
+
+
+def array_card(rows, state):
+    info = state.get("array")
+    ready = bool(state.get("can_edit"))
+    mode = info["mode"] if info else None
+    rows.card("Array")
+    buttons = [cell("arr:" + key, label, "toggle", on=mode == key, enabled=ready)
+               for key, label in array_spec.MODES]
+    if info:
+        buttons += [cell("arr:apply", "Apply"), cell("arr:remove", "Remove")]
+    rows.row(buttons)
+    if info:
+        rows.row([array_slider(info, "count"),
+                  array_slider(info, "spacing" if mode == array_spec.LINEAR else "angle")])
+        if mode == array_spec.CIRCULAR:
+            rows.row([array_slider(info, "radius")])
+        rows.row([cell("axis-label", "Axis", "label")] +
+                 [cell(f"arr:axis:{i}", name, "toggle", on=info["axis"] == i)
+                  for i, name in enumerate(array_spec.AXES)] +
+                 [cell("arr:flip", "Flip", "toggle", on=info["sign"] < 0)])
+    if state.get("array_note"):
+        rows.row([cell("array-note", state["array_note"], "label")])

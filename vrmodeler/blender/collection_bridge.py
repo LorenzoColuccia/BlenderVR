@@ -1,6 +1,6 @@
 import bpy
 
-from . import object_ops
+from . import array_ops, object_ops
 
 COLOR_PREFIX = "COLOR_"
 
@@ -48,7 +48,7 @@ def listing():
             continue
         layer = table.get(collection.name_full)
         color = getattr(collection, "color_tag", "NONE")
-        out.append({"name": collection.name, "color": color, "count": len(collection.objects),
+        out.append({"name": collection.name, "color": color, "count": sum(1 for o in collection.objects if not array_ops.hidden(o)),
                     "show": layer is not None and not layer.exclude and not layer.hide_viewport,
                     "active": collection == active})
     return out
@@ -67,7 +67,8 @@ def view(name, start, limit):
     if collection is None:
         return None
     layer = bpy.context.view_layer
-    members = sorted(collection.objects, key=lambda o: o.name.lower())
+    members = sorted((o for o in collection.objects if not array_ops.hidden(o)),
+                     key=lambda o: o.name.lower())
     total = len(members)
     last = (total - 1) // limit * limit if total else 0
     start = min(max(0, start), last)

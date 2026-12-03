@@ -1,5 +1,18 @@
 # Novita'
 
+## 0.23.0
+L'array lineare e circolare: nella pagina Object una card "Array" fa copie dell'oggetto in fila o su un anello. E' un modificatore Array di Blender vero, quindi resta modificabile finche' non lo applichi.
+
+- Card "Array" sotto "Boolean": Linear e Circular (il modo attivo e' acceso); quando c'e' un array compaiono anche Apply e Remove.
+- Linear: copie in fila lungo X, Y o Z (tasti X Y Z; Flip inverte il verso). Cursori Count (2-24) e Spacing (0,1-5 volte la dimensione dell'oggetto: 1,00x = si toccano).
+- Circular: copie ruotate intorno a un asse (di serie Z). Cursori Count, Angle (15-360 gradi a passi di 5: con 360 le copie si dividono tutto il giro, con meno la prima e l'ultima stanno agli estremi dell'arco) e Radius (distanza del centro dell'anello dall'origine dell'oggetto, da 0 a 4 volte la dimensione, scritta in cm). Il centro sta a sinistra dell'oggetto (lungo -X per l'asse Z, e cosi' via); Flip lo mette dall'altra parte e inverte il giro. Il primo Circular sceglie un raggio che tiene le copie staccate.
+- I cursori cambiano l'array mentre trascini; un passo di annulla per ogni trascinamento e per ogni pulsante (A e B destro).
+- Apply trasforma le copie in geometria vera (un passo; non si puo' con shape key o mesh condivisa); Remove toglie l'array. Per l'anello Blender ha bisogno di un Empty come "Object Offset": e' figlio dell'oggetto, nascosto, non selezionabile e non compare nella lista degli oggetti; sparisce con Apply, Remove, il passaggio a Linear e la cancellazione dell'oggetto dal pannello.
+- Il modificatore si chiama "VRM Array" e si vede anche nella pagina Modifiers (li' ha solo Count); i valori del pannello Array sono salvati nell'oggetto.
+- Limiti: con scala non uniforme l'anello si deforma (usa Apply Scale prima); il centro dell'anello si sceglie solo con il raggio, non con il controller; niente Merge e Fit di Blender; l'array e' di un oggetto alla volta (quello attivo).
+- Non provato nel visore: come si usano i cursori (due per riga, larghezza di meta' pannello), se il centro dell'anello a sinistra e' intuitivo, il pannello ora piu' alto, il tempo con mesh pesanti e molte copie. Provato con Blender vero (senza visore): posizioni delle copie su fila e anello (asse, verso, arco, scala), pivot creato e tolto, Apply e Remove, rifiuti, lista oggetti e cancellazione, duplicato, pagina Modifiers (`tests/blender/test_array.py`); pannello e cursori nel nucleo (`test_array_panel.py`, `test_array_spec.py`); la pagina fuori schermo (`tools/render_panel.py`).
+- Nel codice: le azioni dei modificatori sono passate da `menu_actions.py` a `modifier_actions.py` (nessun cambiamento per chi usa il pannello).
+
 ## 0.22.0
 Le booleane fra oggetti: nella pagina Object tre pulsanti, Bool + (unione), Bool - (sottrazione) e Intersect, che fanno la booleana dell'oggetto selezionato con un altro.
 

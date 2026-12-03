@@ -17,7 +17,7 @@ class PanelLayoutTests(unittest.TestCase):
         self.assertTrue(items["mode:OBJECT"].on)
         self.assertEqual(items["fps"].label, "72 fps")
         self.assertTrue(all(-built.height <= i.rect[1] < i.rect[3] <= 0.0 for i in built.items))
-        self.assertEqual([k for k, _ in built.regions].count("card"), 3)
+        self.assertEqual([k for k, _ in built.regions].count("card"), 4)
 
     def test_sculpt_layout_fits_and_rows_do_not_overlap(self):
         state = {"mode": "SCULPT", "brush": "Clay", "radius": 0.05, "strength": None,

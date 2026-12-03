@@ -1,6 +1,7 @@
 import bpy
 
 from . import (
+    array_ops,
     boolean_ops,
     edit_overlay,
     knife_ops,
@@ -61,6 +62,29 @@ class ModelingScene:
 
     def boolean(self, operation):
         result = boolean_ops.apply(operation)
+        changed()
+        return result
+
+    def array_state(self):
+        return array_ops.state()
+
+    def array_start(self, mode):
+        result = array_ops.start(mode)
+        changed()
+        return result
+
+    def array_set(self, prop, value):
+        result = array_ops.set_value(prop, value)
+        changed()
+        return result
+
+    def array_apply(self):
+        result = array_ops.apply()
+        changed()
+        return result
+
+    def array_remove(self):
+        result = array_ops.remove()
         changed()
         return result
 
