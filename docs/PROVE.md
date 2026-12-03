@@ -1,6 +1,16 @@
-# Cosa provare (0.13.0, include 0.12.0, 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
+# Cosa provare (0.14.0, include 0.13.0, 0.12.0, 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
 
-Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti F (strumento Shape: palla e cubo da piazzare o trascinare), nuovi della 0.13.0; poi i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti T (stabilizzatore del tratto), nuovi della 0.14.0; poi i punti F (strumento Shape: palla e cubo da piazzare o trascinare), della 0.13.0; poi i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+
+T1. In scultura con lo strumento Brush guarda il pannello: sotto Radius e Strength c'e' "Stabilizer off"? Trascina il cursore: il valore sale da 0.2 cm a 8.0 cm? Tirandolo tutto a sinistra torna "off"?
+T2. Metti 2 cm e fai una linea lenta con Draw o Clay: durante il tratto compare una linea azzurra fra il bordo del pennello e la punta del controller? Il pennello resta indietro quando muovi la mano e si ferma quando la fermi? Il primo tocco cade dove sta la mano?
+T3. Tremito: tieni la mano quasi ferma premendo il grilletto e fai un tratto lento. Il tratto resta pulito? Con "off" lo stesso gesto e' frastagliato? Quale valore ti sembra giusto con un pennello piccolo (5-10 mm) e quale con uno grande (5 cm)?
+T4. Ritardo: ti disturba? Fai una curva stretta e un angolo: si arrotondano troppo? Il tratto finisce dove te lo aspetti (il pennello si ferma prima della mano della lunghezza della corda)?
+T5. Pennelli che trascinano (Grab, Snake Hook, Thumb): seguono la mano come prima, senza ritardo e senza linea azzurra? Smooth, Mask, Clay Strips e Clay Thumb funzionano con la corda?
+T6. Il valore resta dopo aver chiuso e riaperto Blender e la sessione VR?
+T7. Settings: dai a un tasto l'azione "Stabilizer" e usalo in scultura: passa da off all'ultimo valore (2 cm la prima volta) e torna a off? Il cursore del pannello lo segue?
+T8. Con il mondo ingrandito o rimpicciolito (presa a due mani) la corda ti sembra lunga come l'hai impostata rispetto alla mano?
+T9. Con "off" lo scolpire e' come prima (stessa sensazione, stessi fps)? Mentre scolpisci con la corda gli fps cambiano?
 
 F1. In scultura premi la seconda icona della barra degli strumenti (Shape). Compare davanti al controller destro una palla fatta di tre cerchi verdi? Sta a 30 cm dalla punta: e' una distanza comoda o la vorresti piu' vicina o piu' lontana (e come la cambieresti, dato che lo stick e' gia' preso da rotazione e raggio)?
 F2. Stick destro su e giu': la palla si ingrandisce e si rimpicciolisce come il raggio del pennello? Il raggio in cm del pannello corrisponde a quello che vedi?

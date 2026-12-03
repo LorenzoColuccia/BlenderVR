@@ -40,7 +40,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 ### Menu sul polso (0.5.0)
 Si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinistra con il controller destro (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
-- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z.
+- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello, simmetria X/Y/Z.
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
 
@@ -52,7 +52,7 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 
 ### Pannello (0.9.0)
 - Schede verticali a destra come nelle Proprieta' di Blender, solo per la modalita' di lavoro: Brushes e Mask in scultura (Object ed Edit Mode hanno una pagina sola).
-- In scultura, sempre in alto: raggio, forza, Voxel e Remesh, direzione e simmetria.
+- In scultura, sempre in alto: raggio, forza, stabilizzatore, Voxel e Remesh, direzione e simmetria.
 - Scheda Mask: Mask Brush, Line Mask, Clear, Invert, Fill, Smooth, Sharpen, Grow, Shrink, Contrast, Extract, Slice.
 - Solo la mano destra ha il raggio e usa il grilletto.
 
@@ -60,6 +60,12 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Il menu si apre con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. Si chiude con la X in alto a destra o con Y sinistro (dalla 0.10.0, con il pannello aperto davanti a te, la pallina non c'e' piu': serve per aprirlo e per chiuderlo quando lo guardi da dietro).
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
+
+### Stabilizzatore del tratto (0.14.0)
+In scultura, con lo strumento Brush, il cursore "Stabilizer" del pannello (sotto Radius e Strength) lega la punta del pennello alla punta del controller con una corda: da 2 mm a 8 cm, spento a sinistra, spento anche di partenza.
+- Finche' la mano resta dentro la corda il pennello sta fermo; quando esce lo trascina, restando a quella distanza. Il tremito piu' piccolo della corda non arriva al tratto. Una linea azzurra va dal pennello alla punta del controller mentre scolpisci.
+- Il prezzo e' il ritardo: il pennello sta sempre indietro di quanto e' lunga la corda e il tratto finisce dove e' lui, non dove hai lasciato la mano.
+- Vale per i pennelli che disegnano lungo il percorso; i pennelli che trascinano la superficie (Grab, Snake Hook, Thumb, Elastic Deform, Pose, Rotate, Boundary, Cloth, Nudge) seguono la mano come prima. Il valore resta salvato. In Settings c'e' l'azione "Stabilizer" per un tasto: alterna spento e ultimo valore.
 
 ### Forme: palla e cubo da piazzare o trascinare (0.13.0)
 In scultura la seconda icona della barra e' Shape. Davanti al controller destro (a 30 cm) compare una palla (tre cerchi) o un cubo (dodici spigoli) grande come il raggio del pennello, verde se aggiungi e rossa se togli.
@@ -108,7 +114,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.13.0.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.14.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

@@ -47,7 +47,8 @@ class Session:
         note = recorder.note if recorder is not None else None
         self.tool_state = ToolState()
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,
-                                 busy=lambda side: self.menu.covers(side))
+                                 busy=lambda side: self.menu.covers(side),
+                                 stabilize=self.prefs.stabilizer)
         self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.blade = BladeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.edit = EditTool(scene, self.undo_log, self.tool_state, haptics)

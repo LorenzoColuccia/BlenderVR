@@ -12,7 +12,7 @@ def build(menu, detail=True):
                  expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note,
-                 shape=tools.shape, sign=tools.sign)
+                 shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize)
     if mode == "SCULPT" and state["page"] == "Brushes":
         state["catalog"] = menu.scene.brush_catalog()
     if state["page"] == "Settings" and menu.shortcuts is not None:

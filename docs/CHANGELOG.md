@@ -1,5 +1,17 @@
 # Novita'
 
+## 0.14.0
+Stabilizzatore del tratto: una corda lega la punta del pennello alla mano e smorza il tremito.
+
+- Nel pannello, in scultura con lo strumento Brush, sotto Radius e Strength c'e' il cursore "Stabilizer": "off" a sinistra, poi da 2 mm a 8 cm (scala logaritmica, come il Voxel). Il valore resta salvato fra una sessione e l'altra, ed e' spento finche' non lo accendi: fino ad allora lo scolpire e' identico a quello della 0.13.0.
+- Come funziona: mentre tieni premuto il grilletto la punta del pennello e' legata alla punta del controller da una corda lunga quanto il valore (centimetri della tua mano, come il raggio: segue la scala del mondo). Finche' la mano resta dentro la corda il pennello sta fermo; quando esce, la corda lo trascina restando a quella distanza. Un tremito piu' piccolo della corda non arriva al tratto e il pennello non torna mai indietro. Il primo tocco cade dove sta la mano.
+- Il prezzo e' il ritardo: il pennello sta sempre indietro di quanto e' lunga la corda, gli angoli piu' stretti della corda si arrotondano e il tratto finisce dove e' il pennello, non dove hai lasciato la mano.
+- Nel visore: il bordo del pennello e i tocchi seguono il pennello (dietro la mano) e una linea azzurra va da li' alla punta del controller mentre scolpisci, cosi' vedi la corda tesa.
+- Vale per i pennelli che disegnano lungo il percorso (Draw, Clay, Clay Strips, Clay Thumb, Smooth, Mask, Flatten, Crease e gli altri). Non vale per quelli che trascinano la superficie con la mano (Grab, Snake Hook, Thumb, Elastic Deform, Pose, Rotate, Boundary, Cloth, Nudge): li' il ritardo si sentirebbe come una molla e restano come prima. Non vale per Shape e per le linee.
+- Settings: nuova azione per i tasti, "Stabilizer", che in scultura alterna spento e ultimo valore (2 cm la prima volta) e salva la scelta.
+- Nelle registrazioni la nota "stroke" ha il campo `rope_cm` per i tratti fatti con la corda.
+- Non provato nel visore: lunghezza utile, quanto disturba il ritardo (soprattutto con i pennelli piccoli), leggibilita' della linea azzurra.
+
 ## 0.13.0
 Strumento Forme: una palla o un cubo in mano, da piazzare con un clic o da trascinare come un tubo, in aggiunta o in sottrazione.
 
