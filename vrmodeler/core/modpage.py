@@ -6,7 +6,7 @@ NAME_WEIGHT = 5.0
 
 
 def adding(rows):
-    rows.row([cell("heading", "Add Modifier", "heading")], ROW * 0.8)
+    rows.card("Add Modifier")
     rows.grid([cell("madd:" + kind, modifiers.label(kind)) for kind in modifiers.ORDER], ROW, 3)
     rows.row([cell("mcancel", "Cancel")])
 
@@ -16,7 +16,7 @@ def params(rows, index, entry):
     values = entry.get("values", {})
     axes = [p for p in specs if p.kind == "axis"]
     if axes:
-        rows.row([cell("heading", "Axis", "heading")] +
+        rows.row([cell("axis-label", "Axis", "label")] +
                  [cell(f"mset:{index}:{p.prop}", p.label, "toggle", on=bool(values.get(p.prop)))
                   for p in axes])
     for param in specs:
@@ -31,6 +31,7 @@ def stack(rows, state):
     entries = state.get("modifiers") or []
     opened = state.get("open_mod")
     mode = state.get("mode")
+    rows.card("Modifiers")
     for index, entry in enumerate(entries[:MAX_SHOWN]):
         last = index == len(entries) - 1
         shown = entry.get("show", True)
@@ -45,11 +46,15 @@ def stack(rows, state):
             params(rows, index, entry)
     if len(entries) > MAX_SHOWN:
         rows.row([cell("more", f"+{len(entries) - MAX_SHOWN} more", "label")])
+    if not entries:
+        rows.row([cell("empty", "No modifiers", "label")])
+    rows.end()
     rows.row([cell("madd", "Add Modifier", icon=("glyph", "plus"))])
 
 
 def rows(rows_, state):
     if not state.get("can_edit"):
+        rows_.card("Modifiers")
         rows_.row([cell("heading", "Select a mesh object", "label")])
     elif state.get("adding"):
         adding(rows_)

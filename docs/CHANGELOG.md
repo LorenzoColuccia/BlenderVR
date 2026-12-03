@@ -1,5 +1,17 @@
 # Novita'
 
+## 0.18.0
+Il pannello nello stile dello schizzo: schede grandi ai lati, colore per modalita', schede (card) con il titolo, pulsanti e pagine come nei mockup.
+
+- Schede grandi ai due lati del corpo del pannello: a sinistra le modalita' (Object, Edit, Sculpt dall'alto in basso), a destra Images e Modifiers in alto, Look e Settings in basso. La scheda aperta si fonde con il corpo: il bordo la segue e la contorna. La modalita' in uso resta cerchiata anche mentre guardi una pagina a parte.
+- Colore per modalita': arancio per Object, blu per Sculpt, verde per Edit (cerchio e riempimento della scheda, bordo del pannello); sfondo del pannello e delle card come nel tema scuro di Blender.
+- Ogni pagina e' una colonna di card con il titolo: in Sculpt "Tool" (cinque strumenti, cursori Radius, Strength e Stabilizer, direzione e Mirror X/Y/Z), "Brushes" (Favorites e All Brushes, tessere da sei per riga con il nome su due righe) e "Remesh"; in Edit "Select", "Tools" e "Operations"; in Object "Add Mesh" e "Object"; Images, Modifiers, Look e Settings anch'esse a card.
+- Cambio rispetto a prima: Remesh sta solo nella pagina Brushes (come nel mockup); la pagina Mask ha le sue card (Brush, Paint mask, Change mask, Use mask). Il pulsante per tornare indietro in Settings si chiama "Back to settings".
+- Gli angoli vuoti accanto alle schede non fanno parte del pannello: puntarli non cattura il grilletto (sculpisce o seleziona come sempre).
+- Il pannello e' piu' largo di prima (41 cm contro 34, con le schede) e piu' basso o piu' alto secondo la pagina; Settings > Panel position > Size lo riduce. In basso restano la riga di stato, gli fps e la X (non sono nel mockup, li ho tenuti: la X serve a nasconderlo).
+- Tutto il disegno e' fatto da forme (sagoma con angoli arrotondati triangolata nel nucleo e disegnata nel visore con la cache): niente di nuovo nei tasti, nelle azioni o nelle impostazioni salvate.
+- Non provato nel visore: leggibilita' del testo a quella dimensione, dimensione e posizione con il pannello piu' largo, angoli rientranti fra scheda e corpo (potrebbero essere piu' netti del mockup). Provato fuori schermo: tutte le pagine disegnate con `tools/render_panel.py` e confrontate con i mockup, e i test della sagoma, del layout, delle card e del puntatore.
+
 ## 0.17.0
 Il pannello compare quando guardi il polso sinistro e sparisce quando guardi altrove; Left Y (Y sinistro) e' un tasto assegnabile come gli altri.
 

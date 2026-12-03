@@ -82,9 +82,12 @@ class ShapeLayoutTests(unittest.TestCase):
                 self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
                 self.assertTrue(-built.height <= item.rect[1] < item.rect[3] <= 0.0, item.key)
 
-    def test_the_toolbar_lists_the_shape_tool_second_in_sculpt_mode(self):
-        keys = [key for key, _, _ in pages.toolbar({"mode": "SCULPT", "tool": BRUSH})]
-        self.assertEqual(keys[:2], ["brush", "shape"])
+    def test_the_tool_card_lists_the_shape_tool_second_in_sculpt_mode(self):
+        built = frame_layout.layout({"mode": "SCULPT", "tool": BRUSH, "page": "Brushes"})
+        keys = [item.key for item in built.items if item.key.startswith("tool:")]
+        self.assertEqual(keys[:2], ["tool:brush", "tool:shape"])
+        self.assertTrue(all(item.kind == "tile" for item in built.items
+                            if item.key.startswith("tool:")))
 
 
 class ShapeShortcutTests(unittest.TestCase):

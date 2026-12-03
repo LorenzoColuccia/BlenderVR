@@ -4,16 +4,11 @@ WIDGET_FALLBACK = {"outline": (0.239, 0.239, 0.239, 1.0), "inner": (0.329, 0.329
                    "inner_sel": (0.278, 0.447, 0.702, 1.0), "item": (0.278, 0.447, 0.702, 1.0),
                    "text": (0.902, 0.902, 0.902, 1.0), "text_sel": (1.0, 1.0, 1.0, 1.0),
                    "roundness": 0.4}
-WIDGET_OVERRIDES = {"wcol_toolbar_item": {"inner": (0.157, 0.157, 0.157, 1.0)},
-                    "wcol_tab": {"inner": (0.114, 0.114, 0.114, 1.0),
-                                 "inner_sel": (0.188, 0.188, 0.188, 1.0)},
-                    "wcol_numslider": {"inner": (0.157, 0.157, 0.157, 1.0)}}
-WIDGETS = ("wcol_regular", "wcol_toggle", "wcol_numslider", "wcol_tool", "wcol_toolbar_item",
-           "wcol_tab", "wcol_radio")
-REGIONS = {"panel": (0.188, 0.188, 0.188, 0.97), "header": (0.188, 0.188, 0.188, 1.0),
-           "toolheader": (0.188, 0.188, 0.188, 1.0), "toolbar": (0.114, 0.114, 0.114, 1.0),
-           "body": (0.157, 0.157, 0.157, 1.0), "footer": (0.114, 0.114, 0.114, 1.0),
-           "tabs": (0.114, 0.114, 0.114, 1.0), "dock": (0.114, 0.114, 0.114, 1.0),
+WIDGET_OVERRIDES = {"wcol_numslider": {"inner": (0.329, 0.329, 0.329, 1.0)},
+                    "wcol_tool": {"inner": (0.329, 0.329, 0.329, 1.0)},
+                    "wcol_toggle": {"inner": (0.329, 0.329, 0.329, 1.0)}}
+WIDGETS = ("wcol_regular", "wcol_toggle", "wcol_numslider", "wcol_tool")
+REGIONS = {"panel": (0.118, 0.118, 0.118, 1.0), "card": (0.157, 0.157, 0.157, 1.0),
            "panelhead": (0.239, 0.239, 0.239, 1.0), "tooltip": (0.094, 0.094, 0.094, 0.98)}
 EDIT = {"vertex": (0.0, 0.0, 0.0, 1.0), "vertex_select": (1.0, 0.478, 0.0, 1.0),
         "edge_select": (1.0, 0.6, 0.0, 1.0), "wire_edit": (0.0, 0.0, 0.0, 0.85),
@@ -53,10 +48,6 @@ def load():
         base["roundness"] = float(getattr(owner, "roundness", base["roundness"]))
         widgets[name] = base
     regions = dict(REGIONS)
-    space = getattr(getattr(found, "view_3d", None), "space", None)
-    header = read(space, "header", regions["header"])
-    regions["header"] = header[:3] + (1.0,)
-    regions["toolheader"] = regions["header"]
     regions["panelhead"] = read(getattr(found, "user_interface", None), "panel_header",
                                 regions["panelhead"])[:3] + (1.0,)
     edit = {key: read(getattr(found, "view_3d", None), key, value) for key, value in EDIT.items()}

@@ -110,7 +110,8 @@ def render(name, folder, hover=None, back=False):
     height = int(built.height * PIXELS_PER_METER)
     offscreen = gpu.types.GPUOffScreen(width, height)
     data = {"pose": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 1.0), "height": built.height,
-            "items": built.items, "regions": built.regions, "hover": hover, "back": back}
+            "items": built.items, "regions": built.regions, "hover": hover, "back": back,
+            "border": built.border, "accent": built.accent}
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
         fb.clear(color=(0.05, 0.05, 0.05, 1.0))

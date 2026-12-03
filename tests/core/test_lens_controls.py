@@ -33,7 +33,7 @@ class LensControls(UiSession):
         items = self.items()
         self.assertEqual([items[f"lens:{key}"].label for key in lens.SIZE_KEYS],
                          ["Off", "Small", "Medium", "Large"])
-        self.assertEqual(items["look-lens"].label, "Lens")
+        self.assertEqual(items["title:Lens"].kind, "title")
         self.assertTrue(items["lens:off"].on)
         self.assertFalse(items["lens:medium"].on)
 

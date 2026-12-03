@@ -1,15 +1,28 @@
 import math
 from dataclasses import dataclass
 
-WIDTH = 0.34
+from . import silhouette
+
+BODY = 0.32
+TAB_W = 0.044
+TAB_H = 0.042
+TAB_GAP = 0.003
+SEAM = 0.002
+WIDTH = BODY + 2.0 * (TAB_W + SEAM)
+MIN_HEIGHT = 2.0 * (2.0 * TAB_H + TAB_GAP) + 0.006
 ROW = 0.024
-TILE = 0.044
-GAP = 0.003
-PAD = 0.006
-HEADER = 0.028
-TOOL = 0.032
-FOOTER = 0.018
-COLUMNS = 5
+GAP = 0.0035
+PAD = 0.009
+FOOTER = 0.024
+CARD_PAD = 0.005
+CARD_HEAD = 0.0135
+CARD_BOTTOM = 0.005
+CARD_GAP = 0.005
+TILE_LINE = 0.0084
+TILE_TOP = 0.0225
+TILE = TILE_TOP + 2.0 * TILE_LINE + 0.003
+TILE1 = TILE_TOP + TILE_LINE + 0.003
+COLUMNS = 6
 MIN_RADIUS = 0.005
 MAX_RADIUS = 0.3
 
@@ -24,6 +37,7 @@ class Item:
     value: float = 0.0
     enabled: bool = True
     icon: tuple = None
+    lines: int = 1
 
 
 @dataclass(frozen=True)
@@ -31,11 +45,14 @@ class Layout:
     items: tuple
     regions: tuple
     height: float
+    border: tuple = ()
+    accent: str = "OBJECT"
 
 
-def cell(key, label, kind="button", on=False, value=0.0, enabled=True, icon=None, weight=1.0):
+def cell(key, label, kind="button", on=False, value=0.0, enabled=True, icon=None, weight=1.0,
+         lines=1):
     return {"key": key, "label": label, "kind": kind, "on": on, "value": value,
-            "enabled": enabled, "icon": icon, "weight": weight}
+            "enabled": enabled, "icon": icon, "weight": weight, "lines": lines}
 
 
 def glyph(key, name, on=False, enabled=True, weight=1.0):
@@ -48,7 +65,10 @@ class Rows:
         self.x1 = x1
         self.top = y
         self.y = y
+        self.last = None
         self.items = []
+        self.regions = []
+        self.opened = None
 
     def row(self, cells, height=ROW, columns=None):
         weights = [spec.get("weight", 1.0) for spec in cells]
@@ -60,14 +80,50 @@ class Rows:
             fields = {k: v for k, v in spec.items() if k != "weight"}
             self.items.append(Item(rect=(x, self.y - height, x + width, self.y), **fields))
             x += width + GAP
+        self.last = self.y - height
         self.y -= height + GAP
 
     def grid(self, cells, height=TILE, columns=COLUMNS):
         for start in range(0, len(cells), columns):
             self.row(cells[start:start + columns], height, columns)
 
+    def card(self, title, tools=()):
+        self.close_card()
+        start = self.y if self.last is None else self.last - CARD_GAP
+        self.opened = (start, self.x0, self.x1)
+        inner = self.x1 - CARD_PAD
+        x = inner
+        for spec, width in reversed(tools):
+            fields = {k: v for k, v in spec.items() if k != "weight"}
+            rect = (x - width, start - 0.002 - ROW, x, start - 0.002)
+            self.items.append(Item(rect=rect, **fields))
+            x -= width + GAP
+        head = ROW + 0.005 if tools else CARD_HEAD
+        height = ROW if tools else head - 0.004
+        self.items.append(Item("title:" + title, title,
+                               (self.x0 + CARD_PAD, start - 0.002 - height, x, start - 0.002),
+                               "title"))
+        self.x0 += CARD_PAD
+        self.x1 -= CARD_PAD
+        self.y = start - head
+        self.last = self.y
+
+    def close_card(self):
+        if self.opened is None:
+            return
+        start, self.x0, self.x1 = self.opened
+        self.opened = None
+        bottom = self.last - CARD_BOTTOM
+        self.regions.append(("card", (self.x0, bottom, self.x1, start)))
+        self.last = bottom
+        self.y = bottom - CARD_GAP
+
+    def end(self):
+        self.close_card()
+
     def bottom(self):
-        return self.y + GAP if self.y != self.top else self.y
+        self.close_card()
+        return self.top if self.last is None else self.last
 
 
 def radius_unit(radius):
@@ -86,7 +142,7 @@ def inside(rect, point):
 
 def hit(items, point):
     for item in items:
-        if item.kind not in ("label", "heading") and inside(item.rect, point):
+        if item.kind not in ("label", "heading", "title") and inside(item.rect, point):
             return item
     return None
 
@@ -96,5 +152,6 @@ def slider_unit(item, x):
     return min(1.0, max(0.0, (x - x0) / (x1 - x0)))
 
 
-def on_panel(height, point):
-    return abs(point[0]) <= WIDTH / 2.0 and -height <= point[1] <= 0.0
+def on_panel(border, items, point):
+    return silhouette.contains(border, point) or any(
+        item.kind == "bigtab" and inside(item.rect, point) for item in items)

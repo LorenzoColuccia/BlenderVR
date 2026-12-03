@@ -1,38 +1,13 @@
 from ..core import glyphs
-from . import icons, theme, thumbs, widgets
-from .gpu_draw import (TEXT_PAD, colored, colored_batch, draw_batch, fit, flat, image, pose_matrix,
+from . import icons, panel_shapes, panel_text, theme, thumbs, widgets
+from .gpu_draw import (TEXT_PAD, colored, colored_batch, draw_batch, fit, image, pose_matrix,
                        square, text, text_width)
 
-TEXT_HEIGHT = 0.45
-TILE_LABEL = 0.24
-ICON_FILL = 0.86
-GLYPH_FILL = 0.8
-BADGE_HEIGHT = 0.012
 TOOLTIP = 0.018
+BADGE_HEIGHT = 0.012
 BADGE_COLOR = (0.07, 0.07, 0.09, 0.7)
 WHITE = (1.0, 1.0, 1.0, 0.95)
-BACK_SHADE = 0.55
-
-
-def tile_parts(rect):
-    x0, y0, x1, y1 = rect
-    label = (y1 - y0) * TILE_LABEL
-    return square((x0, y0 + label, x1, y1), ICON_FILL), (x0, y0, x1, y0 + label)
-
-
-def leading(rect):
-    height = rect[3] - rect[1]
-    return square((rect[0], rect[1], rect[0] + height, rect[3]), GLYPH_FILL)
-
-
-def icon_rect(item):
-    if item.kind == "tile":
-        return tile_parts(item.rect)[0]
-    if item.kind in ("tool", "glyph", "ptab"):
-        return square(item.rect, GLYPH_FILL if item.kind == "glyph" else ICON_FILL)
-    return leading(item.rect)
-
-
+TOOLTIP_KINDS = ("bigtab",)
 TOOL_BATCHES = {}
 CACHE = {"key": None}
 
@@ -62,51 +37,41 @@ def draw_icons(matrix, found):
     colored(matrix, placeholders)
 
 
-def label_rect(item):
-    if item.kind == "tile":
-        return tile_parts(item.rect)[1]
-    if item.icon is not None or item.kind == "panelhead":
-        height = item.rect[3] - item.rect[1]
-        return (item.rect[0] + height * 0.9, item.rect[1], item.rect[2], item.rect[3])
-    return item.rect
-
-
 def prepare(data, palette):
-    key = (data["items"], data["hover"], data.get("regions"))
+    accent = data.get("accent") or "OBJECT"
+    key = (data["items"], data["hover"], data.get("regions"), data.get("border"), accent)
     if CACHE["key"] == key:
         return CACHE
-    shapes = [(flat(rect), palette["regions"][name]) for name, rect in data.get("regions", ())]
+    shapes = panel_shapes.body(data, palette, accent)
     glyph_shapes, found, texts = [], [], []
     for item in data["items"]:
-        parts, color = widgets.widget(item, data["hover"], palette)
+        parts, color = widgets.widget(item, data["hover"], palette, accent)
         shapes += parts
         color = color or palette["widgets"]["wcol_regular"]["text"]
         if item.kind == "panelhead":
             arrow = "down" if item.on else "right"
-            glyph_shapes.append((fit(leading(item.rect), glyphs.triangles(arrow)), color))
+            glyph_shapes.append((fit(panel_text.leading(item.rect), glyphs.triangles(arrow)), color))
         if item.icon is not None:
             kind, name = item.icon[0], item.icon[1]
+            rect = panel_text.icon_rect(item)
             if kind == "glyph":
                 tint = widgets.GLYPH_TINT.get(name, color)
-                glyph_shapes.append((fit(icon_rect(item), glyphs.triangles(name)), tint))
+                if not item.enabled:
+                    tint = widgets.faded(tint, widgets.DISABLED_FADE)
+                glyph_shapes.append((fit(rect, glyphs.triangles(name)), tint))
             else:
-                found.append((kind, name, icon_rect(item), color))
-        if item.kind not in ("tool", "glyph", "ptab") and item.label:
-            rect = label_rect(item)
-            height = (rect[3] - rect[1]) * (0.8 if item.kind == "tile" else TEXT_HEIGHT)
-            texts.append((item.label, rect, color, height, widgets.align(item)))
+                found.append((kind, name, rect, color))
+        if item.kind not in ("glyph", "bigtab") and item.label:
+            texts += panel_text.texts(item, color, widgets.align(item))
     tip = next((i for i in data["items"] if i.key == data["hover"]
-                and i.kind in ("tool", "ptab")), None)
+                and i.kind in TOOLTIP_KINDS), None)
     CACHE.update(key=key, fill=colored_batch(shapes), glyphs=colored_batch(glyph_shapes),
                  icons=found, texts=texts, tip=tip)
     return CACHE
 
 
 def draw_back(matrix, data, palette):
-    base = palette["regions"]["panel"]
-    shade = tuple(c * BACK_SHADE for c in base[:3]) + (1.0,)
-    colored(matrix, [(flat(rect), shade) for name, rect in data.get("regions", ())
-                     if name == "panel"])
+    colored(matrix, panel_shapes.back(data, palette))
 
 
 def draw_panel(data):
@@ -128,7 +93,7 @@ def draw_panel(data):
 
 
 def tooltip(matrix, item, palette):
-    height = TOOLTIP * TEXT_HEIGHT * 1.2
+    height = TOOLTIP * panel_text.TEXT_HEIGHT * 1.2
     width = text_width(item.label, height) + 2.0 * TEXT_PAD
     cy = (item.rect[1] + item.rect[3]) / 2.0
     if item.rect[0] > 0.0:

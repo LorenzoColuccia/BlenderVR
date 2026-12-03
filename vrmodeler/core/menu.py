@@ -5,23 +5,15 @@ from . import (
     mathx,
     menu_actions,
     menu_state,
-    pages,
     panel,
     placement,
 )
 from .files import Browser
 from .toolstate import ToolState
-from .wrist import badge_pose
+from .wrist import badge
 
 MENU_HAND = "left"
 POINTER_HAND = "right"
-
-
-def badge(menu, frame):
-    if menu.scene.sculpt_target() is None and menu.scene.edit_target() is None:
-        return None
-    pose = badge_pose(frame.hand(MENU_HAND).grip[0], frame.head, frame.scale())
-    return {"pose": pose, "text": pages.status(menu.state(False))}
 
 
 class MenuTool:
@@ -39,6 +31,7 @@ class MenuTool:
         self.pose = None
         self.items = []
         self.regions = ()
+        self.shape = ((), "OBJECT")
         self.height = placement.REFERENCE_HEIGHT
         self.last_state = {}
         self.head = ((0.0, 0.0, 0.0), mathx.IDENTITY_Q)
@@ -57,12 +50,13 @@ class MenuTool:
         hand = frame.hand(MENU_HAND)
         if not self.wanted(frame, hand):
             self.close()
-            self.badge = badge(self, frame) if hand.active and self.show_status else None
+            self.badge = badge(self, frame, MENU_HAND) if hand.active and self.show_status else None
             return events
         self.badge = None
         self.last_state = self.state()
         built = frame_layout.layout(self.last_state)
         self.items, self.regions, self.height = built.items, built.regions, built.height
+        self.shape = (built.border, built.accent)
         self.place(frame)
         self.aim(frame)
         out = []
@@ -120,7 +114,7 @@ class MenuTool:
         hand = frame.hand(POINTER_HAND)
         point, plane = aim.cast(self.pose, hand) if self.front else (None, None)
         self.plane = plane
-        on = plane is not None and panel.on_panel(self.height, plane)
+        on = plane is not None and panel.on_panel(self.shape[0], self.items, plane)
         self.pointer = point if on or (point is not None and self.drag is not None) else None
         self.local = plane if on else None
         key = aim.pick(self.items, self.local, self.hover)
@@ -194,4 +188,5 @@ class MenuTool:
                 "panel": {"pose": self.pose, "height": self.height,
                           "items": self.items, "regions": self.regions,
                           "hover": self.hover, "pointer": self.pointer,
-                          "drag": self.drag, "back": not self.front}}
+                          "drag": self.drag, "back": not self.front,
+                          "border": self.shape[0], "accent": self.shape[1]}}
