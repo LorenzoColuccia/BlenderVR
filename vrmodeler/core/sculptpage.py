@@ -1,12 +1,12 @@
 from . import stabilizer, voxel
 from .panel import ROW, TILE, TILE1, cell, radius_unit
 from .sculpt_actions import voxel_unit
-from .toolstate import BRUSH, SHAPE
+from .toolstate import BRUSH, KNIFE, SHAPE
 
 FAVORITES = ("Draw", "Clay", "Clay Strips", "Clay Thumb", "Smooth", "Grab", "Snake Hook",
              "Flatten/Contrast", "Pinch/Magnify", "Inflate/Deflate", "Crease Polish", "Mask")
 SCULPT_TOOLS = (("brush", "Brush"), ("shape", "Shape"), ("line_project", "Line Project"),
-                ("line_trim", "Line Trim"), ("line_mask", "Line Mask"))
+                ("line_trim", "Line Trim"), ("line_mask", "Line Mask"), ("knife", "Knife"))
 MASK_OPS = (("clear", "Clear"), ("invert", "Invert"), ("fill", "Fill"), ("smooth", "Smooth"),
             ("sharpen", "Sharpen"), ("grow", "Grow"), ("shrink", "Shrink"),
             ("contrast_up", "Contrast +"), ("contrast_down", "Contrast -"))
@@ -46,6 +46,11 @@ def shape_settings(rows, state):
               cell("sign:subtract", "Subtract", "toggle", on=subtract)])
 
 
+def knife_settings(rows):
+    rows.row([cell("hint", "Hold the trigger and draw a curve in the air", "label")])
+    rows.row([cell("hint2", "The beam cuts the object in two. A closed loop cuts out a piece", "label")])
+
+
 def mirror_row(rows, state):
     direction = state.get("direction")
     mirror = state.get("mirror")
@@ -66,6 +71,8 @@ def tool_card(rows, state):
         brush_sliders(rows, state)
     elif tool == SHAPE:
         shape_settings(rows, state)
+    elif tool == KNIFE:
+        knife_settings(rows)
     else:
         rows.row([cell("hint", dict(SCULPT_TOOLS).get(tool, "Tool") + ": aim and pull the trigger", "label")])
     mirror_row(rows, state)

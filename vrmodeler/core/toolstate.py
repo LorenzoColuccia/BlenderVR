@@ -1,9 +1,10 @@
 BRUSH = "brush"
 SHAPE = "shape"
+KNIFE = "knife"
 SHAPE_KINDS = ("sphere", "cube")
 SHAPE_SIGNS = ("add", "subtract")
 LINE_TOOLS = ("line_project", "line_trim", "line_mask")
-SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS
+SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS + (KNIFE,)
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
 UTILITIES = ("Images", "Modifiers", "Look", "Settings")

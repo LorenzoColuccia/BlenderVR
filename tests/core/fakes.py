@@ -38,6 +38,8 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin):
         self.lines = []
         self.shapes = []
         self.shape_result = (True, None, 1)
+        self.knives = []
+        self.knife_result = (True, None, 2)
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -138,6 +140,10 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin):
     def shape_apply(self, shape, sign):
         self.shapes.append((shape, sign))
         return self.shape_result
+
+    def knife_cut(self, points, hint, scale):
+        self.knives.append((points, hint, scale))
+        return self.knife_result
 
     def set_brush(self, name):
         self.panel_calls.append(("brush", name))

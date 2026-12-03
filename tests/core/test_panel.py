@@ -28,7 +28,7 @@ class PanelLayoutTests(unittest.TestCase):
         self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(pages.FAVORITES))
         self.assertEqual([i.key for i in items if i.key.startswith("tool:")],
                          ["tool:brush", "tool:shape", "tool:line_project", "tool:line_trim",
-                          "tool:line_mask"])
+                          "tool:line_mask", "tool:knife"])
         for item in items:
             self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
             self.assertTrue(-height <= item.rect[1])
@@ -106,6 +106,18 @@ class PanelToolsTests(unittest.TestCase):
         self.assertEqual(tile.icon, ("brush", "Grab"))
         self.click(5, "brush:Grab")
         self.assertEqual(self.scene.brush["name"], "Grab")
+
+    def test_knife_tile_turns_trigger_into_a_knife_and_shows_how_to_use_it(self):
+        self.step(0)
+        self.click(1, "tool:knife")
+        self.assertEqual(self.session.tool_state.tool, "knife")
+        keys = self.keys()
+        self.assertIn("hint", keys)
+        self.assertIn("hint2", keys)
+        self.assertEqual(self.session.view()["blades"], [])
+        labels = {i.key: i.label for i in self.session.view()["panel"]["items"]}
+        self.assertIn("draw a curve", labels["hint"])
+        self.assertEqual(labels["tool:knife"], "Knife")
 
     def test_line_tool_turns_trigger_into_a_blade(self):
         self.step(0)
