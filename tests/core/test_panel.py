@@ -123,7 +123,7 @@ class PanelToolsTests(unittest.TestCase):
         self.assertLess(mathx.distance(right["normal"], (1.0, 0.0, 0.0)), 1e-9)
         self.assertAlmostEqual(blade.plane(right)[3], mathx.dot(right["normal"], right["origin"]))
         colors = [color for color, _, _ in overlay.segments(view)]
-        self.assertIn(overlay.COLORS["blade_ready"], colors)
+        self.assertNotIn(overlay.COLORS["blade_ready"], colors)
         aim.trigger = 1.0
         self.step(4, aim)
         self.assertEqual(self.scene.dabs, [])

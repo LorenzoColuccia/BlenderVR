@@ -1,9 +1,12 @@
-from . import mathx
+from . import mathx, sheet
 from .inputs import POINTERS
 from .toolstate import LINE_TOOLS, ToolState
 
-LENGTH = 1.2
-HALF_HEIGHT = 0.25
+LENGTH = 1.6
+HALF_HEIGHT = 0.4
+BEHIND = 0.4
+ALONG = 20
+ALPHA = {"ready": 0.2, "armed": 0.34}
 UP = (0.0, 1.0, 0.0)
 SIDE = (1.0, 0.0, 0.0)
 
@@ -19,6 +22,20 @@ def blade(hand, scale):
 def plane(shape):
     normal = shape["normal"]
     return (*normal, mathx.dot(normal, shape["origin"]))
+
+
+def reach(distance):
+    if distance < 0.0:
+        return sheet.fade(-distance / BEHIND, 0.0)
+    return sheet.fade(distance)
+
+
+def sheet_of(shape):
+    length = shape["length"]
+    steps = [-BEHIND + (1.0 + BEHIND) * i / ALONG for i in range(ALONG + 1)]
+    points = [mathx.add(shape["origin"], mathx.mul(shape["forward"], length * s)) for s in steps]
+    weights = [reach(s) for s in steps]
+    return sheet.ribbon(points, shape["up"], shape["half_height"], weights)
 
 
 class BladeTool:

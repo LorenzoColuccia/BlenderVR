@@ -1,5 +1,14 @@
 # Novita'
 
+## 0.20.0
+Il piano delle lame (Line Project, Line Trim, Line Mask) non e' piu' un rettangolo arancione: e' una lastra con il bordo sfumato, e sul modello la parte attraversata dal piano e' evidenziata molto meglio.
+
+- La lastra: al posto del rettangolo con il bordo arancione c'e' una superficie traslucida (arancione quando e' pronta, rossa quando tieni il grilletto) che sfuma fino a sparire, senza spigoli, e si estende anche dietro la mano: il piano di taglio e' infinito e adesso si vede come tale. E' piu' grande di prima (160 cm per 80 contro 120 per 50, scalati con il mondo).
+- Sul modello: la banda gialla dove il piano lo attraversa (arancione acceso quando la lama e' armata) e' piu' spessa, non scende mai sotto qualche pixel sullo schermo anche da lontano, ha un alone morbido intorno e si vede meglio anche con MatCap chiari. La parte del modello da un lato del piano resta colorata di rosso, piu' leggera di prima.
+- Tolti i contorni e i trattini dell'overlay delle linee: la lama e' solo la lastra.
+- Non cambia niente nei comandi: il grilletto arma e rilascia come prima.
+- Non provato nel visore: come si legge la lastra grande e quella banda con le luci del visore, e il colore sulle superfici scure. Provato su GPU software (senza visore): la lastra non ha spigoli duri (salto fra pixel vicini sotto la soglia), la banda e' larga almeno 3 pixel e ha l'alone (`tools/render_cut.py` e `tests/blender/test_blade_draw.py` con `VRM_GPU_TESTS=1`), la geometria della lastra e' sul piano di taglio e sfuma ai bordi (`tests/core/test_sheet.py`).
+
 ## 0.19.0
 Le collection nel pannello: una scheda per ogni collection sul lato destro, il "+" per crearne di nuove e la pagina con gli oggetti dentro (occhio, fotocamera di render, selezione).
 
