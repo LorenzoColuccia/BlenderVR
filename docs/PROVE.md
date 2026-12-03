@@ -1,6 +1,21 @@
-# Cosa provare (0.11.0, include 0.10.0, 0.9.1 e 0.9.0)
+# Cosa provare (0.12.0, include 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
 
-Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti B (bordo del pennello) e S (sezione a parte del pannello), nuovi della 0.11.0, poi i punti P (pannello fissato al controller, 0.10.0), poi quelli ancora aperti delle versioni precedenti.
+Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), nuovi della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+
+A1. In scultura fai crescere una sporgenza (per esempio Clay o Draw tirando fuori un bernoccolo o un corno da una sfera) senza fare il Remesh. Poi punta la sporgenza senza premere il grilletto: il bordo bianco compare sulla sporgenza, come sul resto dell'oggetto? Prima non compariva finche' non facevi il Remesh.
+A2. Scolpisci sulla sporgenza e continua ad allungarla: il bordo e il tratto la seguono? Dopo ogni tratto il bordo si riallinea alla forma nuova subito, o con un ritardo (di quanto)?
+A3. Il bordo, mentre punti, ha scatti o ritardi nuovi (a fine tratto un piccolo salto, o quando cambi oggetto o dopo un Remesh)? Dimmi quanti vertici ha la mesh (Statistics di Blender) se noti qualcosa.
+A4. Prova anche con un oggetto con un modificatore attivo (per esempio Subdivision o Mirror): li' il puntamento resta sul metodo di prima, vedi la stessa mancanza della sporgenza?
+A5. Mesh molto densa (centinaia di migliaia di vertici): gli fps in basso nel pannello sono come prima mentre punti? Dopo un Remesh a un voxel piccolo il primo puntamento si blocca per un attimo?
+
+V1. Pannello in scultura: l'etichetta del cursore dice per esempio "Voxel 5.0 mm  ~48k faces" (millimetri sotto il centimetro, centimetri sopra, e le facce attese)? Il numero di facce ti dice qualcosa di utile?
+V2. Dopo un Remesh, le facce che Blender ha fatto sono vicine al numero dell'etichetta (Statistics di Blender: Faces)? Dimmi etichetta e numero vero a un paio di voxel diversi.
+V3. Punta il cursore Voxel (senza premere) e poi trascinalo: compare un reticolo di celle grandi come i voxel veri attaccato all'ultimo punto che hai scolpito, con una cella gialla? Cambia mentre muovi il cursore? Sparisce quando lo lasci?
+V4. Il reticolo si legge bene (spessore, colore, grandezza) o sparisce, e' troppo fitto o ti copre la vista? Con un voxel piccolo (2-5 mm) lo vedi? Cosa cambieresti (piu' celle, linee piu' spesse, un altro colore, un cubo solo)?
+V5. Il reticolo ti fa capire quanto saranno fini le facce dopo il Remesh? Premi Remesh e confronta: la finezza della nuova mesh corrisponde alle celle che avevi visto?
+V6. Se ruoti o ingrandisci l'oggetto, le celle seguono la sua rotazione e scala? Se non hai ancora scolpito, il reticolo compare al centro dell'oggetto?
+
+C1. I tre pulsanti Object, Sculpt, Edit hanno ognuno un colore (arancione, blu, verde), pieno e luminoso per la modalita' attuale e scuro per le altre? Si riconoscono bene? I colori ti piacciono o ne vuoi altri? (La posizione del pannello non e' stata toccata.)
 
 B1. In scultura punta la mesh con il controller destro senza premere il grilletto: compare sulla superficie una linea bianca (il bordo di una sfera che taglia la mesh)? Segue la punta mentre muovi la mano, anche su superfici curve e spigolose? Si legge sia sulle zone chiare sia su quelle scure? Lo spessore va bene o e' troppo sottile o troppo spesso?
 B2. Cambia il raggio con lo stick destro (su e giu'): la linea si allarga e si stringe subito? Corrisponde all'area che il pennello deforma (deformazione dentro la linea, niente fuori)? Prova Draw, Clay Strips, Smooth, Grab, Snake Hook e Inflate: la linea ha senso per tutti o per qualcuno l'area vera e' molto diversa?

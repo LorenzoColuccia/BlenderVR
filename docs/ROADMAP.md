@@ -28,6 +28,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.9.1 (in prova): analisi del progetto: ricerca degli oggetti con indice numerico, Edit Mode senza ricostruzioni inutili, errori che non fermano la sessione, immagini OneDrive solo online, annulla allineato a Blender.
 - 0.10.0 (in prova): pannello fissato al controller sinistro, con posizione regolabile da Settings e retro scuro quando lo guardi da dietro.
 - 0.11.0 (in prova): bordo del pennello sulla mesh (sfera che taglia la superficie) al posto del cerchio; Images, Modifiers e Settings in un blocco a parte nell'intestazione, separato dalla modalita' di lavoro.
+- 0.12.0 (in prova): puntamento della scultura che vede subito le sporgenze (senza Remesh), voxel del Remesh in millimetri con facce attese e reticolo da vedere nella scena, colori dei pulsanti di modalita'.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale
