@@ -81,7 +81,7 @@ Aggiornato: 2026-12-03. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - 0.12.0 [fuori schermo]: pannello con i colori delle modalita' e l'etichetta del voxel (`tools/render_panel.py`) e reticolo dei voxel su un'ico-sfera da 60 cm a 5 mm, 1 cm e 3 cm (`tools/render_voxels.py`), con la GPU software (llvmpipe) e guardati come immagini. Non e' il visore.
 
 ## Non ancora provato
-- 0.12.0 nel visore: tutto (`docs/PROVE.md`, punti A1-A5, V1-V6 e C1): in particolare se la sporgenza viene colpita subito, se il reticolo dei voxel si legge e a che distanza, se l'etichetta con le facce e' utile, e come stanno i colori delle modalita'.
+- 0.12.0 nel visore: tutto (`docs/PROVE.md`, punti A1-A5, V1-V6 e C1): in particolare se la sporgenza viene colpita subito, se il reticolo dei voxel si legge e a che distanza, se l'etichetta con le facce e' utile, e come stanno i colori delle modalita'. Le lunghezze del pannello (voxel, raggio) presuppongono 1 unita' di Blender = 1 metro: la scala delle unita' della scena dell'utente non e' stata letta.
 - 0.11.0 nel visore: tutto (`docs/PROVE.md`, punti B1-B8 e S1-S7): in particolare come si vede il bordo del pennello (spessore, colore, scatto a fine tratto, mesh dense, simmetria) e se le tre icone nell'intestazione si puntano bene.
 - 0.10.0 nel visore: tutto (`docs/PROVE.md`, punti P1-P9): in particolare come si sente il pannello fisso al controller, la distanza di partenza di 55 cm, il retro, i tasti - e + e la pallina spenta a pannello aperto.
 - 0.9.0 e 0.9.1 nel visore: tutto (`docs/PROVE.md`: punti 1-8 per la 0.9.0, 9-12 per la 0.9.1). Mai provati nel visore: l'indice della scena con la scena dell'utente, il comportamento dei file solo online di OneDrive su Windows vero, il limite dell'annulla.

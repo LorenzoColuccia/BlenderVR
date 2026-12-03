@@ -8,7 +8,7 @@ A3. Il bordo, mentre punti, ha scatti o ritardi nuovi (a fine tratto un piccolo 
 A4. Prova anche con un oggetto con un modificatore attivo (per esempio Subdivision o Mirror): li' il puntamento resta sul metodo di prima, vedi la stessa mancanza della sporgenza?
 A5. Mesh molto densa (centinaia di migliaia di vertici): gli fps in basso nel pannello sono come prima mentre punti? Dopo un Remesh a un voxel piccolo il primo puntamento si blocca per un attimo?
 
-V1. Pannello in scultura: l'etichetta del cursore dice per esempio "Voxel 5.0 mm  ~48k faces" (millimetri sotto il centimetro, centimetri sopra, e le facce attese)? Il numero di facce ti dice qualcosa di utile?
+V1. Pannello in scultura: l'etichetta del cursore dice per esempio "Voxel 5.0 mm  ~48k faces" (millimetri sotto il centimetro, centimetri sopra, e le facce attese)? Il numero di facce ti dice qualcosa di utile? (I millimetri presuppongono 1 unita' di Blender = 1 metro, come il raggio in centimetri: se la scala delle unita' della tua scena non e' 1, dimmelo.)
 V2. Dopo un Remesh, le facce che Blender ha fatto sono vicine al numero dell'etichetta (Statistics di Blender: Faces)? Dimmi etichetta e numero vero a un paio di voxel diversi.
 V3. Punta il cursore Voxel (senza premere) e poi trascinalo: compare un reticolo di celle grandi come i voxel veri attaccato all'ultimo punto che hai scolpito, con una cella gialla? Cambia mentre muovi il cursore? Sparisce quando lo lasci?
 V4. Il reticolo si legge bene (spessore, colore, grandezza) o sparisce, e' troppo fitto o ti copre la vista? Con un voxel piccolo (2-5 mm) lo vedi? Cosa cambieresti (piu' celle, linee piu' spesse, un altro colore, un cubo solo)?
