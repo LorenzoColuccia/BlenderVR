@@ -125,10 +125,6 @@ def segments(view):
         if corners and outline != "off":
             lines = box_lines(corners) if outline == "box" else corner_lines(corners)
             out.append((COLORS[state], lines, True))
-    ball = view.get("ball")
-    if ball is not None:
-        axis_a, axis_b = tangent_axes(mathx.normalize(mathx.sub(frame.head[0], ball[0])))
-        out.append((COLORS["hover"], circle_lines(ball[0], ball[1], axis_a, axis_b), False))
     for brush in view.get("brushes", ()):
         if "pull" in brush:
             out.append((COLORS["rope"], [brush["center"], brush["pull"]], False))

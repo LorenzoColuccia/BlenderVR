@@ -39,7 +39,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 | Grip lontano dall'oggetto | Afferri il mondo |
 
 ### Menu sul polso (0.5.0)
-Si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinistra con il controller destro (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
+Compare quando guardi il polso sinistro con il palmo verso di te (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
 - In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello, simmetria X/Y/Z.
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
@@ -57,9 +57,15 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Solo la mano destra ha il raggio e usa il grilletto.
 
 ### Menu e tasti (0.8.0)
-- Il menu si apre con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. Si chiude con la X in alto a destra o con Y sinistro (dalla 0.10.0, con il pannello aperto davanti a te, la pallina non c'e' piu': serve per aprirlo e per chiuderlo quando lo guardi da dietro).
-- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
+- Il menu compare guardando il polso sinistro (dalla 0.17.0): vedi "Pannello a sguardo" qui sotto. Si nasconde con la X in alto a destra (finche' continui a guardare la mano) o guardando altrove.
+- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
+
+### Pannello a sguardo (0.17.0)
+Il pannello compare quando guardi il polso sinistro con il palmo girato verso di te e sparisce quando guardi altrove: niente pulsante da premere. "Guardare" e' la direzione della testa (non degli occhi): dopo circa un quarto di secondo di sguardo sul punto dove sta il pannello si apre; dopo circa mezzo secondo che guardi altrove si chiude. Resta aperto mentre punti e mentre trascini un cursore. Non si apre se il palmo e' girato via da te o se tieni stretto il grip sinistro.
+- Settings > Panel position > "Gaze angle": quanto devi guardare con precisione (30 gradi di partenza, da 5 a 60; 0 = non compare da solo).
+- Y sinistro e' un tasto assegnabile come gli altri (riga "Left Y" in Settings). Di serie fa "Pin panel", una nuova azione che tiene il pannello aperto dovunque guardi (un secondo colpo lo rilascia): se lo sguardo non ti serve, assegna a Left Y quello che vuoi.
+- La pallina nella mano sinistra non c'e' piu'. L'ancoraggio al controller e' lo stesso di prima.
 
 ### Lente topologica: gli spigoli veri intorno al pennello (0.16.0)
 In scultura, la riga "Lens" della pagina Look (Off, Small, Medium, Large) disegna intorno alla punta del pennello gli spigoli veri della mesh: i quad restano quad, senza le diagonali dei triangoli. Serve a capire dove la mesh e' fitta o rada e che voxel dare al prossimo Remesh. E' spenta di partenza e la scelta si salva.
@@ -140,7 +146,7 @@ Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale
 Scheda "VR Modeler" > Simulate Controllers, poi con il mouse sopra la vista 3D:
 - mouse: punta il controller; rotella: avvicina o allontana la mano; Ctrl+rotella: zoom della vista
 - tasto sinistro: grilletto (seleziona, tenendo premuto trascina); tasto destro: grip (presa da vicino)
-- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; M: tasto B (sulla mano sinistra apre il menu); Tab: cambia mano; Esc: chiude il simulatore
+- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; M: tasto B (sulla mano sinistra, di serie "Pin panel": tiene aperto il menu); Tab: cambia mano; Esc: chiude il simulatore
 - Nel simulatore non ci si muove nella scena: la navigazione funziona solo in VR.
 
 ## Registrazioni

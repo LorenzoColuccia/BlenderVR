@@ -1,6 +1,7 @@
 from . import (
     aim,
     frame_layout,
+    gaze,
     mathx,
     menu_actions,
     menu_state,
@@ -10,11 +11,10 @@ from . import (
 )
 from .files import Browser
 from .toolstate import ToolState
-from .wrist import BallToggle, badge_pose
+from .wrist import badge_pose
 
 MENU_HAND = "left"
 POINTER_HAND = "right"
-MENU_BUTTON = "b"
 
 
 def badge(menu, frame):
@@ -33,13 +33,13 @@ class MenuTool:
         self.haptics = haptics
         self.fps = fps or (lambda: 0.0)
         self.pinned = False
-        self.ball = BallToggle()
+        self.gaze = gaze.WristGaze()
         self.show_status = False
         self.shortcuts = None
         self.pose = None
         self.items = []
         self.regions = ()
-        self.height = 0.0
+        self.height = placement.REFERENCE_HEIGHT
         self.last_state = {}
         self.head = ((0.0, 0.0, 0.0), mathx.IDENTITY_Q)
         self.scale = 1.0
@@ -55,25 +55,10 @@ class MenuTool:
         self.head = frame.head
         self.scale = frame.scale()
         hand = frame.hand(MENU_HAND)
-        pointer = frame.hand(POINTER_HAND)
-        rest = []
-        for event in events:
-            if event.hand == MENU_HAND and event.button == MENU_BUTTON:
-                if event.pressed:
-                    self.toggle_pin()
-                continue
-            rest.append(event)
-        shown = self.pose is not None and self.front
-        if self.ball.update(hand, pointer, shown, frame.scale()):
-            self.pulse(0.15)
-        rest, pressed = self.ball.take(rest, POINTER_HAND)
-        if pressed:
-            self.toggle_pin()
-            self.pulse(0.4)
-        if not hand.active or not self.pinned:
+        if not self.wanted(frame, hand):
             self.close()
             self.badge = badge(self, frame) if hand.active and self.show_status else None
-            return rest
+            return events
         self.badge = None
         self.last_state = self.state()
         built = frame_layout.layout(self.last_state)
@@ -81,7 +66,7 @@ class MenuTool:
         self.place(frame)
         self.aim(frame)
         out = []
-        for event in rest:
+        for event in events:
             if event.hand == POINTER_HAND and event.button == "trigger":
                 if event.pressed and self.local is not None:
                     self.press()
@@ -94,8 +79,24 @@ class MenuTool:
             self.slide()
         return out
 
+    def values(self):
+        prefs = self.shortcuts.prefs if self.shortcuts is not None else None
+        return prefs.placement if prefs is not None else placement.DEFAULTS
+
+    def wanted(self, frame, hand):
+        if not hand.active:
+            self.gaze.reset()
+            return False
+        holding = self.capture or self.drag is not None
+        looked = self.gaze.watch(frame, hand, self.values(), self.height, holding)
+        return self.pinned or looked
+
     def toggle_pin(self):
         self.pinned = not self.pinned
+
+    def dismiss(self):
+        self.pinned = False
+        self.gaze.dismiss()
 
     def browser(self):
         if self.files is None:
@@ -107,8 +108,7 @@ class MenuTool:
         return menu_state.build(self, detail)
 
     def place(self, frame):
-        prefs = self.shortcuts.prefs if self.shortcuts is not None else None
-        values = prefs.placement if prefs is not None else placement.DEFAULTS
+        values = self.values()
         if self.note is not None and values != self.noted:
             self.noted = dict(values)
             self.note("placement", dict(values))
@@ -171,6 +171,7 @@ class MenuTool:
 
     def cancel(self):
         self.pinned = False
+        self.gaze.reset()
         self.badge = None
         self.close()
 
@@ -188,8 +189,8 @@ class MenuTool:
 
     def view(self):
         if self.pose is None:
-            return {"panel": None, "badge": self.badge, "ball": self.ball.at, "voxel": None}
-        return {"badge": None, "ball": self.ball.at, "voxel": self.voxel_view(),
+            return {"panel": None, "badge": self.badge, "voxel": None}
+        return {"badge": None, "voxel": self.voxel_view(),
                 "panel": {"pose": self.pose, "height": self.height,
                           "items": self.items, "regions": self.regions,
                           "hover": self.hover, "pointer": self.pointer,

@@ -1,5 +1,20 @@
 # Novita'
 
+## 0.17.0
+Il pannello compare quando guardi il polso sinistro e sparisce quando guardi altrove; Left Y (Y sinistro) e' un tasto assegnabile come gli altri.
+
+- Si apre guardando dove comparirebbe il pannello (sul controller sinistro) con il palmo girato verso di te, e solo dopo circa 0,25 s di sguardo continuo. Resta aperto finche' lo guardi e si chiude dopo circa 0,5 s che guardi altrove: una guardata veloce da un'altra parte non lo fa lampeggiare. Mentre trascini un cursore o tieni premuto il grilletto sul pannello non si chiude mai.
+- Per "sguardo" si intende la direzione della testa (non gli occhi): l'angolo e' fra dove punta la testa e il centro del pannello. Apre sotto i 30 gradi; una volta aperto resta finche' non superi di 15 gradi quel valore (45 di partenza), cosi' puoi guardare tutto il pannello (e' alto) senza che si chiuda.
+- Non si apre se il palmo e' girato via da te (vedresti il retro), ne' mentre tieni stretto il grip sinistro (stai prendendo o navigando). Se e' gia' aperto e giri il polso, resta aperto e mostra il retro scuro come nella 0.10.0.
+- Ancoraggio uguale alla 0.10.0: stessa posa rispetto al controller (profondita', altezza, lato, inclinazione e dimensione di Settings), stessi due lati (fronte e retro).
+- La X del pannello lo nasconde finche' continui a guardare il polso: si riapre solo dopo che hai guardato altrove e poi di nuovo il polso.
+- Settings > Panel position: nuovo cursore "Gaze angle" (da 0 a 60 gradi a passi di 5, di partenza 30; 0 = spento, il pannello non compare piu' da solo). Si salva con gli altri valori della posizione e "Reset position" lo riporta a 30.
+- Left Y: nella lista di Settings c'e' la riga "Left Y" e puoi assegnargli qualunque azione (anche premendo il tasto). Non apre piu' il pannello da sola.
+- Nuova azione "Pin panel": tiene il pannello aperto dovunque guardi e un secondo colpo lo lascia tornare allo sguardo. E' quello che Y sinistro fa di serie, cosi' hai sempre un modo per aprire il pannello anche se lo sguardo non funziona come previsto; per liberare il tasto: Settings > Left Y > Nothing (o l'azione che vuoi).
+- Tolta la pallina (puntare la mano sinistra col raggio destro e premere il grilletto): non serviva piu' e il grilletto non viene piu' preso da quel punto.
+- Simulatore: M (con la mano sinistra attiva, Tab) preme Y sinistro e quindi "Pin panel"; lo sguardo non apre il pannello nel simulatore perche' la mano simulata non gira il palmo verso la vista.
+- Dati salvati: le preferenze di prima restano valide (Left Y parte da "Pin panel", Gaze angle da 30).
+- Non provato nel visore: se 30 gradi sono quelli giusti, i ritardi di 0,25 e 0,5 s, i falsi inneschi (mano sinistra davanti agli occhi mentre scolpisci), se il pannello alto resta aperto mentre punti i pulsanti in alto e in basso.
 ## 0.16.0
 Lente topologica: intorno alla punta del pennello compare la griglia vera della mesh (gli spigoli), per vedere la risoluzione proprio dove stai scolpendo.
 

@@ -52,7 +52,7 @@ STATES = {
                            "floor": True, "name": None, "index": -1, "count": 0}},
     "settings": {"mode": "OBJECT", "page": "Settings", "object": "Cube",
                  "settings": {"shortcuts": {"right:a": "undo", "right:b": "redo",
-                                            "left:a": "mode_edit", "left:b": "menu",
+                                            "left:a": "mode_edit", "left:b": "panel",
                                             "right:stick_click": "delete",
                                             "left:stick_click": "home"},
                               "outline": "corners", "status": False, "choosing": None,

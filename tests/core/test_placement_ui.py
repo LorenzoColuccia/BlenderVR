@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 import fakes
-from test_menu import HEAD, WRIST, palm_away, palm_toward, pointer_at
+from test_menu import HEAD, palm_away, palm_toward, pointer_at
 
 from vrmodeler.core import mathx, placement, recording
 from vrmodeler.core.inputs import Frame
@@ -56,6 +56,15 @@ class SettingsEditor(unittest.TestCase):
         self.assertEqual(self.items()["val:depth"].label, "+12 cm")
         after = self.session.view()["panel"]["pose"][0]
         self.assertAlmostEqual(mathx.distance(before, after), 0.02, places=6)
+        self.assertEqual(items["val:gaze"].label, "30 deg")
+        for _ in range(6):
+            self.click("plc:gaze:-1")
+        self.assertEqual(self.session.prefs.placement["gaze"], 0.0)
+        self.assertEqual(self.scene.preferences["placement"]["gaze"], 0.0)
+        self.step()
+        self.assertEqual(self.items()["val:gaze"].label, "off")
+        self.click("plcreset")
+        self.assertEqual(self.session.prefs.placement["gaze"], 30.0)
         self.click("plc:tilt:-1")
         self.assertEqual(self.session.prefs.placement["tilt"], -5.0)
         self.click("plcreset")
@@ -99,15 +108,6 @@ class BackOfThePanel(unittest.TestCase):
         self.step(2, left, pointer_at(target, trigger=1.0))
         self.assertTrue(self.session.menu.pinned)
         self.assertEqual(len(self.scene.dabs), 1)
-
-    def test_ball_closes_a_panel_that_shows_its_back(self):
-        left = palm_away()
-        self.step(0, left)
-        self.step(1, left, pointer_at(WRIST))
-        self.assertIsNotNone(self.session.view()["ball"])
-        self.step(2, left, pointer_at(WRIST, trigger=1.0))
-        self.assertIsNone(self.session.view()["panel"])
-        self.assertFalse(self.session.menu.pinned)
 
 
 class HoverStability(unittest.TestCase):
