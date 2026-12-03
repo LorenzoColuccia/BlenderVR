@@ -29,8 +29,10 @@ def ray_point(hand, reach):
 
 
 class SculptTool:
-    def __init__(self, scene, log, note=None, radius=0.05, tools=None):
+    def __init__(self, scene, log, note=None, radius=0.05, tools=None, busy=None):
         self.scene = scene
+        self.busy = busy or (lambda side: False)
+        self.anchor = None
         self.tools = tools or ToolState()
         self.log = log
         self.note = note
@@ -72,6 +74,7 @@ class SculptTool:
         for side, stroke in list(self.strokes.items()):
             tip = ray_point(frame.hand(side), stroke.reach)
             self.tips[side] = tip
+            self.anchor = tip
             if mathx.distance(tip, stroke.last) >= SPACING * self.world_radius():
                 self.dab(frame, side, tip)
                 stroke.last = tip
@@ -95,6 +98,8 @@ class SculptTool:
                     self.normals[side] = mathx.mul(forward, -1.0)
                 else:
                     self.reach[side], self.normals[side] = hit
+                    if not self.busy(side):
+                        self.anchor = ray_point(hand, hit[0])
             self.tips[side] = ray_point(hand, self.reach.get(side, DEFAULT_REACH * self.scale))
 
     def world_radius(self):

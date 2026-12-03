@@ -6,7 +6,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
 
-from ..core import overlay
+from ..core import overlay, voxel
 from . import edit_overlay, gpu_draw, image_overlay, panel_draw, surface
 
 HANDLES = []
@@ -22,18 +22,32 @@ def current():
     return None if provider is None else provider()
 
 
+def stroke(shader, viewport, color, coords, depth, width):
+    gpu.state.depth_test_set("LESS_EQUAL" if depth else "NONE")
+    batch = batch_for_shader(shader, "LINES", {"pos": coords})
+    shader.bind()
+    shader.uniform_float("viewportSize", (viewport[2], viewport[3]))
+    shader.uniform_float("lineWidth", width)
+    shader.uniform_float("color", color)
+    batch.draw(shader)
+
+
 def draw_lines(view):
     shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
     viewport = gpu.state.viewport_get()
     gpu.state.depth_mask_set(False)
     for color, coords, depth in overlay.segments(view):
-        gpu.state.depth_test_set("LESS_EQUAL" if depth else "NONE")
-        batch = batch_for_shader(shader, "LINES", {"pos": coords})
-        shader.bind()
-        shader.uniform_float("viewportSize", (viewport[2], viewport[3]))
-        shader.uniform_float("lineWidth", LINE_WIDTH)
-        shader.uniform_float("color", color)
-        batch.draw(shader)
+        stroke(shader, viewport, color, coords, depth, LINE_WIDTH)
+
+
+def draw_voxels(view):
+    if view.get("voxel") is None:
+        return
+    shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
+    viewport = gpu.state.viewport_get()
+    gpu.state.depth_mask_set(False)
+    for color, coords, depth, width in voxel.segments(view["voxel"]):
+        stroke(shader, viewport, color, coords, depth, width)
 
 
 BLADE_FILL = {"ready": (1.0, 0.65, 0.25, 0.1), "armed": (1.0, 0.3, 0.2, 0.22)}
@@ -101,6 +115,7 @@ def draw_scene(region):
         guarded("edit", edit_overlay.draw, view, region)
         guarded("blades", draw_blades, view)
         guarded("lines", draw_lines, view)
+        guarded("voxels", draw_voxels, view)
         guarded("badge", draw_badge, view)
     finally:
         gpu.state.depth_test_set(depth_test)

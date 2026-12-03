@@ -3,6 +3,7 @@ from bpy_extras import view3d_utils
 from mathutils import Quaternion, Vector
 
 from ..core import mathx
+from . import aim_cache
 
 UNDO_STEPS = 256
 MIN_VIEW_DISTANCE = 0.2
@@ -25,6 +26,12 @@ def object_scale(obj):
     return (obj.matrix_world.to_3x3() @ Vector((1.0, 1.0, 1.0)).normalized()).length
 
 
+def evaluated_cast(obj, origin, direction):
+    found, location, normal, _ = obj.ray_cast(origin, direction,
+                                              depsgraph=bpy.context.evaluated_depsgraph_get())
+    return (location, normal) if found else None
+
+
 def element(region, rv3d, location, index, pressure):
     mouse = view3d_utils.location_3d_to_region_2d(region, rv3d, Vector(location))
     if mouse is None:
@@ -40,12 +47,23 @@ class SculptBridge:
         self.saved_view = None
         self.saved_brush = None
         self.saved_undo = None
+        self.mesh = aim_cache.AimMesh()
+        self.stroking = False
 
     def target(self):
         obj = bpy.context.view_layer.objects.active
         if obj is None or obj.mode != "SCULPT":
             return None
         return obj.name
+
+    def cast(self, obj, origin, direction):
+        if not aim_cache.usable(obj):
+            return evaluated_cast(obj, origin, direction)
+        found = self.mesh.current(obj, self.stroking).cast(origin, direction)
+        if found is None:
+            return None
+        distance, normal = found
+        return origin + direction * distance, Vector(normal)
 
     def hit(self, origin, direction):
         name = self.target()
@@ -56,10 +74,10 @@ class SculptBridge:
         inverse = world.inverted_safe()
         local_origin = inverse @ Vector(origin)
         local_direction = (inverse.to_3x3() @ Vector(direction)).normalized()
-        found, location, normal, _ = obj.ray_cast(local_origin, local_direction,
-                                                  depsgraph=bpy.context.evaluated_depsgraph_get())
-        if not found:
+        found = self.cast(obj, local_origin, local_direction)
+        if found is None:
             return None
+        location, normal = found
         world_normal = (inverse.transposed().to_3x3() @ normal).normalized()
         return (world @ location - Vector(origin)).length, tuple(world_normal)
 
@@ -72,6 +90,7 @@ class SculptBridge:
         return "" if brush is None else brush.sculpt_brush_type
 
     def begin(self):
+        self.stroking = True
         found = view3d()
         if found is not None:
             rv3d = found[1].spaces.active.region_3d
@@ -122,6 +141,7 @@ class SculptBridge:
         return "FINISHED" in result
 
     def end(self):
+        self.stroking = False
         found = view3d()
         if found is not None and self.saved_view is not None:
             rv3d = found[1].spaces.active.region_3d
@@ -138,6 +158,8 @@ class SculptBridge:
         self.saved_brush = None
 
     def close(self):
+        self.stroking = False
+        self.mesh = aim_cache.AimMesh()
         if self.saved_undo is not None:
             bpy.context.preferences.edit.undo_steps = self.saved_undo
             self.saved_undo = None
