@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.15.0
+Pagina "Look" nel pannello: cambia l'aspetto della scena nel visore (luce, MatCap, colore, cavita', contorno, raggi X, pavimento) senza toccare la vista 3D del desktop.
+
+- Nell'intestazione del pannello, nel blocco a parte fra Modifiers e Settings, c'e' la scheda "Look" (icona: sfera lucida). La pagina ha: View (Wire, Solid, Material), Light (Studio, MatCap, Flat) con le frecce per scegliere fra le luci o i MatCap (ordinati con i "clay" per primi e le prove di riflessione per ultime, con la posizione nella lista, per esempio "Clay Brown 1/27"), "World light" (luce ferma nel mondo oppure che segue la testa; solo con Studio), Color (Material, Object, Single, Vertex), Cavity, Outline, X-ray, Floor e "Reset look".
+- Cosa cambia: le impostazioni di sessione del visore di Blender (`window_manager.xr_session_settings`: shading e pavimento), con cui il visore disegna a ogni fotogramma. Non cambia la vista 3D del desktop e non scrive niente nelle preferenze del componente.
+- Quello che non c'entra con la vista scelta e' grigio: Light, Color, Cavity e Outline solo con Solid, World light solo con Studio, X-ray solo con Solid e Wire. Con Material le frecce scelgono l'ambiente (city, forest...).
+- Blender copia lo shading della vista 3D da cui hai avviato la sessione quando la sessione parte e ogni volta che cambi lo shading di quella vista dal desktop: in quei momenti la scelta fatta dalla pagina viene sostituita e la pagina mostra di nuovo lo stato vero. Per un aspetto che parte sempre uguale impostalo nella vista 3D prima di avviare il visore: la pagina non salva niente fra una sessione e l'altra.
+- "Reset look" torna all'aspetto che il visore aveva quando la pagina e' stata letta la prima volta nella sessione.
+- Nelle registrazioni compare la nota "look" con l'aspetto dopo ogni scelta.
+- Non provato nel visore: se l'aspetto cambia subito, quanto costano in fps cavita' e contorno, come si legge un MatCap girando la testa, l'ordine delle luci.
+
 ## 0.14.0
 Stabilizzatore del tratto: una corda lega la punta del pennello alla mano e smorza il tremito.
 

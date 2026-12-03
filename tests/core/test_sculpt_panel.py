@@ -20,7 +20,7 @@ class SculptPanelTests(UiSession):
         strip = [key for key, item in items.items() if key.startswith("ptab:") and item.rect[1] < -panel.HEADER]
         self.assertEqual(strip, ["ptab:Brushes", "ptab:Mask"])
         dock = [key for key, item in items.items() if key.startswith("ptab:") and item.rect[1] >= -panel.HEADER]
-        self.assertEqual(dock, ["ptab:Images", "ptab:Modifiers", "ptab:Settings"])
+        self.assertEqual(dock, ["ptab:Images", "ptab:Modifiers", "ptab:Look", "ptab:Settings"])
         self.assertEqual(items["ptab:Modifiers"].icon, ("glyph", "wrench"))
         self.click("ptab:Mask")
         self.click("maskop:invert")

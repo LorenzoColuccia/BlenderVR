@@ -4,6 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from fakes_edit import FakeEditMixin
+from fakes_look import FakeLookMixin
 from fakes_nav import FakeNavigator, Rig
 from vrmodeler.core import mathx
 from vrmodeler.core.inputs import Frame, Hand
@@ -12,9 +13,10 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
            (1, -1, -1), (1, -1, 1), (1, 1, 1), (1, 1, -1))
 
 
-class FakeScene(FakeEditMixin):
+class FakeScene(FakeEditMixin, FakeLookMixin):
     def __init__(self):
         self.setup_edit()
+        self.setup_look()
         self.objects = {}
         self.undo_steps = []
         self.selection = []

@@ -19,6 +19,8 @@ def build(menu, detail=True):
         state["settings"] = settings_actions.state(menu)
     if state["page"] == "Images":
         state["files"] = menu.browser().view()
+    if state["page"] == "Look":
+        state["look"] = menu.scene.look_state()
     if state["page"] == "Modifiers" and state.get("can_edit"):
         state["modifiers"] = menu.scene.modifier_state()
     state["status"] = pages.status(state)

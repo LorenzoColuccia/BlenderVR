@@ -1,6 +1,18 @@
-# Cosa provare (0.14.0, include 0.13.0, 0.12.0, 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
+# Cosa provare (0.15.0, include 0.14.0, 0.13.0, 0.12.0, 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
 
-Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti T (stabilizzatore del tratto), nuovi della 0.14.0; poi i punti F (strumento Shape: palla e cubo da piazzare o trascinare), della 0.13.0; poi i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti L (pagina Look: aspetto della scena nel visore), nuovi della 0.15.0; poi i punti T (stabilizzatore del tratto), della 0.14.0; poi i punti F (strumento Shape: palla e cubo da piazzare o trascinare), della 0.13.0; poi i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+
+Nota: nel simulatore sul desktop (senza visore) la pagina Look si apre ma non cambia niente di visibile: i punti L vanno provati nel visore.
+
+L1. Nell'intestazione del pannello, fra la chiave inglese (Modifiers) e l'ingranaggio (Settings), c'e' una nuova icona (sfera lucida)? Toccandola si apre la pagina Look con View, Light, le frecce con il nome, Color, quattro tasti (Cavity, Outline, X-ray, Floor) e Reset look? Toccandola di nuovo si torna alla scheda di prima? I tre pulsanti di modalita' (Object, Sculpt, Edit) si leggono e si puntano ancora bene ora che il blocco delle icone e' piu' largo?
+L2. Light > MatCap: la scena nel visore cambia subito aspetto (argilla marrone, nome "Clay Brown 1/27")? Le frecce cambiano il MatCap uno alla volta e il cambio si vede subito? Come si legge un MatCap nel visore quando giri la testa (la luce segue la testa)? L'ordine (clay per primi) e' comodo?
+L3. Light > Studio e "World light": con la luce ferma nel mondo l'ombreggiatura resta quando giri la testa? Spenta, segue la testa? Con il mondo ingrandito o rimpicciolito (presa a due mani) la luce nel mondo ti sembra storta?
+L4. Cavity: i bordi e le fessure si scuriscono e si schiariscono e ti aiutano a leggere i dettagli mentre scolpisci? Guarda gli fps del pannello prima e dopo: quanto costa?
+L5. Outline e X-ray: il contorno scuro si vede? X-ray rende gli oggetti trasparenti (utile con le immagini di riferimento)? Floor toglie e rimette il pavimento?
+L6. Color (Single, Object, Vertex) e View (Wire, Material): cambiano come ti aspetti? Material (anteprima con materiali) e' troppo pesante per gli fps? Con Wire i tasti Light, Color, Cavity e Outline sono grigi e non rispondono?
+L7. Reset look: torna all'aspetto che avevi quando hai aperto la pagina la prima volta?
+L8. Dal desktop cambia lo shading della vista 3D da cui hai avviato la sessione (per esempio premendo Z): il visore passa a quello (previsto)? La pagina mostra poi l'aspetto vero?
+L9. Chiudi e riavvia la sessione VR: l'aspetto riparte da quello della vista 3D e non da quello scelto nella pagina (previsto: non si salva)?
 
 T1. In scultura con lo strumento Brush guarda il pannello: sotto Radius e Strength c'e' "Stabilizer off"? Trascina il cursore: il valore sale da 0.2 cm a 8.0 cm? Tirandolo tutto a sinistra torna "off"?
 T2. Metti 2 cm e fai una linea lenta con Draw o Clay: durante il tratto compare una linea azzurra fra il bordo del pennello e la punta del controller? Il pennello resta indietro quando muovi la mano e si ferma quando la fermi? Il primo tocco cade dove sta la mano?
