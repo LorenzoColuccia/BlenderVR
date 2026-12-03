@@ -1,4 +1,5 @@
 from . import (
+    collection_actions,
     image_actions,
     lens_actions,
     look_actions,
@@ -127,6 +128,7 @@ HANDLERS = {
     "mset": on_mset,
 }
 HANDLERS["close"] = lambda menu, name, item: menu.dismiss()
+HANDLERS.update(collection_actions.HANDLERS)
 HANDLERS.update(image_actions.HANDLERS)
 HANDLERS.update(lens_actions.HANDLERS)
 HANDLERS.update(look_actions.HANDLERS)

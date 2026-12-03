@@ -74,6 +74,35 @@ def brackets(lo, hi, half):
     return out
 
 
+def collection_shape():
+    lid = box(0.12, 0.66, 0.88, 0.84)
+    body = quad(0.18, 0.18, 0.82, 0.24) + quad(0.18, 0.18, 0.24, 0.62) \
+        + quad(0.76, 0.18, 0.82, 0.62) + quad(0.18, 0.56, 0.82, 0.62)
+    return lid + body + quad(0.4, 0.4, 0.6, 0.47)
+
+
+def camera_shape():
+    return (quad(0.14, 0.3, 0.62, 0.7) + [(0.62, 0.5), (0.88, 0.72), (0.88, 0.28)])
+
+
+def light_shape():
+    rays = [p for i in range(8) for p in bar(0.5 + 0.26 * math.cos(i * math.pi / 4),
+                                             0.5 + 0.26 * math.sin(i * math.pi / 4),
+                                             0.5 + 0.4 * math.cos(i * math.pi / 4),
+                                             0.5 + 0.4 * math.sin(i * math.pi / 4), 0.04)]
+    return ring(0.5, 0.5, 0.0, 0.18, steps=16) + rays
+
+
+def empty_shape():
+    return (bar(0.5, 0.15, 0.5, 0.85, 0.05) + bar(0.15, 0.5, 0.85, 0.5, 0.05)
+            + [(0.5, 0.9), (0.4, 0.76), (0.6, 0.76)] + [(0.9, 0.5), (0.76, 0.4), (0.76, 0.6)])
+
+
+def render_shape():
+    return (quad(0.1, 0.28, 0.74, 0.72) + [(0.74, 0.5), (0.9, 0.62), (0.9, 0.38)]
+            + ring(0.34, 0.5, 0.0, 0.1, steps=10))
+
+
 GLYPHS = {
     "vert": quad(0.38, 0.38, 0.62, 0.62),
     "edge": bar(0.22, 0.22, 0.78, 0.78, 0.07),
@@ -107,9 +136,17 @@ GLYPHS = {
                  + quad(0.08, 0.7, 0.3, 0.92) + quad(0.7, 0.08, 0.92, 0.3)
                  + quad(0.64, 0.64, 0.94, 0.94),
     "mode_sculpt": brush_shape(),
+    "collection": collection_shape(),
+    "object_camera": camera_shape(),
+    "object_light": light_shape(),
+    "object_empty": empty_shape(),
+    "render": render_shape(),
     "grid": [p for i in range(3) for j in range(3)
              for p in quad(0.12 + i * 0.27, 0.12 + j * 0.27, 0.32 + i * 0.27, 0.32 + j * 0.27)],
 }
+
+for _tag in ("01", "02", "03", "04", "05", "06", "07", "08"):
+    GLYPHS["collection_" + _tag] = GLYPHS["collection"]
 
 
 def triangles(name):

@@ -35,7 +35,7 @@ class PanelViewTests(UiSession):
 
     def test_the_empty_space_between_two_icon_groups_is_not_the_panel(self):
         data = self.data()
-        top = next(i for i in data["items"] if i.key == "ptab:Modifiers")
+        top = next(i for i in data["items"] if i.key == "collnew")
         low = next(i for i in data["items"] if i.key == "ptab:Look")
         middle = (top.rect[0] + 0.02, (top.rect[1] + low.rect[3]) / 2.0)
         self.step(pointer_at(self.at(*middle)))

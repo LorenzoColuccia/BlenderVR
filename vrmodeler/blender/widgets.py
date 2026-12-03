@@ -7,12 +7,18 @@ STYLE = {"button": "wcol_regular", "toggle": "wcol_toggle", "slider": "wcol_nums
 GLYPH_TINT = {"wrench": (0.36, 0.6, 1.0, 1.0), "picture": (0.85, 0.45, 0.45, 1.0),
               "gear": (0.8, 0.8, 0.8, 1.0), "look": (0.75, 0.58, 0.95, 1.0),
               "mode_object": (0.87, 0.87, 0.87, 1.0), "mode_edit": (0.87, 0.87, 0.87, 1.0),
-              "mode_sculpt": (0.87, 0.87, 0.87, 1.0)}
+              "mode_sculpt": (0.87, 0.87, 0.87, 1.0),
+              "collection_01": (0.89, 0.38, 0.36, 1.0), "collection_02": (0.95, 0.64, 0.35, 1.0),
+              "collection_03": (0.93, 0.86, 0.25, 1.0), "collection_04": (0.5, 0.8, 0.5, 1.0),
+              "collection_05": (0.38, 0.6, 0.9, 1.0), "collection_06": (0.6, 0.45, 0.85, 1.0),
+              "collection_07": (0.9, 0.55, 0.8, 1.0), "collection_08": (0.6, 0.45, 0.35, 1.0)}
 ACCENT = {"OBJECT": ((0.941, 0.549, 0.0, 1.0), (0.647, 0.376, 0.122, 1.0)),
           "SCULPT": ((0.29, 0.565, 1.0, 1.0), (0.227, 0.396, 0.69, 1.0)),
           "EDIT": ((0.122, 0.788, 0.478, 1.0), (0.176, 0.49, 0.341, 1.0))}
 BUTTON_GLYPHS = ("smode:", "files:", "look:step")
 NOTES = ("in:", "outline-label", "mirror-label", "axis-label")
+DIMMED = ("mshow:", "oshow:", "orender:", "cshow")
+LEFT = ("osel:",)
 DIM = (0.76, 0.76, 0.76, 1.0)
 SILENT = ("label", "heading", "title")
 WHITE_TEXT = (1.0, 1.0, 1.0, 1.0)
@@ -112,7 +118,7 @@ def widget(item, hover, palette, accent):
     text = style["text_sel"] if lit or item.kind == "slider" else style["text"]
     if not item.enabled:
         text = faded(text, DISABLED_FADE * 0.6)
-    elif item.key.startswith("mshow:") and not item.on:
+    elif item.key.startswith(DIMMED) and not item.on:
         text = faded(text, DISABLED_FADE)
     return shapes, text
 
@@ -120,6 +126,6 @@ def widget(item, hover, palette, accent):
 def align(item):
     if item.kind in ("heading", "panelhead", "title", "field") or item.key == "status":
         return "left"
-    if item.key.startswith(NOTES):
+    if item.key.startswith(NOTES + LEFT):
         return "left"
     return "right" if item.key == "fps" else "center"

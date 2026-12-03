@@ -33,6 +33,7 @@ class MenuTool:
         self.regions = ()
         self.shape = ((), "OBJECT")
         self.height = placement.REFERENCE_HEIGHT
+        self.shown = 0
         self.last_state = {}
         self.head = ((0.0, 0.0, 0.0), mathx.IDENTITY_Q)
         self.scale = 1.0
@@ -57,6 +58,7 @@ class MenuTool:
         built = frame_layout.layout(self.last_state)
         self.items, self.regions, self.height = built.items, built.regions, built.height
         self.shape = (built.border, built.accent)
+        self.shown = built.shown
         self.place(frame)
         self.aim(frame)
         out = []

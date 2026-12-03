@@ -18,7 +18,22 @@ MODS = [{"name": "Mirror", "type": "MIRROR", "show": True,
          "values": {"use_axis:0": True, "use_axis:1": False, "use_axis:2": False}},
         {"name": "Bevel", "type": "BEVEL", "show": True, "values": {"width": 0.01, "segments": 2}},
         {"name": "Subdivision", "type": "SUBSURF", "show": False, "values": {"levels": 2}}]
+COLLECTIONS = [{"name": "Collection", "color": "NONE", "count": 5, "show": True, "active": True},
+               {"name": "Props", "color": "COLOR_04", "count": 2, "show": True, "active": False},
+               {"name": "References", "color": "COLOR_05", "count": 2, "show": False,
+                "active": False}]
+SCENE_ROWS = [{"name": "Camera", "type": "CAMERA", "selected": False, "show": True, "render": True},
+              {"name": "Cube", "type": "MESH", "selected": False, "show": True, "render": True},
+              {"name": "Cube.001", "type": "MESH", "selected": False, "show": True,
+               "render": False},
+              {"name": "Screenshot 2026-12-03 183602", "type": "IMAGE", "selected": True,
+               "show": True, "render": True},
+              {"name": "Sun", "type": "LIGHT", "selected": False, "show": False, "render": True}]
 STATES = {
+    "collection": {"mode": "OBJECT", "page": "Collection", "object": "Cube",
+                   "collection": "Collection", "selected_count": 1,
+                   "outliner": {"name": "Collection", "total": 5, "start": 0, "rows": SCENE_ROWS,
+                                "show": True, "active": True}},
     "mask": {"mode": "SCULPT", "tool": "line_mask", "brush": "Draw", "radius": 0.04,
              "strength": 0.6, "direction": "ADD", "mirror": (False, False, False), "voxel": 0.005,
              "voxel_faces": 47600.0, "page": "Mask", "object": "Head", "fps": 72.0},
@@ -78,7 +93,7 @@ STATES = {
 
 
 def state_for(name):
-    state = dict(STATES[name], can_edit=True)
+    state = dict({"collections": COLLECTIONS}, **STATES[name], can_edit=True)
     state["tabs"] = MODE_TABS[state["mode"]]
     state["catalog"] = icons.load()
     from vrmodeler.core import pages

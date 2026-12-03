@@ -1,4 +1,12 @@
-from . import imagepage, lookpage, modelpage, modpage, sculptpage, settingspage
+from . import (
+    collectionpage,
+    imagepage,
+    lookpage,
+    modelpage,
+    modpage,
+    sculptpage,
+    settingspage,
+)
 from .sculptpage import AXES, FAVORITES, SCULPT_TOOLS
 from .toolstate import BRUSH, SHAPE
 
@@ -6,7 +14,7 @@ MODE_NAMES = {"OBJECT": "Object Mode", "SCULPT": "Sculpt Mode", "EDIT": "Edit Mo
 PAGES = {"Brushes": sculptpage.brushes_page, "Mask": sculptpage.mask_page,
          "Mesh": modelpage.mesh_page, "Object": modelpage.object_page,
          "Modifiers": modpage.rows, "Images": imagepage.rows, "Look": lookpage.rows,
-         "Settings": settingspage.rows}
+         "Settings": settingspage.rows, "Collection": collectionpage.rows}
 __all__ = ["AXES", "FAVORITES", "PAGES", "SCULPT_TOOLS", "page", "status"]
 
 

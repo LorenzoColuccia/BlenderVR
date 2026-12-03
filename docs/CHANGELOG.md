@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.19.0
+Le collection nel pannello: una scheda per ogni collection sul lato destro, il "+" per crearne di nuove e la pagina con gli oggetti dentro (occhio, fotocamera di render, selezione).
+
+- Sul lato destro, fra Modifiers e Look, c'e' una scheda per ogni collection della scena (l'icona e' quella delle collection di Blender, del colore dell'etichetta se ne ha una); sotto di loro il "+" crea una collection nuova e ne apre la pagina. Scene Collection compare solo se ha oggetti direttamente dentro.
+- Toccando una scheda si apre la pagina della collection (la scheda si fonde con il pannello come le altre): una riga per oggetto con icona del tipo (mesh, camera, luce, empty, immagine di riferimento), il nome (toccandolo l'oggetto diventa quello selezionato; solo in Object Mode), l'occhio (visibile nella vista) e la fotocamera (visibile nel render). In cima alla card l'occhio della collection nasconde tutta la collection.
+- Nella card "Selection": "Move selection here" sposta gli oggetti selezionati in questa collection (li toglie dalle altre) e "New objects here" la rende la collection attiva: le primitive che aggiungi dal pannello finiscono li'. Premuto di nuovo torna alla Scene Collection.
+- Oltre 8 oggetti la pagina ha le frecce per sfogliare (8 per volta, in ordine alfabetico senza badare alle maiuscole).
+- Il pannello cresce quanto serve per far stare le schede (fino a 4 collection e il "+", circa 40 cm); con piu' collection l'ultima scheda e' "More collections" e fa scorrere l'elenco.
+- Occhio, fotocamera, nuova collection e sposta fanno un passo di annulla (A e B destro); la selezione no.
+- Non provato nel visore: come si legge e si usa la colonna di schede con piu' collection, la grandezza del pannello alto, il comportamento con scene da centinaia di oggetti. Provato con Blender vero (senza visore): elenco, selezione, occhio, fotocamera, nuova, sposta, attiva, e le pagine disegnate con `tools/render_panel.py`.
+
 ## 0.18.0
 Il pannello nello stile dello schizzo: schede grandi ai lati, colore per modalita', schede (card) con il titolo, pulsanti e pagine come nei mockup.
 

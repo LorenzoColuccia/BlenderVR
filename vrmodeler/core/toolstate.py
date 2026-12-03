@@ -7,6 +7,8 @@ SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
 UTILITIES = ("Images", "Modifiers", "Look", "Settings")
+COLLECTION = "Collection"
+PAGES_ON_RAIL = UTILITIES + (COLLECTION,)
 MODE_TABS = {"SCULPT": ("Brushes", "Mask"), "EDIT": ("Mesh",), "OBJECT": ("Object",)}
 
 
@@ -19,6 +21,9 @@ class ToolState:
         self.tab = None
         self.page = {}
         self.utility = None
+        self.collection = None
+        self.rows_from = 0
+        self.window = 0
         self.adding = False
         self.open_mod = None
         self.extend = False
@@ -52,6 +57,13 @@ class ToolState:
         tabs = MODE_TABS[self.mode]
         page = self.page.get(self.mode)
         return page if page in tabs else tabs[0]
+
+    def open_collection(self, name):
+        same = self.utility == COLLECTION and self.collection == name
+        self.utility = None if same else COLLECTION
+        self.collection = name
+        self.rows_from = 0
+        self.adding = False
 
     def open_page(self, name):
         if name in UTILITIES:
