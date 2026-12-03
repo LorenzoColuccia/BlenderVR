@@ -1,6 +1,6 @@
 import math
 
-from . import mathx
+from . import mathx, shape_lines
 from .inputs import HANDS, POINTERS
 
 RAY_LENGTH = 4.0
@@ -130,6 +130,8 @@ def segments(view):
         out.append((COLORS["hover"], circle_lines(ball[0], ball[1], axis_a, axis_b), False))
     for shape in view.get("blades", ()):
         out.append((COLORS["blade_" + shape["state"]], blade_lines(shape), True))
+    for item in view.get("shapes", ()):
+        out.append((shape_lines.color(item), shape_lines.lines(item), False))
     return out
 
 

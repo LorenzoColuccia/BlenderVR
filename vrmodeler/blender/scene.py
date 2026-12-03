@@ -1,7 +1,7 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import icons, line_tools, mask_ops, steps, surface
+from . import icons, line_tools, mask_ops, shape_ops, steps, surface
 from .brush_settings import BrushSettings
 from .index import INDEX
 from .scene_images import ImageScene
@@ -79,6 +79,7 @@ class BlenderScene(ModelingScene, ImageScene):
     def close(self):
         self.bridge.close()
         mask_ops.forget()
+        shape_ops.sweep()
 
     def get_pose(self, name):
         loc, rot, _ = bpy.data.objects[name].matrix_world.decompose()

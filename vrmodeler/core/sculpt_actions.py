@@ -1,6 +1,6 @@
 import math
 
-from .toolstate import BRUSH
+from .toolstate import BRUSH, SHAPE_KINDS, SHAPE_SIGNS
 
 VOXEL_MIN = 0.0005
 VOXEL_MAX = 0.1
@@ -30,6 +30,16 @@ def on_remesh(menu, name, item):
     menu.log.push("remesh", 1 if done else 0)
 
 
+def on_shape(menu, name, item):
+    if name in SHAPE_KINDS:
+        menu.tools.shape = name
+
+
+def on_sign(menu, name, item):
+    if name in SHAPE_SIGNS:
+        menu.tools.sign = name
+
+
 def slide(menu, key, unit):
     if key != "voxel":
         return False
@@ -38,4 +48,5 @@ def slide(menu, key, unit):
     return True
 
 
-HANDLERS = {"maskop": on_mask, "maskbrush": on_mask_brush, "remesh": on_remesh}
+HANDLERS = {"maskop": on_mask, "maskbrush": on_mask_brush, "remesh": on_remesh,
+            "shape": on_shape, "sign": on_sign}

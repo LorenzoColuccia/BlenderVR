@@ -11,6 +11,7 @@ from . import shortcuts
 from .menu import MENU_HAND, POINTER_HAND, MenuTool
 from .toolstate import ToolState
 from .navtool import NavigationTool
+from .shape_tool import ShapeTool
 from .perf import FrameStats
 from .sculpt import SculptTool
 from .undolog import UndoLog
@@ -47,6 +48,7 @@ class Session:
         self.tool_state = ToolState()
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,
                                  busy=lambda side: self.menu.covers(side))
+        self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.blade = BladeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.edit = EditTool(scene, self.undo_log, self.tool_state, haptics)
         self.stats = FrameStats()
@@ -56,7 +58,7 @@ class Session:
             self.prefs, lambda action, hand: shortcuts.execute(self, action, hand), self.grab.drop)
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
-        self.tools = [self.shortcuts, self.menu, self.blade, self.sculpt,
+        self.tools = [self.shortcuts, self.menu, self.blade, self.sculpt, self.shape,
                       self.edit, self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
@@ -126,6 +128,7 @@ class Session:
         data.update(self.navigation.view())
         data.update(self.sculpt.view())
         data.update(self.blade.view())
+        data.update(self.shape.view())
         data.update(self.edit.view())
         data["sculpt_target"] = self.scene.sculpt_target()
         data["edit_target"] = self.scene.edit_target()
@@ -134,6 +137,7 @@ class Session:
             hidden = {side for side in (MENU_HAND, POINTER_HAND) if self.menu.covers(side)}
             data["brushes"] = [b for b in data["brushes"] if b["side"] not in hidden]
             data["blades"] = [b for b in data["blades"] if b["side"] not in hidden]
+            data["shapes"] = [b for b in data["shapes"] if b["side"] not in hidden]
             data["edit_hover"] = [h for h in data["edit_hover"] if h["side"] not in hidden]
         data["boxes"] = self.boxes(data)
         data["outline"] = self.prefs.outline

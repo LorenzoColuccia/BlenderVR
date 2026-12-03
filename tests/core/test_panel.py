@@ -27,7 +27,8 @@ class PanelLayoutTests(unittest.TestCase):
         items, height = built.items, built.height
         self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(pages.FAVORITES))
         self.assertEqual([i.key for i in items if i.kind == "tool"],
-                         ["tool:brush", "tool:line_project", "tool:line_trim", "tool:line_mask"])
+                         ["tool:brush", "tool:shape", "tool:line_project", "tool:line_trim",
+                          "tool:line_mask"])
         toolbar = dict(built.regions)["toolbar"]
         self.assertTrue(all(i.rect[2] <= toolbar[2] for i in items if i.kind == "tool"))
         for item in items:

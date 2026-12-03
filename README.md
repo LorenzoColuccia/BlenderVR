@@ -40,7 +40,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 ### Menu sul polso (0.5.0)
 Si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinistra con il controller destro (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
-- In scultura: strumenti (Brush, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z.
+- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), direzione del pennello, simmetria X/Y/Z.
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
 
@@ -60,6 +60,13 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Il menu si apre con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. Si chiude con la X in alto a destra o con Y sinistro (dalla 0.10.0, con il pannello aperto davanti a te, la pallina non c'e' piu': serve per aprirlo e per chiuderlo quando lo guardi da dietro).
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
+
+### Forme: palla e cubo da piazzare o trascinare (0.13.0)
+In scultura la seconda icona della barra e' Shape. Davanti al controller destro (a 30 cm) compare una palla (tre cerchi) o un cubo (dodici spigoli) grande come il raggio del pennello, verde se aggiungi e rossa se togli.
+- Grilletto premuto e rilasciato subito: la forma resta dove si trova. Grilletto tenuto mentre muovi la mano: lascia un tubo (rotondo con la palla, quadrato con il cubo).
+- Stick destro su e giu': grandezza. Nel pannello: Sphere / Cube e Add / Subtract. In Settings: azioni per i tasti (Shape tool, Add / Subtract, Sphere / Cube).
+- La forma si unisce alla mesh (o ne toglie il volume) con un Boolean di Blender; A e B annullano e ripetono la forma intera. Con la simmetria della mesh attiva la forma si ripete sull'altro lato. Serve una mesh chiusa: se non lo e' compare una nota e non cambia niente.
+- Le facce nuove sono piu' grossolane del resto (24 lati per giro): un Remesh le uniforma.
 
 ### Puntamento, voxel e colori (0.12.0)
 - In scultura il puntamento vede subito le sporgenze che fai crescere (prima serviva un Remesh): ha un proprio indice dei triangoli, aggiornato a fine tratto.
@@ -101,7 +108,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.12.0.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.13.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

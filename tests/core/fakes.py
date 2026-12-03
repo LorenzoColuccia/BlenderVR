@@ -32,6 +32,8 @@ class FakeScene(FakeEditMixin):
         self.catalog = [("Add & Subtract", ["Draw", "Clay"]), ("Transform", ["Grab", "Snake Hook"])]
         self.line_ok = True
         self.lines = []
+        self.shapes = []
+        self.shape_result = (True, None, 1)
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -128,6 +130,10 @@ class FakeScene(FakeEditMixin):
     def line_gesture(self, tool, origin, forward, up):
         self.lines.append((tool, origin, forward, up))
         return self.line_ok
+
+    def shape_apply(self, shape, sign):
+        self.shapes.append((shape, sign))
+        return self.shape_result
 
     def set_brush(self, name):
         self.panel_calls.append(("brush", name))
