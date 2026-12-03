@@ -116,7 +116,7 @@ Aggiornato: 2026-12-03. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 
 ## Prossimi passi
 1. Prove della 0.18.0 nel visore (`docs/PROVE.md`, punti D1-D13), poi della 0.17.0 (`docs/PROVE.md`, punti W1-W12), poi della 0.16.0 (G1-G10), della 0.15.0 (L1-L9), della 0.14.0 (T1-T9), della 0.13.0 (F1-F13), della 0.12.0 (A1-A5, V1-V6 e C1), della 0.11.0 (B1-B8 e S1-S7), della 0.10.0 (P1-P9) e quelle ancora aperte della 0.9.1 (1-12), con gli fps prima e dopo in una scena con molti oggetti.
-2. Quando le prove riescono l'utente dice "unisci": le pull request #3-#17 e la nuova (0.18.0) sono impilate una sopra l'altra e vanno unite in ordine; la nuova e' la cima della pila.
+2. Quando le prove riescono l'utente dice "unisci": le pull request #3-#17 e la nuova (0.18.0, #18) sono impilate una sopra l'altra e vanno unite in ordine; la nuova e' la cima della pila.
 3. Tasti fisici del Frame: serve sapere quali corrispondono ad A e B (destro) e a X e Y (sinistro) per un binding SteamVR dedicato (D29); la prova W9 chiede quale tasto fisico e' "Left Y".
 4. Release: la crea l'utente con il workflow `release` dopo l'unione.
 
