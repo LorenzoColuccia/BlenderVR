@@ -1,5 +1,19 @@
 # Novita'
 
+## 0.16.0
+Lente topologica: intorno alla punta del pennello compare la griglia vera della mesh (gli spigoli), per vedere la risoluzione proprio dove stai scolpendo.
+
+- Nella pagina Look, sotto "Reset look", c'e' la riga "Lens": Off, Small, Medium, Large. La zona e' un multiplo del raggio del pennello (1,5, 2,5 e 4 volte), quindi segue il pennello quando lo ingrandisci o lo rimpicciolisci. E' spenta di partenza e la scelta si salva fra una sessione e l'altra.
+- Cosa si vede: gli spigoli veri della mesh, non quelli dei triangoli: su una mesh a quad (dopo un Remesh a voxel, per esempio) vedi quadrati e non le diagonali; su una mesh a triangoli vedi i triangoli. Sono linee azzurre di 2 pixel, piene vicino alla punta e sempre piu' trasparenti verso il bordo della zona, nascoste dietro la superficie come tutto il resto.
+- Se gli spigoli sullo schermo sono piu' piccoli di circa 2-6 pixel (mesh molto fitta o guardata da lontano) le linee sfumano fino a sparire invece di diventare una macchia: avvicinati per vederle.
+- Se la mesh e' cosi' fitta che dentro la zona ci sono piu' di 40.000 spigoli, la zona si rimpicciolisce (restano quelli piu' vicini alla punta). Sopra 600.000 vertici la lente non si disegna.
+- Ogni mano che sta puntando la mesh ha la sua lente. Il bordo del pennello resta com'e'.
+- Settings: nuova azione per i tasti, "Topology lens", che in scultura passa da Off a Small, Medium, Large e di nuovo Off.
+- La mesh si rilegge quando la punta esce dalla zona gia' calcolata (al massimo ogni 0,06 s) e quando la mesh cambia (al massimo ogni 0,25 s, anche mentre scolpisci). Con una mesh da 490.000 vertici una ricostruzione costa 8-17 ms su un PC di prova lento; con 100-200.000 vertici circa 2-4 ms (stimato).
+- Come la sovrimpressione del bordo del pennello: usa la mesh di base (modificatori, multires e chiavi di forma non cambiano le linee), solo nell'area XR (non nella vista 3D del PC), e con la simmetria non compare una seconda lente dal lato specchiato.
+- Sotto il cofano: lo shader del bordo e quello della lente ora si costruiscono con lo stesso codice (`shaderkit`); il bordo si disegna identico (confronto fra le immagini di `tools/render_ring.py` prima e dopo). Lo shader della lente usa 112 byte di costanti, sotto i 128 che Vulkan garantisce.
+- Non provato nel visore: se la lente si vede e si legge, lo spessore e il colore, la distanza a cui le linee spariscono, gli scatti sulle mesh dense, come segue la superficie mentre scolpisci.
+
 ## 0.15.0
 Pagina "Look" nel pannello: cambia l'aspetto della scena nel visore (luce, MatCap, colore, cavita', contorno, raggi X, pavimento) senza toccare la vista 3D del desktop.
 

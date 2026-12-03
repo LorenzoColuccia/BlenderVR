@@ -1,4 +1,4 @@
-from . import placement, stabilizer
+from . import lens, placement, stabilizer
 from .files import SORTS
 from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
 
@@ -10,7 +10,8 @@ ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Re
            ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
            ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
-           ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"))
+           ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
+           ("lens", "Topology lens"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo",
             "right:stick_click": "home", "left:stick_click": "home"}
@@ -32,12 +33,13 @@ class Preferences:
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
+        self.lens = lens.clean(data.get("lens"))
         self.saver = save
 
     def to_dict(self):
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
                 "image_sort": self.image_sort, "placement": dict(self.placement),
-                "stabilizer": self.stabilizer}
+                "stabilizer": self.stabilizer, "lens": self.lens}
 
     def save(self):
         if self.saver is not None:
@@ -111,6 +113,9 @@ def execute(session, action, hand):
             scene.set_mirror(0, not mirror[0])
     elif action == "stabilizer" and scene.current_mode() == "SCULPT":
         session.prefs.stabilizer = session.sculpt.toggle_stabilize()
+        session.prefs.save()
+    elif action == "lens" and scene.current_mode() == "SCULPT":
+        session.prefs.lens = lens.next_size(session.prefs.lens)
         session.prefs.save()
 
 

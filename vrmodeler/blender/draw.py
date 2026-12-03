@@ -7,7 +7,7 @@ from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
 
 from ..core import overlay, voxel
-from . import edit_overlay, gpu_draw, image_overlay, panel_draw, surface
+from . import edit_overlay, gpu_draw, image_overlay, lens, panel_draw, surface
 
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
@@ -112,6 +112,7 @@ def draw_scene(region):
         guarded("panel", draw_panel, view)
         guarded("images", image_overlay.draw, view, region)
         guarded("surface", surface.draw, view, region)
+        guarded("lens", lens.draw, view, region)
         guarded("edit", edit_overlay.draw, view, region)
         guarded("blades", draw_blades, view)
         guarded("lines", draw_lines, view)
@@ -143,6 +144,8 @@ def draw_problems():
     lines = [f"draw error x{count}: {text[:90]}" for text, count in list(ERRORS.items())[:2]]
     if surface.STATE["failed"]:
         lines.append(f"surface overlay off: {surface.STATE['failed'][:90]}")
+    if lens.STATE["failed"]:
+        lines.append(f"lens off: {lens.STATE['failed'][:90]}")
     return lines
 
 
@@ -162,6 +165,7 @@ def disable():
         bpy.types.SpaceView3D.draw_handler_remove(handle, region)
     HANDLES.clear()
     PROVIDER["view"] = None
+    lens.release()
 
 
 def tag_redraw(force=False):

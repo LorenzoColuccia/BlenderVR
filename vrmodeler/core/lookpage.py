@@ -1,4 +1,4 @@
-from . import look
+from . import lens, look
 from .panel import cell, glyph
 
 
@@ -11,10 +11,18 @@ def tag(key, text):
     return cell("look-" + key, text, "label", weight=0.9)
 
 
+def lens_row(rows_, state):
+    chosen = lens.clean(state.get("lens"))
+    rows_.row([tag("lens", "Lens")]
+              + [cell(f"lens:{key}", label, "toggle", on=key == chosen)
+                 for key, label in lens.SIZES])
+
+
 def rows(rows_, state):
     data = state.get("look")
     if not data:
         rows_.row([cell("hint", "Look is not available here", "label")])
+        lens_row(rows_, state)
         return
     ok = look.enabled(data)
     rows_.row([tag("view", "View")] + toggles("type", look.TYPES, data["type"]))
@@ -28,3 +36,4 @@ def rows(rows_, state):
     rows_.row([cell(f"look:fx:{key}", label, "toggle", on=bool(data[key]), enabled=ok[key])
                for key, label in look.EFFECTS])
     rows_.row([cell("look:reset", "Reset look")])
+    lens_row(rows_, state)
