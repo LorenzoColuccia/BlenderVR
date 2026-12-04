@@ -1,9 +1,13 @@
 from fakes_color import FakeColorMixin
+from fakes_multires import FakeMultiresMixin
 
 from vrmodeler.core import array_spec
 
 
-class FakeModelingMixin(FakeColorMixin):
+class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin):
+    def with_extras(self, state):
+        return self.with_multires(self.with_paint(state))
+
     def setup_modeling(self):
         self.knives = []
         self.knife_result = (True, None, 2)
@@ -13,6 +17,7 @@ class FakeModelingMixin(FakeColorMixin):
         self.setup_deform()
         self.setup_file()
         self.setup_color()
+        self.setup_multires()
 
     def knife_cut(self, points, hint, scale):
         self.knives.append((points, hint, scale))

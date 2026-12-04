@@ -1,5 +1,18 @@
 # Novita'
 
+## 0.31.0
+Sesta idea della ricerca sui software simili: scolpire a livelli (come ZBrush e Blender Multires) senza uscire dal visore.
+
+- Nuova scheda **Multires** nella pagina Brushes (dopo Remesh). Senza livelli dice "No levels yet: 1.3k faces" e ha due pulsanti: **Subdivide** (suddivisione liscia, Catmull-Clark: la forma si arrotonda e rimpicciolisce un po') e **Keep shape** (suddivisione semplice: la superficie resta dov'era e le facce diventano quattro volte di piu'). Il primo premuto aggiunge il modificatore Multires all'oggetto.
+- Con dei livelli compaiono due righe con **-** e **+**: **Sculpt n/N** (il livello che vedi e scolpisci in Sculpt Mode) e **View n/N** (il livello che vedi fuori da Sculpt Mode, per esempio in Object Mode). Sotto, "3 levels: 8.2k faces at Sculpt" (le facce del livello Sculpt). Un - o + che non si puo' fare e' grigio. Abbassare il livello Sculpt non cancella il dettaglio: tornando su lo ritrovi (e' come funziona il Multires di Blender).
+- Dopo un Subdivide, Sculpt, View e Render vanno tutti al nuovo livello. In Sculpt Mode Blender di suo lascia il livello View dov'era (usciresti in Object Mode con la forma grezza): qui lo allineiamo (provato: in Object Mode le facce sono quelle del livello nuovo).
+- Il **limite** e' 2 milioni di facce (come per Shape e Remesh): oltre, la scheda dice "Too many faces: about 2.1M" e non fa niente. Il conteggio e' esatto (angoli x 4 per ogni livello dopo il primo; confrontato con le facce che Blender costruisce nei primi due livelli).
+- Due nuove azioni assegnabili in Settings > Controller shortcuts: **Multires level +** e **Multires level -** (nessun tasto di default): cambiano il livello Sculpt mentre scolpisci, solo in Sculpt Mode, e vicino alla mano compare "Sculpt level 2/3" (oppure "Sculpt level is already the top").
+- **Annulla**: ogni Subdivide e ogni cambio di livello e' una voce di annulla del visore (un tocco = un annulla). Il Subdivide usa l'operatore di Blender (con il suo passo di annulla); il cambio di livello aggiunge un passo con `ed.undo_push`.
+- Con un Multires sull'oggetto, **Shape, Knife, Bool (sull'oggetto da modificare), Deform e Remesh** dicono "Not with Multires levels" e non fanno niente. Prima Shape e Knife davano un errore di Blender ("Cannot move above a modifier requiring original data") dentro il visore, anche con un Multires fatto in Blender. Il voxel remesh di Blender con Multires non parte comunque.
+- Sotto il cofano: `blender/multires_ops.py` (stato, Subdivide, passo di livello), `scene_multires.py`, `core/multires_spec.py` (testo), `core/multires_actions.py` (scheda, pulsanti, azioni dei tasti); `mask_ops.multires_of` e `WITH_MULTIRES` servono ai rifiuti.
+- Non provato nel visore. Provato senza visore: nucleo (`test_multires_panel.py`: 15) e con Blender 5.2.5 (`test_multires_ops.py`: 18: modificatore e livelli dopo il Subdivide, facce uguali a quelle valutate da Blender in Object Mode, Keep shape sulla superficie originale contro lo smussamento del Catmull-Clark, limite di facce, rifiuto di Blender che toglie il modificatore appena aggiunto, passi e limiti, i cinque rifiuti, stato del pannello, annulla). Non provato: il pennello a livelli diversi, i passi di annulla dentro una finestra vera (in background non ci sono), il costo di Subdivide e del cambio di livello su mesh grandi.
+
 ## 0.30.0
 Quinta idea della ricerca sui software simili: dipingere in VR senza dover uscire a Blender per scegliere il colore.
 
