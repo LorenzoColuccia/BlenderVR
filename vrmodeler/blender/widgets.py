@@ -87,7 +87,24 @@ def tab(item, hover, palette, accent):
 
 
 
+def swatch(item, hover, palette):
+    code = item.label
+    try:
+        color = tuple(int(code[i:i + 2], 16) / 255.0 for i in (1, 3, 5)) + (1.0,)
+    except ValueError:
+        color = DIM
+    style = palette["widgets"][STYLE["button"]]
+    radius = min(MAX_RADIUS, style["roundness"] * (item.rect[3] - item.rect[1]) * 0.5)
+    ring = WHITE_TEXT if item.on else style["outline"]
+    inner = lighten(color, HOVER_LIFT) if item.key == hover else color
+    shapes = []
+    ringed(shapes, item.rect, radius, inner, ring, RING * 2.0 if item.on else OUTLINE)
+    return shapes, None
+
+
 def widget(item, hover, palette, accent):
+    if item.kind == "swatch":
+        return swatch(item, hover, palette)
     if item.kind in SILENT:
         return [], DIM if item.key.startswith(NOTES) else None
     if item.kind == "bigtab":
