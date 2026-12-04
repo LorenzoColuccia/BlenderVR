@@ -15,6 +15,7 @@ from .deform_tool import DeformTool
 from .knife_tool import KnifeTool
 from .shape_tool import ShapeTool
 from .perf import FrameStats
+from .quickmode import QuickMode
 from .sculpt import SculptTool
 from .undolog import UndoLog
 
@@ -51,6 +52,8 @@ class Session:
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,
                                  busy=lambda side: self.menu.covers(side),
                                  stabilize=self.prefs.stabilizer)
+        self.quick = QuickMode(scene, self.sculpt)
+        self.sculpt.stroke_mode = self.quick.stroke_mode
         self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.knife = KnifeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.deform = DeformTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
@@ -60,10 +63,11 @@ class Session:
         self.menu = MenuTool(scene, self.sculpt, self.undo_log, haptics, fps=self.stats.fps,
                              tools=self.tool_state, note=note)
         self.shortcuts = shortcuts.ShortcutTool(
-            self.prefs, lambda action, hand: shortcuts.execute(self, action, hand), self.grab.drop)
+            self.prefs, lambda action, hand: shortcuts.execute(self, action, hand), self.grab.drop,
+            self.quick.hold)
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
-        self.tools = [self.shortcuts, self.menu, self.blade, self.sculpt, self.shape,
+        self.tools = [self.shortcuts, self.quick, self.menu, self.blade, self.sculpt, self.shape,
                       self.knife, self.deform, self.edit, self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0

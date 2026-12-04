@@ -72,9 +72,9 @@ class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene):
     def sculpt_begin(self):
         self.bridge.begin()
 
-    def sculpt_dab(self, points, pressure, radius, origin):
+    def sculpt_dab(self, points, pressure, radius, origin, mode="NORMAL"):
         surface.mark_changed()
-        return self.bridge.dab(points, pressure, radius, origin)
+        return self.bridge.dab(points, pressure, radius, origin, mode)
 
     def sculpt_end(self):
         self.bridge.end()

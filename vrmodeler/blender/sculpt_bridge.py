@@ -119,7 +119,7 @@ class SculptBridge:
         rv3d.view_perspective = "PERSP"
         rv3d.update()
 
-    def dab(self, points, pressure, radius, origin):
+    def dab(self, points, pressure, radius, origin, mode="NORMAL"):
         found = view3d()
         paint = self.paint()
         if found is None or paint is None or paint.brush is None:
@@ -137,7 +137,7 @@ class SculptBridge:
         elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]
         with bpy.context.temp_override(window=window, area=area, region=region):
             result = bpy.ops.sculpt.brush_stroke("EXEC_DEFAULT", True, stroke=elements,
-                                                 mode="NORMAL", override_location=True)
+                                                 mode=mode, override_location=True)
         return "FINISHED" in result
 
     def end(self):

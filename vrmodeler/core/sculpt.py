@@ -50,6 +50,7 @@ class SculptTool:
         self.total_dabs = 0
         self.total_failed = 0
         self.stroke_count = 0
+        self.stroke_mode = lambda: "NORMAL"
 
     def active(self):
         return self.tools.tool == BRUSH and self.scene.sculpt_target() is not None
@@ -149,7 +150,8 @@ class SculptTool:
         pressure = max(MIN_PRESSURE, hand.trigger)
         points = brushes.points(self.scene.sculpt_brush(), stroke.last, tip,
                                 stroke.dabs + stroke.failed)
-        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), hand.aim[0])
+        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), hand.aim[0],
+                                   self.stroke_mode())
         if ok:
             stroke.dabs += 1
             self.total_dabs += 1
@@ -180,7 +182,8 @@ class SculptTool:
 
     def brush_view(self, side, tip):
         item = {"side": side, "center": tip, "normal": self.normals[side],
-                "radius": self.world_radius(), "state": self.state(side)}
+                "radius": self.world_radius(), "state": self.state(side),
+                "invert": self.stroke_mode() == "INVERT"}
         if side in self.pulls:
             item["pull"] = self.pulls[side]
         return item
