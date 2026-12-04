@@ -21,7 +21,8 @@ def build(menu, detail=True):
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
                  array_note=tools.array_note,
-                 shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize)
+                 shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize,
+                 deform_distance=tools.deform_distance, deform_strength=tools.deform_strength)
     state.update(collections=menu.scene.collection_list(), collection=tools.collection,
                  window=tools.window)
     if state["page"] == COLLECTION:

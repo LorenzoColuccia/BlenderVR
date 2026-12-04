@@ -95,10 +95,12 @@ class SculptPageTests(unittest.TestCase):
 
     def test_the_tools_are_tiles_and_the_sliders_share_one_row(self):
         items = by_key(build("SCULPT", "Brushes", stabilizer=0.02))
-        tools = [items["tool:" + k] for k in ("brush", "shape", "line_project", "line_trim",
-                                               "line_mask")]
-        self.assertEqual({t.kind for t in tools}, {"tile"})
+        tools = [items["tool:" + k] for k in ("brush", "shape", "line_project", "line_trim")]
+        second = [items["tool:" + k] for k in ("line_mask", "knife", "deform")]
+        self.assertEqual({t.kind for t in tools + second}, {"tile"})
         self.assertEqual(len({round(t.rect[1], 6) for t in tools}), 1)
+        self.assertEqual(len({round(t.rect[1], 6) for t in second}), 1)
+        self.assertLess(second[0].rect[3], tools[0].rect[1])
         sliders = [items[k] for k in ("radius", "strength", "stabilize")]
         self.assertEqual(len({round(s.rect[1], 6) for s in sliders}), 1)
         self.assertLess(sliders[0].rect[2], sliders[1].rect[0])

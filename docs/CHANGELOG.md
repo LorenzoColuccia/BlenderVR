@@ -1,5 +1,19 @@
 # Novita'
 
+## 0.24.0
+Il pennello Deform: una sfera ancorata alla mano destra, a una certa distanza. Quello che sta dentro la sfera, tenendo premuto il grilletto, segue la mano in tutte e tre le direzioni.
+
+- Nella pagina Sculpt un nuovo strumento "Deform" (icona di Blender, accanto a Knife; i sei strumenti vanno ora su due righe da quattro). Quando e' attivo, davanti alla mano destra compare una sfera: azzurra se dentro c'e' geometria, grigia e quasi invisibile se e' vuota, verde mentre la tieni.
+- Come si usa: avvicina la sfera alla parte da muovere, tieni premuto il grilletto destro e muovi la mano: i punti dentro la sfera seguono lo spostamento della mano (non la rotazione). Rilascia per finire. Se la sfera e' vuota il grilletto non fa niente e il pannello scrive "Nothing inside the sphere".
+- Intorno al centro l'effetto e' pieno e sfuma verso il bordo (curva morbida, come un pennello Grab con falloff liscio): la geometria al centro segue tutta la mano, quella al bordo quasi niente, senza gradini.
+- Tre cursori nella riga sotto gli strumenti: Radius (la grandezza della sfera, la stessa del pennello; si cambia anche con lo stick destro su/giu), Distance (da 10 a 80 cm, di serie 30: a che distanza dalla mano sta il centro; col mondo scalato segue la scala) e Strength (da 0,05 a 1,00, di serie 1,00: 1,00 = al centro la geometria segue la mano per intero, meno = segue una parte).
+- Rispetta la maschera (i punti mascherati non si muovono, quelli mezzo mascherati seguono la meta') e i vertici nascosti, e con la simmetria della mesh (X, Y, Z) muove anche il lato opposto in specchio.
+- Non e' il pennello Grab di Blender: quello sposta solo nel piano della vista e ha bisogno della finestra 3D. Questo lavora direttamente sui punti (con numpy), quindi segue la mano in profondita' e funziona anche senza finestra.
+- Un passo di annulla per ogni presa (A e B destro). Il testo "Deformed N vertices" dice quanti punti si sono mossi.
+- Rifiuti, con il motivo scritto nel pannello quando premi il grilletto: shape key ("Deform needs a mesh without shape keys"), mesh con piu' di 2 milioni di punti ("The mesh is too heavy for Deform"), tutto quello che sta dentro e' mascherato o nascosto ("Everything inside the sphere is masked or hidden"); fuori da Sculpt Mode lo strumento non c'e'.
+- Limiti: solo la mano destra, una presa alla volta; solo spostamento (niente rotazione ne' scala della presa); lavora sulla mesh di base, quindi i modificatori (per esempio "VRM Array") non vengono considerati; la forma non e' ripulita dopo il movimento (se allunghi molto i triangoli restano allungati: serve Remesh).
+- Non provato nel visore: come si sente il movimento (la sfera a 30 cm, lo spessore delle linee, la trasparenza), quanto costa a ogni fotogramma sulle mesh dense (la scrittura dei punti e' veloce, ma l'aggiornamento di Blender nella finestra vera non e' misurato), l'annulla in una sessione di scultura vera, il pannello piu' alto per le due righe di strumenti. Provato con Blender vero (senza visore): conteggio dei punti nella sfera, falloff liscio, forza, riparto dalla geometria originale a ogni passo, sfera vuota, maschera, vertici nascosti, simmetria, trasformazione dell'oggetto, shape key, solo in Sculpt Mode, risultato visibile nell'oggetto valutato (`tests/blender/test_deform.py`); lo strumento, i cursori e la pagina nel nucleo (`test_deform_tool.py`, `test_deform_panel.py`); la sfera e la pagina fuori schermo (`tools/render_deform.py`, `tools/render_panel.py`).
+
 ## 0.23.0
 L'array lineare e circolare: nella pagina Object una card "Array" fa copie dell'oggetto in fila o su un anello. E' un modificatore Array di Blender vero, quindi resta modificabile finche' non lo applichi.
 

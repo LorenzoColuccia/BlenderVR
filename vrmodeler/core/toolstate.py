@@ -1,10 +1,13 @@
 BRUSH = "brush"
 SHAPE = "shape"
 KNIFE = "knife"
+DEFORM = "deform"
+DEFORM_DISTANCE = 0.3
+DEFORM_STRENGTH = 1.0
 SHAPE_KINDS = ("sphere", "cube")
 SHAPE_SIGNS = ("add", "subtract")
 LINE_TOOLS = ("line_project", "line_trim", "line_mask")
-SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS + (KNIFE,)
+SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS + (KNIFE, DEFORM)
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
 UTILITIES = ("Images", "Modifiers", "Look", "Settings")
@@ -36,6 +39,8 @@ class ToolState:
         self.array_note = None
         self.shape = SHAPE_KINDS[0]
         self.sign = SHAPE_SIGNS[0]
+        self.deform_distance = DEFORM_DISTANCE
+        self.deform_strength = DEFORM_STRENGTH
 
     def sync(self, mode):
         mode = mode if mode in MODE_TOOLS else "OBJECT"

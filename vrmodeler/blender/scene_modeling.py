@@ -3,6 +3,7 @@ import bpy
 from . import (
     array_ops,
     boolean_ops,
+    deform_ops,
     edit_overlay,
     knife_ops,
     mask_ops,
@@ -87,6 +88,21 @@ class ModelingScene:
         result = array_ops.remove()
         changed()
         return result
+
+    def deform_probe(self, center, radius):
+        return deform_ops.probe(center, radius)
+
+    def deform_begin(self, center, radius, strength):
+        return deform_ops.begin(center, radius, strength)
+
+    def deform_why(self):
+        return deform_ops.why()
+
+    def deform_move(self, center):
+        return deform_ops.move(center)
+
+    def deform_end(self):
+        return deform_ops.end()
 
     def knife_cut(self, points, hint, scale):
         result = knife_ops.apply(points, hint, scale)

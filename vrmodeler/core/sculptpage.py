@@ -1,12 +1,13 @@
-from . import stabilizer, voxel
+from . import deform_spec, stabilizer, voxel
 from .panel import ROW, TILE, TILE1, cell, radius_unit
 from .sculpt_actions import voxel_unit
-from .toolstate import BRUSH, KNIFE, SHAPE
+from .toolstate import BRUSH, DEFORM, KNIFE, SHAPE
 
 FAVORITES = ("Draw", "Clay", "Clay Strips", "Clay Thumb", "Smooth", "Grab", "Snake Hook",
              "Flatten/Contrast", "Pinch/Magnify", "Inflate/Deflate", "Crease Polish", "Mask")
 SCULPT_TOOLS = (("brush", "Brush"), ("shape", "Shape"), ("line_project", "Line Project"),
-                ("line_trim", "Line Trim"), ("line_mask", "Line Mask"), ("knife", "Knife"))
+                ("line_trim", "Line Trim"), ("line_mask", "Line Mask"), ("knife", "Knife"),
+                ("deform", "Deform"))
 MASK_OPS = (("clear", "Clear"), ("invert", "Invert"), ("fill", "Fill"), ("smooth", "Smooth"),
             ("sharpen", "Sharpen"), ("grow", "Grow"), ("shrink", "Shrink"),
             ("contrast_up", "Contrast +"), ("contrast_down", "Contrast -"))
@@ -51,6 +52,18 @@ def knife_settings(rows):
     rows.row([cell("hint2", "The beam cuts the object in two. A closed loop cuts out a piece", "label")])
 
 
+def deform_settings(rows, state):
+    radius = state.get("radius", 0.05)
+    distance = state.get("deform_distance", 0.3)
+    strength = state.get("deform_strength", 1.0)
+    rows.row([cell("radius", f"Radius {radius * 100.0:.1f} cm", "slider", value=radius_unit(radius)),
+              cell("deform_distance", deform_spec.text("distance", distance), "slider",
+                   value=deform_spec.to_unit("distance", distance)),
+              cell("deform_strength", deform_spec.text("strength", strength), "slider",
+                   value=deform_spec.to_unit("strength", strength))])
+    rows.row([cell("hint", "Put geometry in the sphere, hold the trigger and move the hand", "label")])
+
+
 def mirror_row(rows, state):
     direction = state.get("direction")
     mirror = state.get("mirror")
@@ -65,14 +78,16 @@ def mirror_row(rows, state):
 def tool_card(rows, state):
     tool = state.get("tool", BRUSH)
     rows.card("Tool")
-    rows.row([cell("tool:" + key, label, "tile", on=key == tool, icon=tool_icon(key, state))
-              for key, label in SCULPT_TOOLS], TILE1)
+    rows.grid([cell("tool:" + key, label, "tile", on=key == tool, icon=tool_icon(key, state))
+               for key, label in SCULPT_TOOLS], TILE1, 4)
     if tool == BRUSH:
         brush_sliders(rows, state)
     elif tool == SHAPE:
         shape_settings(rows, state)
     elif tool == KNIFE:
         knife_settings(rows)
+    elif tool == DEFORM:
+        deform_settings(rows, state)
     else:
         rows.row([cell("hint", dict(SCULPT_TOOLS).get(tool, "Tool") + ": aim and pull the trigger", "label")])
     mirror_row(rows, state)

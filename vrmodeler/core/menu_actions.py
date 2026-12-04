@@ -2,6 +2,7 @@ from . import (
     array_actions,
     boolean_actions,
     collection_actions,
+    deform_actions,
     image_actions,
     lens_actions,
     look_actions,
@@ -92,7 +93,8 @@ def begin_slide(menu, key):
 
 
 def slide(menu, key, unit):
-    if sculpt_actions.slide(menu, key, unit) or array_actions.slide(menu, key, unit):
+    if (sculpt_actions.slide(menu, key, unit) or array_actions.slide(menu, key, unit)
+            or deform_actions.slide(menu, key, unit)):
         return
     if key == "radius":
         menu.sculpt.radius = unit_radius(unit)
