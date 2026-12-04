@@ -1,6 +1,6 @@
 import bpy
 
-from . import array_ops, object_ops
+from . import object_ops
 from .collection_base import find, is_root, own_objects, path_to, scene_root
 
 
@@ -26,19 +26,6 @@ def show(name, value):
             layer.hide_viewport = False
     else:
         chain[-1].hide_viewport = True
-    return True
-
-
-def render(name, value):
-    collection = find(name)
-    if collection is None:
-        return False
-    if is_root(collection):
-        for obj in collection.objects:
-            if not array_ops.hidden(obj):
-                obj.hide_render = not value
-        return True
-    collection.hide_render = not value
     return True
 
 

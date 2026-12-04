@@ -62,8 +62,8 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
 ### Collection nel pannello (0.19.0)
-Sul lato destro del pannello, fra Modifiers e Look, c'e' una scheda per ogni collection della scena e sotto il "+" per crearne una nuova. Toccando una scheda si apre l'elenco degli oggetti: icona del tipo, nome (lo seleziona, in Object Mode), occhio (visibile nella vista) e fotocamera (visibile nel render); l'occhio in cima alla card nasconde l'intera collection.
-- Nella testata della collection: l'occhio (nasconde o mostra la collection; sulla Scene Collection nasconde i suoi oggetti, su una collection esclusa o sotto una nascosta la riporta in vista) e la camera di render (la camera di una collection spegne il render di tutto quello che contiene).
+Sul lato destro del pannello, fra Modifiers e Look, c'e' una scheda per ogni collection della scena e sotto il "+" per crearne una nuova. Toccando una scheda si apre l'elenco degli oggetti: icona del tipo, nome (lo seleziona, in Object Mode), e occhio (visibile nella vista); l'occhio in cima alla card nasconde l'intera collection.
+- L'occhio nella testata della collection nasconde o mostra la collection; sulla Scene Collection nasconde i suoi oggetti, su una collection esclusa o sotto una nascosta la riporta in vista.
 - "Delete this collection" la elimina: gli oggetti e le collection figlie passano a quella sopra (non si perde niente, un passo di annulla); non si puo' sulla Scene Collection.
 - "Move selection here" sposta gli oggetti selezionati nella collection; "New objects here" la rende attiva, cosi' le primitive aggiunte dal pannello finiscono li'.
 - Oltre 8 oggetti si sfoglia con le frecce; oltre 4 collection l'ultima scheda ("More collections") fa scorrere l'elenco. Il pannello cresce fino a circa 40 cm per far stare le schede.

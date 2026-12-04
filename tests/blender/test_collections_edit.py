@@ -34,7 +34,7 @@ class CollectionEditTests(unittest.TestCase):
         loose = fresh_object("Loose", self.root)
         bpy.context.view_layer.update()
         entry = listed(self.scene, "Scene Collection")
-        self.assertEqual((entry["root"], entry["show"], entry["render"]), (True, True, True))
+        self.assertEqual((entry["root"], entry["show"]), (True, True))
         self.assertTrue(self.scene.collection_show("Scene Collection", False))
         bpy.context.view_layer.update()
         self.assertFalse(loose.visible_get())
@@ -78,25 +78,6 @@ class CollectionEditTests(unittest.TestCase):
         self.assertTrue(self.scene.collection_show("Child", False))
         self.assertTrue(listed(self.scene, "Main")["show"])
         self.assertFalse(listed(self.scene, "Child")["show"])
-
-    def test_the_collection_camera_switches_the_render_flag(self):
-        self.assertTrue(listed(self.scene, "Main")["render"])
-        self.assertTrue(self.scene.collection_render("Main", False))
-        self.assertTrue(self.home.hide_render)
-        self.assertFalse(listed(self.scene, "Main")["render"])
-        self.assertFalse(self.scene.collection_view("Main", 0, 5)["render"])
-        self.assertTrue(self.scene.collection_render("Main", True))
-        self.assertFalse(self.home.hide_render)
-        self.assertFalse(self.scene.collection_render("Missing", False))
-
-    def test_the_scene_collection_camera_acts_on_its_own_objects(self):
-        loose = fresh_object("Loose", self.root)
-        self.assertTrue(self.scene.collection_render("Scene Collection", False))
-        self.assertTrue(loose.hide_render)
-        self.assertFalse(listed(self.scene, "Scene Collection")["render"])
-        self.assertFalse(bpy.data.objects["Cube"].hide_render)
-        self.assertTrue(self.scene.collection_render("Scene Collection", True))
-        self.assertFalse(loose.hide_render)
 
     def test_delete_keeps_the_objects_in_the_parent_and_removes_the_collection(self):
         self.assertEqual(self.scene.collection_delete("Main"), "Scene Collection")

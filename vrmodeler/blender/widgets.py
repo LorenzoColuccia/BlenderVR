@@ -17,7 +17,7 @@ ACCENT = {"OBJECT": ((0.941, 0.549, 0.0, 1.0), (0.647, 0.376, 0.122, 1.0)),
           "EDIT": ((0.122, 0.788, 0.478, 1.0), (0.176, 0.49, 0.341, 1.0))}
 BUTTON_GLYPHS = ("smode:", "files:", "look:step")
 NOTES = ("in:", "outline-label", "mirror-label", "axis-label")
-DIMMED = ("mshow:", "oshow:", "orender:", "cshow", "crender")
+DIMMED = ("mshow:", "oshow:", "cshow")
 LEFT = ("osel:",)
 DIM = (0.76, 0.76, 0.76, 1.0)
 SILENT = ("label", "heading", "title")

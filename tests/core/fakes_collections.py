@@ -4,16 +4,14 @@ class FakeCollectionMixin:
         self.colors = {}
         self.types = {}
         self.hidden = set()
-        self.unrendered = set()
         self.off = set()
-        self.norender = set()
         self.root_group = "Scene Collection"
         self.active_group = ""
         self.group_calls = []
 
     def collection_list(self):
         return [{"name": name, "color": self.colors.get(name, "NONE"), "count": len(members),
-                 "show": name not in self.off, "render": name not in self.norender,
+                 "show": name not in self.off,
                  "root": name == self.root_group, "active": name == self.active_group}
                 for name, members in self.groups.items()
                 if members or name != self.root_group]
@@ -25,10 +23,10 @@ class FakeCollectionMixin:
         total = len(members)
         start = min(max(0, start), (total - 1) // limit * limit if total else 0)
         rows = [{"name": n, "type": self.types.get(n, "MESH"), "selected": n in self.selection,
-                 "show": n not in self.hidden, "render": n not in self.unrendered}
+                 "show": n not in self.hidden}
                 for n in members[start:start + limit]]
         return {"name": name, "total": total, "start": start, "rows": rows,
-                "show": name not in self.off, "render": name not in self.norender,
+                "show": name not in self.off,
                 "root": name == self.root_group, "active": name == self.active_group}
 
     def collection_new(self):
@@ -44,20 +42,14 @@ class FakeCollectionMixin:
         self.selection = [name]
         return True
 
-    def object_visibility(self, name, kind, value):
-        self.group_calls.append(("visibility", name, kind, value))
-        table = self.hidden if kind == "viewport" else self.unrendered
-        (table.discard if value else table.add)(name)
+    def object_visibility(self, name, value):
+        self.group_calls.append(("visibility", name, value))
+        (self.hidden.discard if value else self.hidden.add)(name)
         return True
 
     def collection_show(self, name, value):
         self.group_calls.append(("show", name, value))
         (self.off.discard if value else self.off.add)(name)
-        return True
-
-    def collection_render(self, name, value):
-        self.group_calls.append(("render", name, value))
-        (self.norender.discard if value else self.norender.add)(name)
         return True
 
     def collection_delete(self, name):

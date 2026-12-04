@@ -21,7 +21,7 @@ def build(count, page="Look", collection=None, window=0, mode="OBJECT", info=Non
 
 
 def outliner(total=3, start=0, **extra):
-    rows = [{"name": f"O{i}", "type": "MESH", "selected": i == 0, "show": True, "render": True}
+    rows = [{"name": f"O{i}", "type": "MESH", "selected": i == 0, "show": True}
             for i in range(start, min(total, start + PAGE_ROWS))]
     return dict({"name": "C0", "total": total, "start": start, "rows": rows, "show": True,
                  "active": False}, **extra)

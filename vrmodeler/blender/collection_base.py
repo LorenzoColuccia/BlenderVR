@@ -59,11 +59,6 @@ def shown(collection, chain):
     return not chain.get(collection.name_full, True)
 
 
-def rendered(collection):
-    if is_root(collection):
-        members = [o for o in collection.objects if not array_ops.hidden(o)]
-        return any(not o.hide_render for o in members) if members else True
-    return not collection.hide_render
 
 
 def path_to(collection):

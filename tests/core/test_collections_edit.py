@@ -8,28 +8,20 @@ from vrmodeler.core.toolstate import COLLECTION
 
 
 class EditPageTests(unittest.TestCase):
-    def test_the_collection_eye_and_camera_follow_the_collection_flags(self):
-        info = outliner(2, show=False, render=False)
+    def test_the_collection_eye_follows_the_collection_flag(self):
+        info = outliner(2, show=False)
         items = by_key(build(1, COLLECTION, "C0", info=info))
         self.assertEqual(items["cshow"].icon, ("glyph", "eye_off"))
-        self.assertEqual(items["crender"].icon, ("glyph", "render_off"))
         self.assertFalse(items["cshow"].on)
-        self.assertFalse(items["crender"].on)
         on = by_key(build(1, COLLECTION, "C0", info=outliner(2)))
-        self.assertEqual(on["crender"].icon, ("glyph", "render"))
+        self.assertEqual(on["cshow"].icon, ("glyph", "eye"))
 
-    def test_the_page_has_the_collection_camera_and_the_delete_button(self):
+    def test_the_page_has_no_render_camera_and_has_the_delete_button(self):
         items = by_key(build(1, COLLECTION, "C0", info=outliner(2)))
-        self.assertIn("crender", items)
+        self.assertFalse([key for key in items if "render" in key])
+        self.assertNotIn(("glyph", "render"), [item.icon for item in items.values()])
         self.assertIn("cdelete", items)
         self.assertEqual(items["cdelete"].label, "Delete this collection (objects move up)")
-
-    def test_an_object_with_render_off_shows_the_crossed_camera(self):
-        info = outliner(2)
-        info["rows"][1].update(render=False)
-        items = by_key(build(1, COLLECTION, "C0", info=info))
-        self.assertEqual(items["orender:O1"].icon, ("glyph", "render_off"))
-        self.assertEqual(items["orender:O0"].icon, ("glyph", "render"))
 
     def test_delete_needs_object_mode_and_never_works_on_the_scene_collection(self):
         for mode, extra, enabled in (("OBJECT", {}, True), ("SCULPT", {}, False),
@@ -48,16 +40,6 @@ class CollectionEditActionTests(UiSession):
 
     def keys(self):
         return list(self.items())
-
-    def test_the_collection_camera_toggles_the_render_flag_with_an_undo_step(self):
-        self.click("coll:Collection")
-        self.click("crender")
-        self.assertIn(("render", "Collection", False), self.scene.group_calls)
-        self.assertEqual(self.items()["crender"].icon, ("glyph", "render_off"))
-        self.assertIn("Disable Render", self.scene.undo_steps)
-        self.click("crender")
-        self.assertIn(("render", "Collection", True), self.scene.group_calls)
-        self.assertIn("Enable Render", self.scene.undo_steps)
 
     def test_the_collection_eye_pushes_an_undo_step(self):
         self.click("coll:Collection")

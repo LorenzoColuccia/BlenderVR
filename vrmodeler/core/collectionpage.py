@@ -13,9 +13,7 @@ def object_row(rows, entry, editable):
                    enabled=editable and entry.get("pick", True), weight=6.0,
                    icon=("glyph", KIND_GLYPHS.get(entry.get("type"), "object"))),
               glyph("oshow:" + name, "eye" if shown else "eye_off", on=shown,
-                    enabled=entry.get("hideable", True)),
-              glyph("orender:" + name, "render" if entry.get("render", True) else "render_off",
-                    on=entry.get("render", True))])
+                    enabled=entry.get("hideable", True))])
 
 
 def pager(rows, info):
@@ -33,10 +31,8 @@ def rows(rows_, state):
         rows_.row([cell("empty", "This collection is gone", "label")])
         return
     shown = info.get("show", True)
-    rendered = info.get("render", True)
-    rows_.card(info["name"], tools=[
-        (glyph("cshow", "eye" if shown else "eye_off", on=shown), TOOL_WIDTH),
-        (glyph("crender", "render" if rendered else "render_off", on=rendered), TOOL_WIDTH)])
+    rows_.card(info["name"], tools=[(glyph("cshow", "eye" if shown else "eye_off", on=shown),
+                                     TOOL_WIDTH)])
     editable = state.get("mode") == "OBJECT"
     for entry in info["rows"]:
         object_row(rows_, entry, editable)

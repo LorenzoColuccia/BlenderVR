@@ -1,5 +1,13 @@
 # Novita'
 
+## 0.25.1
+Tolta la camera di render dalle collection, su richiesta ("il simbolo di canera (render) toglilo dalle collections, non serve").
+
+- La pagina delle collection non ha piu' nessuna camera: ne' quella della collection nella testata (aggiunta nella 0.25.0) ne' quelle delle righe degli oggetti (c'erano dalla 0.19.0). Restano l'occhio della collection (sistemato nella 0.25.0), l'occhio degli oggetti, "Move selection here", "New objects here" e "Delete this collection".
+- Nessun cambiamento a Blender: i flag di render di oggetti e collection non vengono letti ne' toccati dal pannello. Chi aveva gia' spento il render di un oggetto con la 0.19.0-0.25.0 lo trova com'era; si cambia dall'Outliner sul desktop.
+- Nel codice: tolti i glifi della camera, i due pulsanti, i campi "render" della vista e la funzione che spegneva il render di una collection; `object_visibility` non ha piu' il tipo (solo la vista).
+- Non provato nel visore: com'e' la pagina senza la camera. Provato: tutti i test (542 del nucleo, 298 con Blender 5.2), il disegno fuori schermo della pagina (`tools/render_panel.py`).
+
 ## 0.25.0
 Tre richieste insieme: il Deform segue anche la rotazione della mano, le collection sono state sistemate (occhio, render, elimina) e il pannello ha la seconda rotazione nelle impostazioni.
 

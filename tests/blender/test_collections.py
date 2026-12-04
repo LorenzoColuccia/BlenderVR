@@ -83,17 +83,16 @@ class CollectionBridgeTests(unittest.TestCase):
         self.assertFalse(self.scene.collection_select("apple"))
         self.assertFalse(self.scene.collection_select("Missing"))
 
-    def test_the_eye_hides_in_the_view_layer_and_the_camera_in_the_render(self):
-        self.assertTrue(self.scene.object_visibility("Cube", "viewport", False))
+    def test_the_eye_hides_in_the_view_layer_and_leaves_the_render_flag_alone(self):
+        self.assertTrue(self.scene.object_visibility("Cube", False))
         self.assertTrue(bpy.data.objects["Cube"].hide_get())
         rows = {r["name"]: r for r in self.scene.collection_view("Main", 0, 10)["rows"]}
         self.assertFalse(rows["Cube"]["show"])
-        self.assertTrue(rows["Cube"]["render"])
-        self.assertTrue(self.scene.object_visibility("Cube", "viewport", True))
+        self.assertNotIn("render", rows["Cube"])
+        self.assertFalse(bpy.data.objects["Cube"].hide_render)
+        self.assertTrue(self.scene.object_visibility("Cube", True))
         self.assertFalse(bpy.data.objects["Cube"].hide_get())
-        self.assertTrue(self.scene.object_visibility("Zed", "render", False))
-        self.assertTrue(bpy.data.objects["Zed"].hide_render)
-        self.assertFalse(self.scene.object_visibility("Missing", "render", False))
+        self.assertFalse(self.scene.object_visibility("Missing", False))
 
     def test_the_collection_eye_hides_its_objects(self):
         self.assertTrue(self.scene.collection_show("Main", False))

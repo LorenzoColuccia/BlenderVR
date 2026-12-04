@@ -16,19 +16,19 @@ class PageTests(unittest.TestCase):
         for index in range(3):
             self.assertIn(f"osel:O{index}", items)
             self.assertIn(f"oshow:O{index}", items)
-            self.assertIn(f"orender:O{index}", items)
+            self.assertNotIn(f"orender:O{index}", items)
         self.assertTrue(items["osel:O0"].on)
         self.assertFalse(items["osel:O1"].on)
         self.assertIn("cshow", items)
+        self.assertNotIn("crender", items)
         self.assertNotIn("opage:1", items)
 
-    def test_the_eye_and_camera_follow_the_object_flags(self):
+    def test_the_eye_follows_the_object_flags(self):
         info = outliner(2)
-        info["rows"][1].update(show=False, render=False)
+        info["rows"][1].update(show=False)
         items = by_key(build(1, COLLECTION, "C0", info=info))
         self.assertEqual(items["oshow:O1"].icon, ("glyph", "eye_off"))
         self.assertFalse(items["oshow:O1"].on)
-        self.assertFalse(items["orender:O1"].on)
         self.assertTrue(items["oshow:O0"].on)
 
     def test_a_long_list_has_a_pager(self):
@@ -124,15 +124,13 @@ class ActionTests(UiSession):
         self.assertEqual(self.scene.selection, ["Cube"])
         self.assertTrue(self.items()["osel:Cube"].on)
 
-    def test_the_eye_and_the_camera_toggle_visibility_and_push_undo_steps(self):
+    def test_the_eye_toggles_visibility_and_pushes_undo_steps(self):
         self.click("coll:Collection")
         self.click("oshow:Cube")
-        self.assertIn(("visibility", "Cube", "viewport", False), self.scene.group_calls)
+        self.assertIn(("visibility", "Cube", False), self.scene.group_calls)
         self.assertEqual(self.items()["oshow:Cube"].icon, ("glyph", "eye_off"))
         self.click("oshow:Cube")
-        self.assertIn(("visibility", "Cube", "viewport", True), self.scene.group_calls)
-        self.click("orender:Blob")
-        self.assertIn(("visibility", "Blob", "render", False), self.scene.group_calls)
+        self.assertIn(("visibility", "Cube", True), self.scene.group_calls)
         self.assertIn("Hide Object", self.scene.undo_steps)
         self.assertIn("Show Object", self.scene.undo_steps)
 

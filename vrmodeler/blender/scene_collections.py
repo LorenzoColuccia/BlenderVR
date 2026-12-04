@@ -14,8 +14,8 @@ class CollectionScene:
     def collection_select(self, name):
         return collection_bridge.select(name)
 
-    def object_visibility(self, name, kind, value):
-        done = collection_bridge.visibility(name, kind, value)
+    def object_visibility(self, name, value):
+        done = collection_bridge.visibility(name, value)
         surface.mark_changed()
         return done
 
@@ -23,9 +23,6 @@ class CollectionScene:
         done = collection_edit.show(name, value)
         surface.mark_changed()
         return done
-
-    def collection_render(self, name, value):
-        return collection_edit.render(name, value)
 
     def collection_delete(self, name):
         parent = collection_edit.delete(name)

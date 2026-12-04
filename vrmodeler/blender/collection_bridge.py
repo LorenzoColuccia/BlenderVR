@@ -6,7 +6,6 @@ from .collection_base import (
     hidden_chain,
     is_root,
     layer_of,
-    rendered,
     scene_root,
     shown,
 )
@@ -30,7 +29,7 @@ def listing():
             continue
         color = getattr(collection, "color_tag", "NONE")
         out.append({"name": collection.name, "color": color, "count": sum(1 for o in collection.objects if not array_ops.hidden(o)),
-                    "show": shown(collection, chain), "render": rendered(collection),
+                    "show": shown(collection, chain),
                     "root": is_root(collection), "active": collection == active})
     return out
 
@@ -39,7 +38,7 @@ def row(obj, layer, selected, active):
     in_layer = obj.name in layer.objects
     return {"name": obj.name, "type": object_kind(obj), "selected": obj.name in selected,
             "active": obj == active, "show": in_layer and not obj.hide_get(),
-            "render": not obj.hide_render, "pick": in_layer and not obj.hide_select,
+            "pick": in_layer and not obj.hide_select,
             "hideable": in_layer}
 
 
@@ -56,7 +55,7 @@ def view(name, start, limit):
     selected = {o.name for o in layer.objects.selected}
     rows = [row(o, layer, selected, layer.objects.active) for o in members[start:start + limit]]
     return {"name": collection.name, "total": total, "start": start, "rows": rows,
-            "show": shown(collection, hidden_chain()), "render": rendered(collection),
+            "show": shown(collection, hidden_chain()),
             "root": is_root(collection),
             "active": bpy.context.view_layer.active_layer_collection.collection == collection}
 
@@ -81,13 +80,10 @@ def select(name):
     return True
 
 
-def visibility(name, kind, value):
+def visibility(name, value):
     obj = bpy.data.objects.get(name)
     if obj is None:
         return False
-    if kind == "render":
-        obj.hide_render = not value
-        return True
     if name not in bpy.context.view_layer.objects:
         return False
     try:
