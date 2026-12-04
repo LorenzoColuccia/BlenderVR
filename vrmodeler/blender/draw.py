@@ -62,6 +62,13 @@ def draw_badge(view):
         panel_draw.draw_badge(view["badge"])
 
 
+def draw_tags(view):
+    if view.get("tags"):
+        gpu.state.depth_test_set("NONE")
+        for tag in view["tags"]:
+            panel_draw.draw_badge(tag)
+
+
 def note_error(name, error):
     text = f"{name}: {type(error).__name__}: {error}"
     if text not in ERRORS and len(ERRORS) >= MAX_DRAW_ERRORS:
@@ -95,6 +102,7 @@ def draw_scene(region):
         guarded("blades", blade_draw.draw, view)
         guarded("lines", draw_lines, view)
         guarded("voxels", draw_voxels, view)
+        guarded("tags", draw_tags, view)
         guarded("badge", draw_badge, view)
     finally:
         gpu.state.depth_test_set(depth_test)

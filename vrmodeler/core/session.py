@@ -13,6 +13,7 @@ from .toolstate import ToolState
 from .navtool import NavigationTool
 from .deform_tool import DeformTool
 from .knife_tool import KnifeTool
+from .metro_tool import MetroTool
 from .shape_tool import ShapeTool
 from .perf import FrameStats
 from .quickmode import QuickMode
@@ -57,6 +58,7 @@ class Session:
         self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.knife = KnifeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.deform = DeformTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
+        self.metro = MetroTool(scene, self.tool_state, haptics, note)
         self.blade = BladeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.edit = EditTool(scene, self.undo_log, self.tool_state, haptics)
         self.stats = FrameStats()
@@ -68,7 +70,7 @@ class Session:
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
         self.tools = [self.shortcuts, self.quick, self.menu, self.blade, self.sculpt, self.shape,
-                      self.knife, self.deform, self.edit, self.grab, self.navigation]
+                      self.knife, self.deform, self.metro, self.edit, self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -140,6 +142,7 @@ class Session:
         data.update(self.shape.view())
         data.update(self.knife.view())
         data.update(self.deform.view())
+        data.update(self.metro.view())
         data.update(self.edit.view())
         data["sculpt_target"] = self.scene.sculpt_target()
         data["edit_target"] = self.scene.edit_target()
