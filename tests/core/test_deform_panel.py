@@ -47,6 +47,18 @@ class DeformPanelTests(UiSession):
         self.assertIn("hint", items)
         self.assertAlmostEqual(items["deform_strength"].value, 1.0)
 
+    def test_a_rotation_toggle_is_on_by_default_and_flips_the_setting(self):
+        self.pick()
+        self.step()
+        self.assertTrue(self.items()["deformrot"].on)
+        self.click("deformrot")
+        self.assertFalse(self.session.tool_state.deform_rotate)
+        self.step()
+        self.assertFalse(self.items()["deformrot"].on)
+        self.click("deformrot")
+        self.assertTrue(self.session.tool_state.deform_rotate)
+        self.assertEqual(self.scene.undo_steps, [])
+
     def test_the_sliders_change_the_distance_and_the_strength(self):
         self.pick()
         self.step()

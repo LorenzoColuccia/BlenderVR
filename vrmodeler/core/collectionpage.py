@@ -14,7 +14,8 @@ def object_row(rows, entry, editable):
                    icon=("glyph", KIND_GLYPHS.get(entry.get("type"), "object"))),
               glyph("oshow:" + name, "eye" if shown else "eye_off", on=shown,
                     enabled=entry.get("hideable", True)),
-              glyph("orender:" + name, "render", on=entry.get("render", True))])
+              glyph("orender:" + name, "render" if entry.get("render", True) else "render_off",
+                    on=entry.get("render", True))])
 
 
 def pager(rows, info):
@@ -32,8 +33,10 @@ def rows(rows_, state):
         rows_.row([cell("empty", "This collection is gone", "label")])
         return
     shown = info.get("show", True)
-    rows_.card(info["name"], tools=[(glyph("cshow", "eye" if shown else "eye_off", on=shown),
-                                     TOOL_WIDTH)])
+    rendered = info.get("render", True)
+    rows_.card(info["name"], tools=[
+        (glyph("cshow", "eye" if shown else "eye_off", on=shown), TOOL_WIDTH),
+        (glyph("crender", "render" if rendered else "render_off", on=rendered), TOOL_WIDTH)])
     editable = state.get("mode") == "OBJECT"
     for entry in info["rows"]:
         object_row(rows_, entry, editable)
@@ -46,4 +49,6 @@ def rows(rows_, state):
     rows_.row([cell("cmove", "Move selection here",
                     enabled=editable and bool(state.get("selected_count"))),
                cell("cactive", "New objects here", "toggle", on=info.get("active", False))])
+    rows_.row([cell("cdelete", "Delete this collection (objects move up)",
+                    enabled=editable and not info.get("root", False))])
     rows_.end()

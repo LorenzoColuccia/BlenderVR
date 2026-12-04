@@ -37,6 +37,24 @@ def on_show(menu, name, item):
     object_step(menu, done, "Hide Collection" if item.on else "Show Collection")
 
 
+def on_render(menu, name, item):
+    done = menu.scene.collection_render(menu.tools.collection, not item.on)
+    object_step(menu, done, "Disable Render" if item.on else "Enable Render")
+
+
+def on_delete(menu, name, item):
+    gone = menu.tools.collection
+    parent = menu.scene.collection_delete(gone)
+    object_step(menu, parent is not None, "Delete Collection")
+    if parent is None:
+        return
+    if parent in [entry["name"] for entry in menu.scene.collection_list()]:
+        menu.tools.open_collection(parent)
+    else:
+        menu.tools.utility = None
+        menu.tools.collection = None
+
+
 def on_page(menu, name, item):
     menu.tools.rows_from = max(0, menu.tools.rows_from + int(name) * PAGE_ROWS)
 
@@ -52,4 +70,5 @@ def on_active(menu, name, item):
 
 HANDLERS = {"coll": on_collection, "collnew": on_new, "collmore": on_more, "osel": on_select,
             "oshow": on_visibility("viewport"), "orender": on_visibility("render"),
-            "cshow": on_show, "opage": on_page, "cmove": on_move, "cactive": on_active}
+            "cshow": on_show, "crender": on_render, "cdelete": on_delete, "opage": on_page,
+            "cmove": on_move, "cactive": on_active}

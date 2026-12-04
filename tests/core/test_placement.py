@@ -60,6 +60,9 @@ class PlacementMath(unittest.TestCase):
         self.assertEqual(placement.text("side", -0.05), "-5 cm")
         self.assertEqual(placement.text("tilt", -15.0), "-15 deg")
         self.assertEqual(placement.text("tilt", 0.0), "0 deg")
+        self.assertEqual(placement.text("turn", 15.0), "+15 deg")
+        self.assertEqual(placement.text("turn", -10.0), "-10 deg")
+        self.assertEqual(placement.text("turn", 0.0), "0 deg")
         self.assertEqual(placement.text("size", 1.05), "105%")
         self.assertEqual(placement.text("gaze", 30.0), "30 deg")
         self.assertEqual(placement.text("gaze", 0.0), "off")
@@ -86,7 +89,7 @@ class PlacementMath(unittest.TestCase):
             mathx.q_rotate(pose[1], (0.0, 1.0, 0.0)), height / 2.0))), 1e-9)
 
     def test_mount_is_rigid_whatever_the_controller_does(self):
-        values = {**placement.DEFAULTS, "side": 0.03, "height": -0.02, "tilt": 15.0}
+        values = {**placement.DEFAULTS, "side": 0.03, "height": -0.02, "tilt": 15.0, "turn": -20.0}
         reference = relative(GRIPS[0], placement.mount(GRIPS[0], values, 1.0))
         for grip in GRIPS[1:]:
             pose = placement.mount(grip, values, 1.0)
@@ -106,6 +109,32 @@ class PlacementMath(unittest.TestCase):
         centre = mathx.sub(origin, mathx.mul(up, placement.REFERENCE_HEIGHT / 2.0))
         self.assertLess(mathx.distance(centre, (-0.10, 0.0, 0.0)), 1e-9)
         self.assertEqual(unit, 1.0)
+
+    def test_turn_spins_the_panel_about_its_own_vertical_axis_and_is_off_by_default(self):
+        self.assertEqual(placement.DEFAULTS["turn"], 0.0)
+        self.assertEqual(placement.LIMITS["turn"], (-45.0, 45.0, 5.0))
+        base = placement.mount(GRIPS[1], placement.DEFAULTS, 1.0)
+        turned = placement.mount(GRIPS[1], {**placement.DEFAULTS, "turn": 20.0}, 1.0)
+        self.assertLess(mathx.distance(base[0], turned[0]), 1e-9)
+        up = mathx.q_rotate(base[1], (0.0, 1.0, 0.0))
+        self.assertLess(mathx.distance(mathx.q_rotate(turned[1], (0.0, 1.0, 0.0)), up), 1e-9)
+        self.assertAlmostEqual(math.degrees(mathx.q_angle(base[1], turned[1])), 20.0, places=4)
+        right = mathx.q_rotate(base[1], (1.0, 0.0, 0.0))
+        normal = mathx.q_rotate(turned[1], (0.0, 0.0, 1.0))
+        self.assertAlmostEqual(mathx.dot(normal, right), math.sin(math.radians(20.0)), places=6)
+
+    def test_turn_comes_after_the_tilt_so_the_two_do_not_fight(self):
+        leaned = placement.mount(GRIPS[2], {**placement.DEFAULTS, "tilt": 25.0}, 1.0)
+        both = placement.mount(GRIPS[2], {**placement.DEFAULTS, "tilt": 25.0, "turn": 30.0}, 1.0)
+        self.assertLess(mathx.distance(leaned[0], both[0]), 1e-9)
+        self.assertLess(mathx.distance(mathx.q_rotate(leaned[1], (0.0, 1.0, 0.0)),
+                                       mathx.q_rotate(both[1], (0.0, 1.0, 0.0))), 1e-9)
+        self.assertAlmostEqual(math.degrees(mathx.q_angle(leaned[1], both[1])), 30.0, places=4)
+
+    def test_saved_positions_without_turn_still_load(self):
+        values = placement.clean({"depth": 0.12, "tilt": 10})
+        self.assertEqual(values["turn"], 0.0)
+        self.assertEqual(values["tilt"], 10.0)
 
     def test_each_field_moves_the_panel_the_way_it_says(self):
         base = placement.mount(GRIPS[0], placement.DEFAULTS, 1.0)

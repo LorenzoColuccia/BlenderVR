@@ -1,4 +1,4 @@
-from . import collection_bridge, surface
+from . import collection_bridge, collection_edit, surface
 
 
 class CollectionScene:
@@ -20,9 +20,18 @@ class CollectionScene:
         return done
 
     def collection_show(self, name, value):
-        done = collection_bridge.show(name, value)
+        done = collection_edit.show(name, value)
         surface.mark_changed()
         return done
+
+    def collection_render(self, name, value):
+        return collection_edit.render(name, value)
+
+    def collection_delete(self, name):
+        parent = collection_edit.delete(name)
+        if parent is not None:
+            surface.mark_changed()
+        return parent
 
     def collection_move(self, name):
         return collection_bridge.move(name)

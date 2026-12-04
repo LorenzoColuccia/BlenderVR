@@ -61,7 +61,8 @@ def deform_settings(rows, state):
                    value=deform_spec.to_unit("distance", distance)),
               cell("deform_strength", deform_spec.text("strength", strength), "slider",
                    value=deform_spec.to_unit("strength", strength))])
-    rows.row([cell("hint", "Put geometry in the sphere, hold the trigger and move the hand", "label")])
+    rows.row([cell("deformrot", "Rotation", "toggle", on=state.get("deform_rotate", True)),
+              cell("hint", "Geometry in the sphere + trigger: move or turn the hand", "label", weight=3.0)])
 
 
 def mirror_row(rows, state):

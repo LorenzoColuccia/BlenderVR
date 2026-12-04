@@ -1,10 +1,13 @@
-from . import mathx
+import math
+
+from . import deform_lines, mathx
 from .inputs import POINTERS
 from .sculpt import RADIUS_HAND, ray_point
 from .toolstate import DEFORM, ToolState
 
 PROBE_EVERY = 3
 MOVED = 1e-6
+TURNED = 1e-4
 NO_GEOMETRY = "Nothing inside the sphere"
 
 
@@ -18,6 +21,7 @@ class DeformTool:
         self.note = note
         self.stroke = None
         self.balls = {}
+        self.turns = {}
         self.counts = {}
         self.last_t = None
         self.tick = 0
@@ -51,6 +55,7 @@ class DeformTool:
         reach = self.tools.deform_distance * self.sculpt.scale
         self.balls = {side: ray_point(frame.hand(side), reach)
                       for side in POINTERS if frame.hand(side).active}
+        self.turns = {side: frame.hand(side).aim[1] for side in self.balls}
         if self.stroke is not None and self.stroke["side"] not in self.balls:
             self.finish()
         self.tick += 1
@@ -67,7 +72,9 @@ class DeformTool:
             self.missed += 1
             self.pulse(side, 0.1)
             return
-        self.stroke = {"side": side, "start": center, "count": count, "last": center}
+        turn = self.turns[side]
+        self.stroke = {"side": side, "start": center, "count": count, "last": center,
+                       "turn": turn, "last_turn": turn, "rotate": self.tools.deform_rotate}
         self.tools.note = None
         self.pulse(side, 0.25)
 
@@ -75,10 +82,19 @@ class DeformTool:
         stroke = self.stroke
         if stroke is None:
             return
-        center = self.balls[stroke["side"]]
-        if mathx.distance(center, stroke["last"]) > MOVED:
-            self.scene.deform_move(center)
-            stroke["last"] = center
+        side = stroke["side"]
+        center, turn = self.balls[side], self.turns[side]
+        moved = mathx.distance(center, stroke["last"]) > MOVED
+        turned = stroke["rotate"] and mathx.q_angle(stroke["last_turn"], turn) > TURNED
+        if moved or turned:
+            self.scene.deform_move(center, self.rotation(stroke, turn))
+            stroke["last"], stroke["last_turn"] = center, turn
+
+    def rotation(self, stroke, turn):
+        if not stroke["rotate"]:
+            return mathx.IDENTITY_Q
+        delta = mathx.q_normalize(mathx.q_mul(turn, mathx.q_conj(stroke["turn"])))
+        return delta if delta[0] >= 0.0 else tuple(-c for c in delta)
 
     def finish(self):
         stroke, self.stroke = self.stroke, None
@@ -90,9 +106,10 @@ class DeformTool:
         self.counts.pop(stroke["side"], None)
         self.pulse(stroke["side"], 0.5 if done else 0.1)
         if self.note is not None:
+            angle = mathx.q_angle(stroke["turn"], stroke["last_turn"]) if stroke["rotate"] else 0.0
             self.note("deform", {"hand": stroke["side"], "vertices": stroke["count"],
                                  "moved_cm": round(100.0 * mathx.distance(stroke["start"], stroke["last"]), 2),
-                                 "done": bool(done)})
+                                 "turned_deg": round(math.degrees(angle), 1), "done": bool(done)})
 
     def pulse(self, side, amplitude):
         if self.haptics is not None:
@@ -102,6 +119,7 @@ class DeformTool:
         if self.stroke is not None:
             self.finish()
         self.balls = {}
+        self.turns = {}
         self.counts = {}
 
     def view(self):
@@ -110,6 +128,7 @@ class DeformTool:
         for side, center in self.balls.items():
             active = self.stroke is not None and self.stroke["side"] == side
             state = "active" if active else ("ready" if self.counts.get(side) else "miss")
+            axes = tuple(mathx.q_rotate(self.turns[side], axis) for axis in deform_lines.AXES)
             out.append({"side": side, "center": center, "radius": radius, "state": state,
-                        "count": self.counts.get(side, 0)})
+                        "count": self.counts.get(side, 0), "axes": axes})
         return {"spheres": out}

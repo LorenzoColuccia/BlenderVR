@@ -103,6 +103,7 @@ def why():
 
 def begin(center, radius, strength):
     STATE["why"] = None
+    STATE["stroke"] = None
     obj = mask_ops.sculpt_object()
     if obj is None:
         return 0
@@ -118,22 +119,53 @@ def begin(center, radius, strength):
         return 0
     union = np.unique(np.concatenate([index for index, _, _ in parts]))
     where = [np.searchsorted(union, index) for index, _, _ in parts]
-    linear = np.array(obj.matrix_world.to_3x3().inverted_safe(), dtype=np.float32)
+    world = obj.matrix_world.to_3x3()
+    linear = np.array(world.inverted_safe(), dtype=np.float32)
+    turn = np.array(world.normalized(), dtype=np.float32)
     STATE["stroke"] = {"name": obj.name, "points": points, "union": union, "base": points[union],
                        "parts": [(w, weight, sign) for w, (_, weight, sign) in zip(where, parts)],
-                       "start": np.array(center, dtype=np.float32), "linear": linear, "moved": False}
+                       "start": np.array(center, dtype=np.float32), "linear": linear, "turn": turn,
+                       "centre": sphere(obj, center, radius)[0], "moved": False}
     return len(union)
 
 
-def move(center):
+def rotation_vector(quaternion):
+    w, x, y, z = quaternion
+    if w < 0.0:
+        w, x, y, z = -w, -x, -y, -z
+    axis = np.array((x, y, z), dtype=np.float32)
+    sine = float(np.linalg.norm(axis))
+    if sine < 1e-9:
+        return np.zeros(3, dtype=np.float32)
+    return axis / sine * (2.0 * np.arctan2(sine, w))
+
+
+def turned(rel, angles, vector):
+    size = float(np.linalg.norm(vector))
+    if size < 1e-9:
+        return rel
+    axis = vector / size
+    cos, sin = np.cos(angles)[:, None], np.sin(angles)[:, None]
+    along = (rel @ axis)[:, None] * axis
+    return rel * cos + np.cross(axis, rel) * sin + along * (1.0 - cos)
+
+
+def move(center, rotation=None):
     stroke = STATE["stroke"]
     obj = bpy.data.objects.get(stroke["name"]) if stroke else None
     if obj is None or obj.mode != "SCULPT":
         return False
     delta = stroke["linear"] @ (np.array(center, dtype=np.float32) - stroke["start"])
+    spin = np.zeros(3, dtype=np.float32) if rotation is None else \
+        stroke["turn"].T @ rotation_vector(rotation)
+    size = float(np.linalg.norm(spin))
     shift = np.zeros_like(stroke["base"])
     for where, weight, sign in stroke["parts"]:
         shift[where] += weight[:, None] * (delta * sign)
+        if size > 1e-9:
+            handed = float(np.prod(sign))
+            rel = stroke["base"][where] - stroke["centre"] * sign
+            shift[where] += turned(rel, weight * size, handed * sign * spin) - rel
     stroke["points"][stroke["union"]] = stroke["base"] + shift
     obj.data.attributes["position"].data.foreach_set("vector", stroke["points"].ravel())
     obj.data.update_tag()

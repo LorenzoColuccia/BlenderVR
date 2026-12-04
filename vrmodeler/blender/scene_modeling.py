@@ -98,8 +98,8 @@ class ModelingScene:
     def deform_why(self):
         return deform_ops.why()
 
-    def deform_move(self, center):
-        return deform_ops.move(center)
+    def deform_move(self, center, rotation=None):
+        return deform_ops.move(center, rotation)
 
     def deform_end(self):
         return deform_ops.end()

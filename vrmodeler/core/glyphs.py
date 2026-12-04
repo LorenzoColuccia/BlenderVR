@@ -103,6 +103,10 @@ def render_shape():
             + ring(0.34, 0.5, 0.0, 0.1, steps=10))
 
 
+def render_off_shape():
+    return render_shape() + bar(0.12, 0.8, 0.88, 0.2, 0.05)
+
+
 GLYPHS = {
     "vert": quad(0.38, 0.38, 0.62, 0.62),
     "edge": bar(0.22, 0.22, 0.78, 0.78, 0.07),
@@ -141,6 +145,7 @@ GLYPHS = {
     "object_light": light_shape(),
     "object_empty": empty_shape(),
     "render": render_shape(),
+    "render_off": render_off_shape(),
     "grid": [p for i in range(3) for j in range(3)
              for p in quad(0.12 + i * 0.27, 0.12 + j * 0.27, 0.32 + i * 0.27, 0.32 + j * 0.27)],
 }

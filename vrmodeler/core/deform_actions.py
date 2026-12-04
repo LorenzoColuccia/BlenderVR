@@ -14,3 +14,10 @@ def slide(menu, key, unit):
         return False
     setattr(menu.tools, key, deform_spec.from_unit(prop, unit))
     return True
+
+
+def toggle_rotation(menu, name, item):
+    menu.tools.deform_rotate = not menu.tools.deform_rotate
+
+
+HANDLERS = {"deformrot": toggle_rotation}

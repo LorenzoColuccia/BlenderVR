@@ -6,13 +6,17 @@ class FakeCollectionMixin:
         self.hidden = set()
         self.unrendered = set()
         self.off = set()
+        self.norender = set()
+        self.root_group = "Scene Collection"
         self.active_group = ""
         self.group_calls = []
 
     def collection_list(self):
         return [{"name": name, "color": self.colors.get(name, "NONE"), "count": len(members),
-                 "show": name not in self.off, "active": name == self.active_group}
-                for name, members in self.groups.items()]
+                 "show": name not in self.off, "render": name not in self.norender,
+                 "root": name == self.root_group, "active": name == self.active_group}
+                for name, members in self.groups.items()
+                if members or name != self.root_group]
 
     def collection_view(self, name, start, limit):
         if name not in self.groups:
@@ -24,7 +28,8 @@ class FakeCollectionMixin:
                  "show": n not in self.hidden, "render": n not in self.unrendered}
                 for n in members[start:start + limit]]
         return {"name": name, "total": total, "start": start, "rows": rows,
-                "show": name not in self.off, "active": name == self.active_group}
+                "show": name not in self.off, "render": name not in self.norender,
+                "root": name == self.root_group, "active": name == self.active_group}
 
     def collection_new(self):
         name = "Collection" if "Collection" not in self.groups else f"Collection.{len(self.groups):03d}"
@@ -49,6 +54,21 @@ class FakeCollectionMixin:
         self.group_calls.append(("show", name, value))
         (self.off.discard if value else self.off.add)(name)
         return True
+
+    def collection_render(self, name, value):
+        self.group_calls.append(("render", name, value))
+        (self.norender.discard if value else self.norender.add)(name)
+        return True
+
+    def collection_delete(self, name):
+        self.group_calls.append(("delete", name))
+        if self.current_mode() != "OBJECT" or name == self.root_group or name not in self.groups:
+            return None
+        members = self.groups.pop(name)
+        parent = self.root_group
+        self.groups.setdefault(parent, [])
+        self.groups[parent] += members
+        return parent
 
     def collection_move(self, name):
         self.group_calls.append(("move", name))

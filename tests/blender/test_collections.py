@@ -105,6 +105,7 @@ class CollectionBridgeTests(unittest.TestCase):
         bpy.context.view_layer.update()
         self.assertTrue(bpy.data.objects["Cube"].visible_get())
         self.assertFalse(self.scene.collection_show("Scene Collection", False))
+        self.assertFalse(self.scene.collection_show("Missing", False))
 
     def test_new_makes_a_collection_under_the_scene_with_a_free_name(self):
         first = self.scene.collection_new()

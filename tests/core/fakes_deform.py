@@ -16,8 +16,8 @@ class FakeDeformMixin:
         self.deform_calls.append(("begin", center, radius, strength))
         return self.deform_inside
 
-    def deform_move(self, center):
-        self.deform_calls.append(("move", center))
+    def deform_move(self, center, rotation=None):
+        self.deform_calls.append(("move", center, rotation))
         return True
 
     def deform_end(self):

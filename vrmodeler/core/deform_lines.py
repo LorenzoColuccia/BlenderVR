@@ -15,10 +15,11 @@ MARKER = 0.12
 
 def lines(item):
     center, radius = item["center"], item["radius"]
-    x, y, z = AXES
+    axes = item.get("axes", AXES)
+    x, y, z = axes
     coords = disc(center, x, y, radius) + disc(center, y, z, radius) + disc(center, z, x, radius)
     size = radius * MARKER
-    for axis in AXES:
+    for axis in axes:
         offset = mathx.mul(axis, size)
         coords += [mathx.sub(center, offset), mathx.add(center, offset)]
     return coords
