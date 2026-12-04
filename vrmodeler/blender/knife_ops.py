@@ -32,8 +32,9 @@ def reach_for(obj, points):
 
 def problem(obj):
     mesh = obj.data
-    if mask_ops.multires_of(obj) is not None:
-        return mask_ops.WITH_MULTIRES
+    flat = mask_ops.not_flat(obj)
+    if flat is not None:
+        return flat
     if mesh.shape_keys is not None:
         return "Shape keys are not supported"
     if shape_ops.shared(mesh):

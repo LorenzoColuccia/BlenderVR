@@ -1,6 +1,7 @@
 from . import (
     color_actions,
     deform_spec,
+    dyntopo_actions,
     metro_actions,
     metro_spec,
     multires_actions,
@@ -156,6 +157,7 @@ def brushes_page(rows, state):
     brushes_card(rows, state)
     color_actions.card(rows, state)
     remesh_card(rows, state)
+    dyntopo_actions.card(rows, state)
     multires_actions.card(rows, state)
 
 

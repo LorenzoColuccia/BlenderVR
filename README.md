@@ -152,6 +152,9 @@ Scegli un pennello Paint (per esempio Paint Soft) nella pagina Brushes: compare 
 ### Multires (livelli di dettaglio) (0.31.0)
 Nella pagina Brushes, sotto Remesh, la scheda Multires: **Subdivide** (liscia) e **Keep shape** (la superficie resta dov'e') aggiungono un livello di dettaglio; con dei livelli ci sono **Sculpt n/N** e **View n/N** con - e + (Sculpt = quello che scolpisci, View = quello che vedi fuori da Sculpt Mode; abbassare non cancella il dettaglio). Il limite e' 2 milioni di facce. In Settings > Controller shortcuts puoi assegnare **Multires level +** e **Multires level -** per cambiare il livello Sculpt mentre scolpisci. Con un Multires sull'oggetto Shape, Knife, Bool +/-, Deform e Remesh dicono "Not with Multires levels".
 
+### Dyntopo (topologia dinamica, sperimentale) (0.32.0)
+Nella pagina Brushes, sotto Remesh, la scheda **Dyntopo (experimental)**: l'interruttore Dynamic topology e due metodi, **Constant** (lunghezza dei bordi in mm o cm) e **Brush** (percentuale del raggio del pennello). Dove scolpisci Blender aggiunge triangoli se la mesh si stira. Con Dyntopo acceso Deform, Knife, Shape, Bool, Remesh, Fill all, Pick color e Subdivide dicono "Turn off Dyntopo first"; con un Multires o con chiavi di forma non si accende. Sperimentale: non provato nel visore.
+
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
 

@@ -34,6 +34,8 @@ def subdivide(kind):
     obj = mask_ops.sculpt_object()
     if obj is None or kind not in KINDS:
         return False, NO_OBJECT, 0
+    if mask_ops.dyntopo_on(obj):
+        return False, mask_ops.WITH_DYNTOPO, 0
     item = mask_ops.multires_of(obj)
     total = 0 if item is None else item.total_levels
     faces = faces_at(obj, total + 1)
