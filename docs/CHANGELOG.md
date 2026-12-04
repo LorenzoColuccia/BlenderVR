@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.27.0
+Seconda idea della ricerca sui software simili (Nomad, Medium, Substance 3D Modeler): il Deform fa tre cose in piu'. Nella pagina Deform c'e' una riga nuova: Rotation, Continuous, Normal e un pulsante "Falloff <nome>".
+
+- **Falloff** (la curva con cui la geometria segue la mano dal centro al bordo della sfera): il pulsante passa in giro fra Smooth (quella di prima, resta di serie), Linear, Sharp (punta stretta, solo il centro segue), Round (segue quasi tutto fino al bordo) e Flat (tutto quello che e' dentro si muove uguale, con il bordo netto).
+- **Continuous** (presa continua, come lo Snake Hook): la sfera non porta solo la geometria che aveva dentro quando hai premuto, ma raccoglie quella che incontra mentre la sposti. Si trascina una "pasta" lungo un percorso: utile per tirare fuori corna, code, creste. Con Continuous la rotazione della mano vale a piccoli passi (quanto hai girato dall'ultimo spostamento), non rispetto al grilletto premuto.
+- **Normal** (vincolo): la mano muove la geometria solo lungo la normale della superficie sotto la sfera nel momento in cui premi (tira fuori o spingi dentro). Gli spostamenti di lato vengono ignorati. Con Normal la rotazione e' spenta. Se in quel punto non c'e' una direzione chiara compare "No clear surface direction: moving freely" e la presa e' libera.
+- Rispettano ancora maschera, vertici nascosti e simmetria; un passo di annulla per presa anche con Continuous. La sfera sullo schermo segue sempre la mano: con Normal e' la geometria a muoversi solo sull'asse.
+- Sotto il cofano: nuovi moduli `deform_geo.py` (curve e rotazione) e `deform_flow.py` (presa continua); `deform_begin` ha i parametri `kind` e `continuous`, nuova `deform_pull` (direzione della normale).
+- Non provato nel visore. Misurato in background con Blender 5.2.5 su una sfera (non in una finestra vera): un passo della presa rigida costa 0,05 ms a 12.000 vertici, 0,26 ms a 80.000, 0,9 ms a 320.000; un passo della presa continua 0,4, 2,3 e 8,5 ms (riscrive la posizione di tutta la mesh a ogni passo, quindi cresce con il numero di vertici); inizio presa piu' calcolo della normale 1,6, 8,8 e 32 ms (una volta per presa). In un oggetto molto denso la presa continua puo' far scendere i fotogrammi: punto E4.
+
 ## 0.26.0
 Idea presa da Substance 3D Modeler (tasto compagno e Smooth dalla mano di supporto): due nuove azioni da assegnare ai tasti, che valgono solo mentre li tieni premuti.
 

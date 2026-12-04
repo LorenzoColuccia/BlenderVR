@@ -59,6 +59,35 @@ class DeformPanelTests(UiSession):
         self.assertTrue(self.session.tool_state.deform_rotate)
         self.assertEqual(self.scene.undo_steps, [])
 
+    def test_the_new_options_start_off_and_the_toggles_flip_them(self):
+        self.pick()
+        self.step()
+        items = self.items()
+        self.assertFalse(items["deformflow"].on)
+        self.assertFalse(items["deformnormal"].on)
+        self.assertEqual(items["deformfall"].label, "Falloff Smooth")
+        self.click("deformflow")
+        self.click("deformnormal")
+        state = self.session.tool_state
+        self.assertEqual((state.deform_continuous, state.deform_normal), (True, True))
+        self.step()
+        items = self.items()
+        self.assertTrue(items["deformflow"].on)
+        self.assertTrue(items["deformnormal"].on)
+        self.assertEqual(self.scene.undo_steps, [])
+
+    def test_the_falloff_button_cycles_through_the_curves_and_shows_the_name(self):
+        self.pick()
+        self.step()
+        seen = []
+        for _ in deform_spec.FALLOFF_KEYS:
+            self.click("deformfall")
+            self.step()
+            seen.append(self.items()["deformfall"].label)
+        self.assertEqual(seen, ["Falloff Linear", "Falloff Sharp", "Falloff Round", "Falloff Flat",
+                                "Falloff Smooth"])
+        self.assertEqual(self.session.tool_state.deform_falloff, "smooth")
+
     def test_the_sliders_change_the_distance_and_the_strength(self):
         self.pick()
         self.step()
@@ -89,7 +118,8 @@ class DeformPanelTests(UiSession):
         for tool in ("brush", "shape", "knife", "deform"):
             state = {"mode": "SCULPT", "page": "Brushes", "tabs": ("Brushes", "Mask"), "tool": tool,
                      "radius": 0.05, "strength": 0.5, "deform_distance": 0.3,
-                     "deform_strength": 1.0, "stabilizer": 0.02, "mirror": (False, False, False)}
+                     "deform_strength": 1.0, "deform_continuous": True, "deform_normal": True,
+                     "deform_falloff": "round", "stabilizer": 0.02, "mirror": (False, False, False)}
             built = frame_layout.layout(state)
             self.assertIsNone(overlapping(built.items), tool)
             self.assertTrue(all(-panel.WIDTH / 2.0 <= i.rect[0] and i.rect[2] <= panel.WIDTH / 2.0

@@ -174,7 +174,7 @@ class DeformTests(unittest.TestCase):
 
     def test_the_scene_hands_the_calls_to_the_module(self):
         scene = BlenderScene.__new__(BlenderScene)
-        calls = (("deform_probe", (TOP, 0.3), "probe", 4), ("deform_begin", (TOP, 0.3, 1.0), "begin", 4),
+        calls = (("deform_probe", (TOP, 0.3), "probe", 4), ("deform_begin", (TOP, 0.3, 1.0, "smooth", False), "begin", 4),
                  ("deform_move", (TOP, (1.0, 0.0, 0.0, 0.0)), "move", True), ("deform_end", (), "end", (True, None, 1)))
         for method, args, name, result in calls:
             with mock.patch.object(deform_ops, name, return_value=result) as inner:

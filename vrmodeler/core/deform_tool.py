@@ -9,6 +9,7 @@ PROBE_EVERY = 3
 MOVED = 1e-6
 TURNED = 1e-4
 NO_GEOMETRY = "Nothing inside the sphere"
+NO_DIRECTION = "No clear surface direction: moving freely"
 
 
 class DeformTool:
@@ -66,16 +67,19 @@ class DeformTool:
 
     def begin(self, side):
         center = self.balls[side]
-        count = self.scene.deform_begin(center, self.sculpt.world_radius(), self.tools.deform_strength)
+        count = self.scene.deform_begin(center, self.sculpt.world_radius(), self.tools.deform_strength,
+                                        self.tools.deform_falloff, self.tools.deform_continuous)
         if not count:
             self.tools.note = self.scene.deform_why() or NO_GEOMETRY
             self.missed += 1
             self.pulse(side, 0.1)
             return
         turn = self.turns[side]
+        axis = self.scene.deform_pull() if self.tools.deform_normal else None
         self.stroke = {"side": side, "start": center, "count": count, "last": center,
-                       "turn": turn, "last_turn": turn, "rotate": self.tools.deform_rotate}
-        self.tools.note = None
+                       "turn": turn, "last_turn": turn, "flow": self.tools.deform_continuous,
+                       "axis": axis, "rotate": self.tools.deform_rotate and not self.tools.deform_normal}
+        self.tools.note = NO_DIRECTION if self.tools.deform_normal and axis is None else None
         self.pulse(side, 0.25)
 
     def follow(self):
@@ -84,6 +88,9 @@ class DeformTool:
             return
         side = stroke["side"]
         center, turn = self.balls[side], self.turns[side]
+        if stroke["axis"] is not None:
+            center = mathx.add(stroke["start"], mathx.mul(
+                stroke["axis"], mathx.dot(mathx.sub(center, stroke["start"]), stroke["axis"])))
         moved = mathx.distance(center, stroke["last"]) > MOVED
         turned = stroke["rotate"] and mathx.q_angle(stroke["last_turn"], turn) > TURNED
         if moved or turned:
@@ -93,7 +100,8 @@ class DeformTool:
     def rotation(self, stroke, turn):
         if not stroke["rotate"]:
             return mathx.IDENTITY_Q
-        delta = mathx.q_normalize(mathx.q_mul(turn, mathx.q_conj(stroke["turn"])))
+        start = stroke["last_turn"] if stroke["flow"] else stroke["turn"]
+        delta = mathx.q_normalize(mathx.q_mul(turn, mathx.q_conj(start)))
         return delta if delta[0] >= 0.0 else tuple(-c for c in delta)
 
     def finish(self):
@@ -109,7 +117,9 @@ class DeformTool:
             angle = mathx.q_angle(stroke["turn"], stroke["last_turn"]) if stroke["rotate"] else 0.0
             self.note("deform", {"hand": stroke["side"], "vertices": stroke["count"],
                                  "moved_cm": round(100.0 * mathx.distance(stroke["start"], stroke["last"]), 2),
-                                 "turned_deg": round(math.degrees(angle), 1), "done": bool(done)})
+                                 "turned_deg": round(math.degrees(angle), 1), "done": bool(done),
+                                 "falloff": self.tools.deform_falloff, "continuous": stroke["flow"],
+                                 "normal": stroke["axis"] is not None})
 
     def pulse(self, side, amplitude):
         if self.haptics is not None:

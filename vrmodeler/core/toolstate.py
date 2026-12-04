@@ -42,6 +42,9 @@ class ToolState:
         self.deform_distance = DEFORM_DISTANCE
         self.deform_strength = DEFORM_STRENGTH
         self.deform_rotate = True
+        self.deform_continuous = False
+        self.deform_normal = False
+        self.deform_falloff = "smooth"
 
     def sync(self, mode):
         mode = mode if mode in MODE_TOOLS else "OBJECT"
