@@ -44,6 +44,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.25.1 (in prova, include 0.25.0): Deform con rotazione della mano; collection sistemate (occhio, pulsante elimina, niente camera di render); seconda rotazione "Turn" del pannello nelle impostazioni.
 - 0.26.0 (in prova): Smooth e Invert tenuti: due azioni assegnabili in Settings che valgono solo finche' tieni premuto il tasto (Smooth cambia pennello, Invert scava o fa il contrario).
 - 0.27.0 (in prova): Deform+: scelta della curva (Smooth, Linear, Sharp, Round, Flat), presa continua come lo Snake Hook (la sfera raccoglie geometria mentre si muove) e vincolo lungo la normale.
+- 0.28.0 (in prova): Salva, Salva nuova versione ed Esporta STL/GLB/OBJ dalla pagina Settings (e Salva come azione per un tasto), senza togliere il visore.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

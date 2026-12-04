@@ -9,6 +9,7 @@ class FakeModelingMixin:
         self.boolean_result = (True, "Bool +: A with B")
         self.setup_array()
         self.setup_deform()
+        self.setup_file()
 
     def knife_cut(self, points, hint, scale):
         self.knives.append((points, hint, scale))

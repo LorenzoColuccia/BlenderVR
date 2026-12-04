@@ -5,6 +5,7 @@ from . import icons, line_tools, mask_ops, shape_ops, steps, surface
 from .brush_settings import BrushSettings
 from .index import INDEX
 from .scene_collections import CollectionScene
+from .scene_files import FileScene
 from .scene_images import ImageScene
 from .scene_look import LookScene
 from .scene_modeling import ModelingScene
@@ -21,7 +22,7 @@ def box_distance(obj, point):
     return (world @ clamped - point).length
 
 
-class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene):
+class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileScene):
     def __init__(self):
         self.bridge = SculptBridge()
         self.settings = BrushSettings()
