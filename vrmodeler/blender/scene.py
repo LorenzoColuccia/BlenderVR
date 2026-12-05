@@ -37,6 +37,10 @@ class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileSc
     def sculpt_target(self):
         return self.bridge.target()
 
+    def active_name(self):
+        active = bpy.context.view_layer.objects.active
+        return active.name if active is not None else None
+
     def sculpt_brush(self):
         return self.bridge.brush_kind()
 

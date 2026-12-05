@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.43.0
+Richiesta del 2026-12-05 (19:31): "la cosa che non mi convince è che il gizmo non segue l'oggetto, facciamo che adesso la deformazione è locale e il gizmo segue l'oggetto, se hai qualche idea per fare la divisione tra locale e globale falla".
+
+- **Il gizmo segue l'oggetto.** Prima restava dov'era partito: spostavi l'oggetto con la freccia e il gizmo rimaneva indietro. Ora il centro del gizmo e le sue direzioni si ricalcolano a ogni fotogramma, anche durante la presa: spostando, ruotando o scalando, il gizmo sta sempre sull'oggetto e gira con lui.
+- **Locale di serie.** Le frecce, gli anelli e i cubetti usano gli assi **dell'oggetto** (come l'orientamento Local di Blender): una freccia sposta lungo l'asse X dell'oggetto, un anello ruota attorno al suo Z, un cubetto scala quel suo asse. Con piu' oggetti selezionati il gizmo sta al centro delle origini e prende gli assi dell'**oggetto attivo** di Blender (quello cliccato per ultimo); se l'attivo non e' fra i selezionati, il primo.
+- **Globale come alternativa.** Il click dello stick destro ora gira fra tre stati: **locale, globale, spento** (si parte da spento: primo click = locale). Nella scheda Transform c'e' una riga **Gizmo** con due interruttori, **Local** e **Global**: toccare quello acceso spegne il gizmo, toccare l'altro cambia. In Globale gli assi sono quelli del mondo, come nella 0.41.0. Una scala in Globale su un oggetto girato agisce sul suo asse proprio piu' vicino (non si puo' deformare in obliquo senza storcerlo, come in Blender).
+- Invariati: puntamento col controller e priorita' sul puntatore (0.42.0), un solo passo di annullamento per presa, genitori prima dei figli, annulla durante la presa, comportamento fuori da Object Mode.
+- **Non ancora fatto** (richiesta di oggi, in discussione): l'azione dei tasti contestuale e un pannellino ancorato alla mano che mostra cosa fanno i tasti.
+- Non provato nel visore. Provato senza visore: nucleo (874 test, +9: assi locali e globali, assi dell'oggetto attivo di un gruppo, scelta della maniglia in locale e in globale con lo stesso raggio, spostamento lungo l'asse locale di un oggetto girato, scala locale di un oggetto girato, gizmo che segue durante e dopo la presa, gizmo che gira con l'oggetto, linee del gizmo negli assi dati, giro locale/globale/spento, interruttori nel pannello) e Blender 5.2.5 (496 test, +3: oggetto attivo, convenzione del quaternione della posa verificata sugli assi reali di un oggetto girato). **Non provato: il visore, se il gizmo che gira con l'oggetto durante la rotazione e' leggibile, se Locale di serie e' la scelta giusta, e il comportamento con piu' oggetti selezionati.**
+
 ## 0.42.0
 Richiesta del 2026-12-05 (19:14): "fai in modo che il gizmo si posso comandare puntando il controller alle sue parti, se c'è quel gizmo attivo ha la priorità su altri comandio che usano il puntatore".
 

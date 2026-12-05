@@ -32,7 +32,7 @@ class GizmoCase(unittest.TestCase):
         self.scene.selection = ["Blob"]
         self.pulses = []
         self.session = Session(self.scene, haptics=lambda *args: self.pulses.append(args))
-        self.session.tool_state.gizmo = True
+        self.session.tool_state.gizmo = "local"
         self.t = 0
 
     def point(self, target, trigger=0.0, eye=SIDE):
