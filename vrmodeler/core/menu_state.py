@@ -28,7 +28,8 @@ def build(menu, detail=True):
                  rulers=len(tools.rulers), ruler_list=tools.rulers, color_hsv=tools.color_hsv,
                  color_note=tools.color_note, multires_note=tools.multires_note,
                  dyntopo_note=tools.dyntopo_note, place=tools.place, place_sign=tools.place_sign,
-                 place_note=tools.place_note)
+                 place_note=tools.place_note, xform=tools.xform,
+                 xform_axis=tools.xform_axis, xform_note=tools.xform_note)
     state.update(collections=menu.scene.collection_list(), collection=tools.collection,
                  window=tools.window)
     if state["page"] == COLLECTION:

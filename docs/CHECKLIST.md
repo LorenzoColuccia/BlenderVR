@@ -1,13 +1,13 @@
 # Checklist
 
-Aggiornata il 2026-12-05 (0.38.0 in lavorazione). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-05 (0.38.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
 - [x] 1. Assi e piani della simmetria dell'oggetto in Settings, nei colori di Blender (0.34.0; dalla 0.37.0 due interruttori: assi e alone)
 - [x] 2. Con la simmetria accesa, mostrare dove agisce il pennello sul lato specchiato (0.35.0)
 - [x] 3. Pannello Object: forme come icone, ancorate alla mano destra con Add e Subtract (0.36.0)
-- [ ] 4. Comando Translate: spostare, ruotare e scalare l'oggetto selezionato (prossima, 0.38.0)
+- [x] 4. Comando Translate: spostare, ruotare e scalare l'oggetto selezionato, con assi bloccabili (0.38.0)
 - [ ] 6. Togliere dai pennelli il Grab (non ha senso in VR) e metterci il Deform. **In pausa: stai studiando quali pennelli standard di Blender servono in VR** (il Grab e' nei preferiti di `sculptpage.py`). Non tocco i pennelli finche' non torni con l'elenco
 - [x] 5. ~~Mirror a livello di collection~~ **Annullata da te (2026-12-05 16:53): dimenticata**
 
@@ -19,12 +19,13 @@ Aggiornata il 2026-12-05 (0.38.0 in lavorazione). `[x]` = fatto e provato con i 
 
 ## In attesa di te
 - [ ] Studiare quali pennelli standard di Blender non servono in VR (punto 6): quando hai l'elenco lo applico
-- [ ] Prove nel visore dalla 0.33.0 alla 0.37.0 (punti AA-AE in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
+- [ ] Prove nel visore dalla 0.33.0 alla 0.38.0 (punti AA-AF in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
 - [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y di serie (Pin panel)
 - [ ] Le release le fai tu
 
 ## Fatto di recente (le altre versioni sono in `docs/ROADMAP.md` e `docs/CHANGELOG.md`)
+- [x] 0.38.0 Translate: sposta, ruota e scala con il grilletto, assi X/Y/Z bloccabili
 - [x] 0.37.0 alone a forza piena, anello visibile mentre si scolpisce, due interruttori per i piani, checklist
 - [x] 0.36.0 forme come icone, in mano, con Add e Subtract
 - [x] 0.35.0 anello anche sul lato specchiato
