@@ -60,6 +60,7 @@ class RingInTheViewTests(unittest.TestCase):
         self.scene.add("Blob", (0.0, 0.0, 0.0), radius=1.0)
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 0.5
+        self.scene.touch_anywhere = True
         self.session = Session(self.scene)
         self.session.prefs.assign("left:b", INVERT)
         self.t = 0

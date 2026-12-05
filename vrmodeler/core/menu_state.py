@@ -22,7 +22,7 @@ def build(menu, detail=True):
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
                  array_note=tools.array_note,
                  shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize,
-                 deform_distance=tools.deform_distance, deform_strength=tools.deform_strength,
+                 brush_distance=tools.brush_distance, deform_strength=tools.deform_strength,
                  deform_rotate=tools.deform_rotate, deform_continuous=tools.deform_continuous,
                  deform_normal=tools.deform_normal, deform_falloff=tools.deform_falloff,
                  rulers=len(tools.rulers), ruler_list=tools.rulers, color_hsv=tools.color_hsv,

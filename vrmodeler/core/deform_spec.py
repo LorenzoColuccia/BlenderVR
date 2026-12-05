@@ -1,12 +1,10 @@
-DISTANCE_MIN = 0.1
-DISTANCE_MAX = 0.8
 STRENGTH_MIN = 0.05
 STRENGTH_MAX = 1.0
 FALLOFFS = (("smooth", "Smooth"), ("linear", "Linear"), ("sharp", "Sharp"), ("round", "Round"),
             ("flat", "Flat"))
 FALLOFF_KEYS = tuple(key for key, _ in FALLOFFS)
-PROPS = ("distance", "strength")
-LIMITS = {"distance": (DISTANCE_MIN, DISTANCE_MAX), "strength": (STRENGTH_MIN, STRENGTH_MAX)}
+PROPS = ("strength",)
+LIMITS = {"strength": (STRENGTH_MIN, STRENGTH_MAX)}
 
 
 def clamp(prop, value):
@@ -25,8 +23,6 @@ def from_unit(prop, unit):
 
 
 def text(prop, value):
-    if prop == "distance":
-        return f"Distance {value * 100.0:.0f} cm"
     return f"Strength {value:.2f}"
 
 

@@ -17,6 +17,7 @@ class LookAtTheWrist(unittest.TestCase):
         self.scene.add("Blob", (0.0, 2.0, 1.0), radius=0.5)
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
+        self.scene.touch_anywhere = True
         self.session = Session(self.scene)
         self.t = 0.0
         self.left = palm_toward(HEAD[0])

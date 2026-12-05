@@ -32,6 +32,12 @@ def evaluated_cast(obj, origin, direction):
     return (location, normal) if found else None
 
 
+def evaluated_nearest(obj, point, radius):
+    found, location, normal, _ = obj.closest_point_on_mesh(
+        point, distance=radius, depsgraph=bpy.context.evaluated_depsgraph_get())
+    return (location, normal, (location - point).length) if found else None
+
+
 def element(region, rv3d, location, index, pressure):
     mouse = view3d_utils.location_3d_to_region_2d(region, rv3d, Vector(location))
     if mouse is None:
@@ -80,6 +86,29 @@ class SculptBridge:
         location, normal = found
         world_normal = (inverse.transposed().to_3x3() @ normal).normalized()
         return (world @ location - Vector(origin)).length, tuple(world_normal)
+
+    def nearest(self, obj, point, radius):
+        if not aim_cache.usable(obj):
+            return evaluated_nearest(obj, point, radius)
+        found = self.mesh.current(obj, self.stroking).closest(point, radius)
+        if found is None:
+            return None
+        location, normal, gap = found
+        return Vector(location), Vector(normal), gap
+
+    def touch(self, center, radius):
+        name = self.target()
+        if name is None:
+            return None
+        obj = bpy.data.objects[name]
+        world = obj.matrix_world
+        inverse = world.inverted_safe()
+        found = self.nearest(obj, inverse @ Vector(center), radius / max(object_scale(obj), 1e-6))
+        if found is None:
+            return None
+        point = world @ found[0]
+        normal = (inverse.transposed().to_3x3() @ found[1]).normalized()
+        return tuple(point), tuple(normal), (point - Vector(center)).length
 
     def paint(self):
         return bpy.context.scene.tool_settings.sculpt

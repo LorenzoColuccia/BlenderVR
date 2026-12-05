@@ -109,6 +109,7 @@ class SculptBridgeTests(unittest.TestCase):
         source = SimSource()
         current = runtime.start(source, record=False)
         head = (mathx.ORIGIN, mathx.IDENTITY_Q)
+        source.sim.depth = 2.2
         source.sim.point(head, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
         source.sim.set_button("trigger", True)
         current.tick()
