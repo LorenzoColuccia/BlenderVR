@@ -9,6 +9,7 @@ from .deform_tool import DeformTool
 from .edit import EditTool
 from .gizmo_tool import GizmoTool
 from .grab import GrabTool
+from .hint_tool import HintTool
 from .inputs import POINTERS, Buttons, Frame
 from .knife_tool import KnifeTool
 from .menu import MENU_HAND, POINTER_HAND, MenuTool
@@ -77,9 +78,10 @@ class Session:
             self.quick.hold)
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
+        self.hints = HintTool(self.prefs, self.tool_state, scene, self.menu)
         self.tools = [self.shortcuts, self.quick, self.menu, self.gizmo, self.blade, self.sculpt,
                       self.shape, self.knife, self.deform, self.metro, self.edit, self.place,
-                      self.xform, self.grab, self.navigation]
+                      self.xform, self.grab, self.hints, self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -153,7 +155,7 @@ class Session:
     def view(self):
         data = self.grab.view()
         for tool in (self.navigation, self.sculpt, self.blade, self.shape, self.place, self.xform,
-                     self.gizmo, self.knife, self.deform, self.metro, self.edit):
+                     self.gizmo, self.knife, self.deform, self.metro, self.edit, self.hints):
             data.update(tool.view())
         data["sculpt_target"] = self.scene.sculpt_target()
         data["edit_target"] = self.scene.edit_target()

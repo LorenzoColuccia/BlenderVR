@@ -62,6 +62,13 @@ def draw_badge(view):
         panel_draw.draw_badge(view["badge"])
 
 
+def draw_hints(view):
+    if view.get("hints"):
+        gpu.state.depth_test_set("NONE")
+        for item in view["hints"]:
+            panel_draw.draw_hints(item)
+
+
 def draw_tags(view):
     if view.get("tags"):
         gpu.state.depth_test_set("NONE")
@@ -104,6 +111,7 @@ def draw_scene(region):
         guarded("voxels", draw_voxels, view)
         guarded("tags", draw_tags, view)
         guarded("badge", draw_badge, view)
+        guarded("hints", draw_hints, view)
     finally:
         gpu.state.depth_test_set(depth_test)
         gpu.state.depth_mask_set(depth_mask)
