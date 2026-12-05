@@ -1,4 +1,4 @@
-from . import imagepage, modpage, settingspage, stabilizer, voxel
+from . import imagepage, lookpage, modpage, settingspage, stabilizer, voxel
 from .sculpt_actions import voxel_unit
 from .panel import ROW, cell, glyph, radius_unit
 from .toolstate import BRUSH, SHAPE
@@ -25,7 +25,7 @@ MODE_NAMES = {"OBJECT": "Object Mode", "SCULPT": "Sculpt Mode", "EDIT": "Edit Mo
 
 
 TAB_GLYPHS = {"Mask": "mask", "Mesh": "mesh", "Object": "object", "Images": "picture",
-              "Modifiers": "wrench", "Settings": "gear"}
+              "Modifiers": "wrench", "Look": "look", "Settings": "gear"}
 
 
 def tab_icon(name, state):
@@ -163,7 +163,7 @@ def object_page(rows, state):
 
 
 PAGES = {"Brushes": brushes_page, "Mask": mask_page, "Mesh": mesh_page, "Object": object_page,
-         "Modifiers": modpage.rows, "Images": imagepage.rows,
+         "Modifiers": modpage.rows, "Images": imagepage.rows, "Look": lookpage.rows,
          "Settings": settingspage.rows}
 
 

@@ -6,7 +6,7 @@ LINE_TOOLS = ("line_project", "line_trim", "line_mask")
 SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
-UTILITIES = ("Images", "Modifiers", "Settings")
+UTILITIES = ("Images", "Modifiers", "Look", "Settings")
 MODE_TABS = {"SCULPT": ("Brushes", "Mask"), "EDIT": ("Mesh",), "OBJECT": ("Object",)}
 
 

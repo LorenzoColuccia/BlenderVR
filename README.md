@@ -45,7 +45,7 @@ Si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinist
 - Annulla e ripeti non sono nel menu: A e B destro.
 
 ### Pannello in stile Blender (0.6.0)
-In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della modalita' (punta un'icona per leggerne il nome); sotto l'intestazione le impostazioni dello strumento; poi la pagina della modalita': Brushes e Mask in scultura, Mesh in Edit Mode, Object in modalita' oggetto. Images, Modifiers e Settings sono a parte (vedi sotto). In basso modalita', oggetto e fps. Colori presi dal tema di Blender.
+In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della modalita' (punta un'icona per leggerne il nome); sotto l'intestazione le impostazioni dello strumento; poi la pagina della modalita': Brushes e Mask in scultura, Mesh in Edit Mode, Object in modalita' oggetto. Images, Modifiers, Look e Settings sono a parte (vedi sotto). In basso modalita', oggetto e fps. Colori presi dal tema di Blender.
 
 - Object: aggiunge primitive davanti a te (20 cm), Shade Smooth/Flat, Duplicate, Apply Scale.
 - Modifiers: occhio, triangolo per aprire i parametri, su/giu', applica, elimina; "Add Modifier" per Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate.
@@ -60,6 +60,11 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Il menu si apre con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. Si chiude con la X in alto a destra o con Y sinistro (dalla 0.10.0, con il pannello aperto davanti a te, la pallina non c'e' piu': serve per aprirlo e per chiuderlo quando lo guardi da dietro).
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
+
+### Pagina Look: l'aspetto della scena nel visore (0.15.0)
+Nell'intestazione del pannello, fra Modifiers e Settings, la scheda "Look" (sfera lucida) cambia come la scena si vede nel visore, senza toccare la vista 3D del desktop.
+- View (Wire, Solid, Material), Light (Studio, MatCap, Flat) con le frecce per scegliere la luce o il MatCap (i "clay" per primi), World light (luce ferma nel mondo o che segue la testa, solo con Studio), Color (Material, Object, Single, Vertex), Cavity, Outline, X-ray, Floor e Reset look. Quello che non vale per la vista scelta e' grigio.
+- Blender copia lo shading della vista 3D da cui hai avviato la sessione all'avvio e ogni volta che lo cambi dal desktop: in quei momenti la scelta della pagina viene sostituita. Non si salva fra una sessione e l'altra: per un aspetto che parte sempre uguale impostalo nella vista 3D prima di avviare il visore.
 
 ### Stabilizzatore del tratto (0.14.0)
 In scultura, con lo strumento Brush, il cursore "Stabilizer" del pannello (sotto Radius e Strength) lega la punta del pennello alla punta del controller con una corda: da 2 mm a 8 cm, spento a sinistra, spento anche di partenza.
@@ -79,8 +84,8 @@ In scultura la seconda icona della barra e' Shape. Davanti al controller destro 
 - Il cursore Voxel dice la misura in millimetri o centimetri e quante facce fara' il Remesh (es. "Voxel 5.0 mm  ~48k faces"). Punta o trascina il cursore: nella scena compare un reticolo di 5x5x5 celle grandi come i voxel, con una cella gialla, attaccato all'ultimo punto scolpito.
 - I pulsanti di modalita' hanno i loro colori: Object arancione, Sculpt blu, Edit verde.
 
-### Sezione a parte: Images, Modifiers, Settings (0.11.0)
-- Nell'intestazione, accanto alla X e separate da Object, Sculpt, Edit, ci sono tre pulsanti: Images (immagine), Modifiers (chiave inglese), Settings (ingranaggio). Premi un'icona: la sua pagina prende tutto il posto dell'area di lavoro. Premila di nuovo, oppure premi una modalita', per tornare a lavorare.
+### Sezione a parte: Images, Modifiers, Look, Settings (0.11.0, Look dalla 0.15.0)
+- Nell'intestazione, accanto alla X e separate da Object, Sculpt, Edit, ci sono quattro pulsanti: Images (immagine), Modifiers (chiave inglese), Look (sfera lucida), Settings (ingranaggio). Premi un'icona: la sua pagina prende tutto il posto dell'area di lavoro. Premila di nuovo, oppure premi una modalita', per tornare a lavorare.
 - Edit Mode: vertici, spigoli e facce sono nella riga sotto l'intestazione, con Extend, All, None, Invert.
 
 ### Pennello sulla mesh (0.11.0)
@@ -114,7 +119,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.14.0.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.15.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

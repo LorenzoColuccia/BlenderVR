@@ -31,6 +31,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.12.0 (in prova): puntamento della scultura che vede subito le sporgenze (senza Remesh), voxel del Remesh in millimetri con facce attese e reticolo da vedere nella scena, colori dei pulsanti di modalita'.
 - 0.13.0 (in prova): strumento Forme in scultura: palla o cubo in mano, piazzati con un clic o trascinati come un tubo, in aggiunta o in sottrazione, con la simmetria della mesh.
 - 0.14.0 (in prova): stabilizzatore del tratto: una corda lega la punta del pennello alla mano e smorza il tremito (cursore nel pannello e azione per un tasto).
+- 0.15.0 (in prova): pagina Look nel pannello: luce, MatCap, colore, cavita', contorno, raggi X e pavimento della vista nel visore (non tocca la vista 3D del desktop).
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

@@ -6,7 +6,8 @@ STYLE = {"button": "wcol_regular", "toggle": "wcol_toggle", "slider": "wcol_nums
          "glyph": "wcol_regular", "panelhead": "wcol_regular", "ptab": "wcol_tab"}
 GLYPH_TINT = {"wrench": (0.36, 0.6, 1.0, 1.0), "object": (0.95, 0.58, 0.22, 1.0),
               "mesh": (0.35, 0.85, 0.6, 1.0), "mask": (0.75, 0.75, 0.8, 1.0),
-              "picture": (0.85, 0.45, 0.45, 1.0), "gear": (0.8, 0.8, 0.8, 1.0)}
+              "picture": (0.85, 0.45, 0.45, 1.0), "gear": (0.8, 0.8, 0.8, 1.0),
+              "look": (0.75, 0.58, 0.95, 1.0)}
 MODE_COLORS = {"mode:OBJECT": (0.95, 0.58, 0.22), "mode:SCULPT": (0.36, 0.6, 1.0),
                "mode:EDIT": (0.35, 0.85, 0.6)}
 MODE_ACTIVE = 0.7

@@ -1,4 +1,11 @@
-from . import image_actions, mathx, modifiers, sculpt_actions, settings_actions
+from . import (
+    image_actions,
+    look_actions,
+    mathx,
+    modifiers,
+    sculpt_actions,
+    settings_actions,
+)
 from .pages import AXES
 from .panel import unit_radius
 from .toolstate import BRUSH
@@ -120,6 +127,7 @@ HANDLERS = {
 }
 HANDLERS["close"] = lambda menu, name, item: menu.toggle_pin()
 HANDLERS.update(image_actions.HANDLERS)
+HANDLERS.update(look_actions.HANDLERS)
 HANDLERS.update(settings_actions.HANDLERS)
 HANDLERS.update(sculpt_actions.HANDLERS)
 
