@@ -1,4 +1,4 @@
-from . import mathx
+from . import mathx, pages
 
 FALLBACK_NORMAL = (0.0, -1.0, 0.0)
 
@@ -22,3 +22,10 @@ def badge_pose(anchor, head, scale):
     rot = billboard(anchor, head)
     lift = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), BADGE_LIFT * scale)
     return (mathx.add(anchor, lift), rot, scale)
+
+
+def badge(menu, frame, hand):
+    if menu.scene.sculpt_target() is None and menu.scene.edit_target() is None:
+        return None
+    pose = badge_pose(frame.hand(hand).grip[0], frame.head, frame.scale())
+    return {"pose": pose, "text": pages.status(menu.state(False))}

@@ -11,26 +11,24 @@ from vrmodeler.core.undolog import Entry
 class PanelLayoutTests(unittest.TestCase):
     def test_object_mode_layout(self):
         built = frame_layout.layout({"mode": "OBJECT", "can_edit": False, "fps": 72.0,
-                                     "tabs": ("Object", "Modifiers"), "page": "Object"})
-        items, height = built.items, built.height
-        self.assertFalse(next(i for i in items if i.key == "mode:SCULPT").enabled)
-        self.assertTrue(next(i for i in items if i.key == "mode:OBJECT").on)
-        self.assertEqual(items[-1].label, "72 fps")
-        self.assertTrue(all(-height <= i.rect[1] < i.rect[3] <= 0.0 for i in items))
-        self.assertNotIn("toolbar", dict(built.regions))
+                                     "tabs": ("Object",), "page": "Object"})
+        items = {i.key: i for i in built.items}
+        self.assertFalse(items["mode:SCULPT"].enabled)
+        self.assertTrue(items["mode:OBJECT"].on)
+        self.assertEqual(items["fps"].label, "72 fps")
+        self.assertTrue(all(-built.height <= i.rect[1] < i.rect[3] <= 0.0 for i in built.items))
+        self.assertEqual([k for k, _ in built.regions].count("card"), 2)
 
     def test_sculpt_layout_fits_and_rows_do_not_overlap(self):
         state = {"mode": "SCULPT", "brush": "Clay", "radius": 0.05, "strength": None,
                  "direction": None, "mirror": None, "can_edit": True, "tool": "brush",
-                 "tabs": ("Brushes", "Modifiers"), "page": "Brushes"}
+                 "tabs": ("Brushes", "Mask"), "page": "Brushes"}
         built = frame_layout.layout(state)
         items, height = built.items, built.height
         self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(pages.FAVORITES))
-        self.assertEqual([i.key for i in items if i.kind == "tool"],
+        self.assertEqual([i.key for i in items if i.key.startswith("tool:")],
                          ["tool:brush", "tool:shape", "tool:line_project", "tool:line_trim",
                           "tool:line_mask"])
-        toolbar = dict(built.regions)["toolbar"]
-        self.assertTrue(all(i.rect[2] <= toolbar[2] for i in items if i.kind == "tool"))
         for item in items:
             self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
             self.assertTrue(-height <= item.rect[1])
@@ -40,7 +38,7 @@ class PanelLayoutTests(unittest.TestCase):
                     self.assertFalse(a.rect[0] < b.rect[2] and b.rect[0] < a.rect[2]
                                      and a.rect[1] < b.rect[3] and b.rect[1] < a.rect[3])
         self.assertFalse(next(i for i in items if i.key == "strength").enabled)
-        self.assertIsNone(panel.hit(items, (0.0, -0.001)))
+        self.assertIsNone(panel.hit(items, (0.0, -0.0345)))
 
     def test_radius_scale_roundtrip(self):
         for radius in (0.005, 0.03, 0.3):

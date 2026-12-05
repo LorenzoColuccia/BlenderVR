@@ -44,7 +44,7 @@ Compare quando guardi il polso sinistro con il palmo verso di te (vedi sotto). I
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
 
-### Pannello in stile Blender (0.6.0)
+### Pannello in stile Blender (0.6.0, disposizione sostituita dalla 0.18.0)
 In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della modalita' (punta un'icona per leggerne il nome); sotto l'intestazione le impostazioni dello strumento; poi la pagina della modalita': Brushes e Mask in scultura, Mesh in Edit Mode, Object in modalita' oggetto. Images, Modifiers, Look e Settings sono a parte (vedi sotto). In basso modalita', oggetto e fps. Colori presi dal tema di Blender.
 
 - Object: aggiunge primitive davanti a te (20 cm), Shade Smooth/Flat, Duplicate, Apply Scale.
@@ -60,6 +60,12 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Il menu compare guardando il polso sinistro (dalla 0.17.0): vedi "Pannello a sguardo" qui sotto. Si nasconde con la X in alto a destra (finche' continui a guardare la mano) o guardando altrove.
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
+
+### Pannello nello stile dello schizzo (0.18.0)
+Il pannello ha tre schede grandi a sinistra (Object, Edit, Sculpt) e quattro a destra (Images e Modifiers in alto, Look e Settings in basso); la scheda aperta si fonde con il corpo e il bordo la segue, con il colore della modalita' (arancio Object, blu Sculpt, verde Edit). Ogni pagina e' fatta di card con il titolo: in scultura "Tool" (strumenti, raggio, forza, stabilizzatore, direzione, Mirror X/Y/Z), "Brushes" (Favorites e All Brushes, sei tessere per riga) e "Remesh" (solo nella pagina Brushes); la pagina Mask ha le sue card; Edit ha Select, Tools e Operations; Object ha Add Mesh e Object.
+- E' piu' largo di prima (41 cm con le schede): Settings > Panel position > Size lo riduce. In basso restano riga di stato, fps e la X.
+- Gli angoli vuoti accanto alle schede non catturano il grilletto: sculpisce e seleziona come senza pannello.
+- Sostituisce la disposizione descritta nelle sezioni 0.6.0 e 0.9.0 (intestazione in alto, barra degli strumenti a sinistra, schede verticali a destra); le funzioni sono le stesse.
 
 ### Pannello a sguardo (0.17.0)
 Il pannello compare quando guardi il polso sinistro con il palmo girato verso di te e sparisce quando guardi altrove: niente pulsante da premere. "Guardare" e' la direzione della testa (non degli occhi): dopo circa un quarto di secondo di sguardo sul punto dove sta il pannello si apre; dopo circa mezzo secondo che guardi altrove si chiude. Resta aperto mentre punti e mentre trascini un cursore. Non si apre se il palmo e' girato via da te o se tieni stretto il grip sinistro.

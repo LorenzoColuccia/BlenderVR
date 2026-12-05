@@ -2,20 +2,28 @@ import functools
 import math
 
 STYLE = {"button": "wcol_regular", "toggle": "wcol_toggle", "slider": "wcol_numslider",
-         "tile": "wcol_tool", "tool": "wcol_toolbar_item", "tab": "wcol_tab", "mode": "wcol_radio",
-         "glyph": "wcol_regular", "panelhead": "wcol_regular", "ptab": "wcol_tab"}
-GLYPH_TINT = {"wrench": (0.36, 0.6, 1.0, 1.0), "object": (0.95, 0.58, 0.22, 1.0),
-              "mesh": (0.35, 0.85, 0.6, 1.0), "mask": (0.75, 0.75, 0.8, 1.0),
-              "picture": (0.85, 0.45, 0.45, 1.0), "gear": (0.8, 0.8, 0.8, 1.0),
-              "look": (0.75, 0.58, 0.95, 1.0)}
-MODE_COLORS = {"mode:OBJECT": (0.95, 0.58, 0.22), "mode:SCULPT": (0.36, 0.6, 1.0),
-               "mode:EDIT": (0.35, 0.85, 0.6)}
-MODE_ACTIVE = 0.7
-MODE_IDLE = 0.38
+         "tile": "wcol_tool", "glyph": "wcol_regular", "panelhead": "wcol_regular",
+         "field": "wcol_regular"}
+GLYPH_TINT = {"wrench": (0.36, 0.6, 1.0, 1.0), "picture": (0.85, 0.45, 0.45, 1.0),
+              "gear": (0.8, 0.8, 0.8, 1.0), "look": (0.75, 0.58, 0.95, 1.0),
+              "mode_object": (0.87, 0.87, 0.87, 1.0), "mode_edit": (0.87, 0.87, 0.87, 1.0),
+              "mode_sculpt": (0.87, 0.87, 0.87, 1.0)}
+ACCENT = {"OBJECT": ((0.941, 0.549, 0.0, 1.0), (0.647, 0.376, 0.122, 1.0)),
+          "SCULPT": ((0.29, 0.565, 1.0, 1.0), (0.227, 0.396, 0.69, 1.0)),
+          "EDIT": ((0.122, 0.788, 0.478, 1.0), (0.176, 0.49, 0.341, 1.0))}
+BUTTON_GLYPHS = ("smode:", "files:", "look:step")
+NOTES = ("in:", "outline-label", "mirror-label", "axis-label")
+DIM = (0.76, 0.76, 0.76, 1.0)
+SILENT = ("label", "heading", "title")
+WHITE_TEXT = (1.0, 1.0, 1.0, 1.0)
 CORNER_STEPS = 4
 HOVER_LIFT = 0.06
 DISABLED_FADE = 0.45
 OUTLINE = 0.0007
+RING = 0.001
+TAB_RADIUS = 0.008
+CARD_RADIUS = 0.003
+MAX_RADIUS = 0.0045
 
 
 def lighten(color, amount):
@@ -48,41 +56,60 @@ def shrink(rect, amount):
 
 
 def embossed(item):
-    return item.kind != "glyph" or item.key.startswith("smode:")
+    return item.kind != "glyph" or item.key.startswith(BUTTON_GLYPHS)
 
 
-def mode_inner(item):
-    scale = MODE_ACTIVE if item.on else MODE_IDLE
-    return tuple(c * scale for c in MODE_COLORS[item.key]) + (1.0,)
+def ringed(shapes, rect, radius, inner, outline, width):
+    shapes.append((rounded(rect, radius), outline))
+    shapes.append((rounded(shrink(rect, width), max(0.0, radius - width)), inner))
 
 
-def widget(item, hover, palette):
-    if item.kind in ("label", "heading"):
-        return [], None
+def tab(item, hover, palette, accent):
+    if item.value:
+        return [], WHITE_TEXT
+    inner = palette["regions"]["panel"]
+    if item.key == hover and item.enabled:
+        inner = lighten(inner, HOVER_LIFT)
+    if not item.enabled:
+        inner = faded(inner, DISABLED_FADE)
+    shapes = []
+    if item.on:
+        ringed(shapes, item.rect, TAB_RADIUS, inner, accent[0], RING)
+    else:
+        shapes.append((rounded(item.rect, TAB_RADIUS), inner))
+    return shapes, WHITE_TEXT
+
+
+
+def widget(item, hover, palette, accent):
+    if item.kind in SILENT:
+        return [], DIM if item.key.startswith(NOTES) else None
+    if item.kind == "bigtab":
+        return tab(item, hover, palette, ACCENT[accent])
+    ring, fill = ACCENT[accent]
     style = palette["widgets"][STYLE.get(item.kind, "wcol_regular")]
     height = item.rect[3] - item.rect[1]
-    radius = style["roundness"] * height * 0.5
+    radius = min(MAX_RADIUS, style["roundness"] * height * 0.5)
+    lit = item.on and item.kind != "slider" and embossed(item)
     if item.kind == "panelhead":
         inner = palette["regions"]["panelhead"]
-    elif item.kind == "mode" and item.key in MODE_COLORS:
-        inner = mode_inner(item)
-    elif item.on and item.kind != "slider" and embossed(item):
-        inner = style["inner_sel"]
+    elif item.kind == "field":
+        inner = palette["regions"]["card"]
     else:
-        inner = style["inner"]
+        inner = fill if lit else style["inner"]
     if item.key == hover and item.enabled:
         inner = lighten(inner, HOVER_LIFT)
     shapes = []
     if embossed(item) or item.key == hover:
         if not item.enabled:
             inner = faded(inner, DISABLED_FADE)
-        shapes.append((rounded(item.rect, radius), style["outline"]))
-        shapes.append((rounded(shrink(item.rect, OUTLINE), radius), inner))
+        ringed(shapes, item.rect, radius, inner, ring if lit else style["outline"],
+               RING if lit else OUTLINE)
     if item.kind == "slider" and item.enabled and item.value > 0.0:
         x0, y0, x1, y1 = shrink(item.rect, OUTLINE)
-        fill = (x0, y0, x0 + (x1 - x0) * min(1.0, item.value), y1)
-        shapes.append((rounded(fill, min(radius, (fill[2] - fill[0]) / 2.0)), style["item"]))
-    text = style["text_sel"] if item.on and embossed(item) else style["text"]
+        part = (x0, y0, x0 + (x1 - x0) * min(1.0, item.value), y1)
+        shapes.append((rounded(part, min(radius, (part[2] - part[0]) / 2.0)), fill))
+    text = style["text_sel"] if lit or item.kind == "slider" else style["text"]
     if not item.enabled:
         text = faded(text, DISABLED_FADE * 0.6)
     elif item.key.startswith("mshow:") and not item.on:
@@ -91,6 +118,8 @@ def widget(item, hover, palette):
 
 
 def align(item):
-    if item.kind in ("heading", "panelhead") or item.key == "status":
+    if item.kind in ("heading", "panelhead", "title", "field") or item.key == "status":
+        return "left"
+    if item.key.startswith(NOTES):
         return "left"
     return "right" if item.key == "fps" else "center"

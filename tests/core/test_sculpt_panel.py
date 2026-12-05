@@ -3,7 +3,7 @@ import unittest
 import fakes
 from test_interface import UiSession
 from test_menu import pointer_at
-from vrmodeler.core import frame_layout, mathx, panel, sculpt_actions, voxel
+from vrmodeler.core import frame_layout, mathx, sculpt_actions, voxel
 from vrmodeler.core.inputs import Frame
 from vrmodeler.core.session import Session
 from vrmodeler.core.undolog import Entry
@@ -17,10 +17,10 @@ class SculptPanelTests(UiSession):
     def test_tab_strip_mask_page_and_remesh(self):
         self.step()
         items = self.items()
-        strip = [key for key, item in items.items() if key.startswith("ptab:") and item.rect[1] < -panel.HEADER]
-        self.assertEqual(strip, ["ptab:Brushes", "ptab:Mask"])
-        dock = [key for key, item in items.items() if key.startswith("ptab:") and item.rect[1] >= -panel.HEADER]
-        self.assertEqual(dock, ["ptab:Images", "ptab:Modifiers", "ptab:Look", "ptab:Settings"])
+        switch = [key for key, item in items.items() if item.kind == "toggle" and key.startswith("ptab:")]
+        self.assertEqual(switch, ["ptab:Brushes", "ptab:Mask"])
+        side = [key for key, item in items.items() if item.kind == "bigtab" and key.startswith("ptab:")]
+        self.assertEqual(side, ["ptab:Images", "ptab:Modifiers", "ptab:Look", "ptab:Settings"])
         self.assertEqual(items["ptab:Modifiers"].icon, ("glyph", "wrench"))
         self.click("ptab:Mask")
         self.click("maskop:invert")
@@ -28,6 +28,8 @@ class SculptPanelTests(UiSession):
         self.assertEqual(self.session.undo_log.last(), Entry("mask", 1))
         self.click("maskbrush")
         self.assertEqual(self.scene.brush["name"], "Mask")
+        self.assertNotIn("remesh", self.items())
+        self.click("ptab:Brushes")
         self.click("remesh")
         self.assertEqual(self.session.undo_log.last(), Entry("remesh", 1))
         self.click("voxel", 0.01)

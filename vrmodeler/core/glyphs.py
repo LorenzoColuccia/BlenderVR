@@ -33,6 +33,47 @@ def teeth(cx, cy, inner, outer, count=8, width=0.09):
     return out
 
 
+def turn(points, degrees):
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return [(0.5 + (x - 0.5) * c - (y - 0.5) * s, 0.5 + (x - 0.5) * s + (y - 0.5) * c)
+            for x, y in points]
+
+
+def upright(x, y):
+    return x / 48.0, 1.0 - y / 48.0
+
+
+def brush_shape():
+    handle = ring(24.0 / 48.0, 1.0 - 6.0 / 48.0, 0.0, 5.0 / 48.0, steps=14)
+    handle += quad(19.0 / 48.0, 1.0 - 18.0 / 48.0, 29.0 / 48.0, 1.0 - 6.0 / 48.0)
+    top, bottom, left, right = 19.5, 26.5, 18.0, 30.0
+    edge = 3.0
+    ferrule = [box(*upright(left, top), *upright(right, top + edge)),
+               box(*upright(left, bottom - edge), *upright(right, bottom)),
+               box(*upright(left, top), *upright(left + edge, bottom)),
+               box(*upright(right - edge, top), *upright(right, bottom))]
+    points = [upright(19.5, 28.5), upright(28.5, 28.5), upright(27.8, 36.0), upright(24.0, 45.0),
+              upright(20.2, 36.0)]
+    centre = upright(24.0, 34.0)
+    bristles = []
+    for index, point in enumerate(points):
+        bristles += [centre, point, points[(index + 1) % len(points)]]
+    shapes = handle + [p for part in ferrule for p in part] + bristles
+    return turn(shapes, -45.0)
+
+
+def box(xa, ya, xb, yb):
+    return quad(min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb))
+
+
+def brackets(lo, hi, half):
+    out = []
+    for x, sx in ((lo, 1.0), (hi, -1.0)):
+        for y, sy in ((lo, 1.0), (hi, -1.0)):
+            out += box(x, y, x + sx * 0.28, y + sy * half) + box(x, y, x + sx * half, y + sy * 0.28)
+    return out
+
+
 GLYPHS = {
     "vert": quad(0.38, 0.38, 0.62, 0.62),
     "edge": bar(0.22, 0.22, 0.78, 0.78, 0.07),
@@ -60,6 +101,12 @@ GLYPHS = {
     "wrench": bar(0.22, 0.22, 0.6, 0.6, 0.08) + ring(0.66, 0.66, 0.1, 0.2, 100.0, 350.0, 14),
     "gear": ring(0.5, 0.5, 0.14, 0.27) + teeth(0.5, 0.5, 0.22, 0.4),
     "look": ring(0.5, 0.5, 0.3, 0.38) + ring(0.5, 0.5, 0.16, 0.24, 110.0, 200.0, 8),
+    "mode_object": brackets(0.1, 0.9, 0.07) + quad(0.3, 0.3, 0.7, 0.7),
+    "mode_edit": quad(0.2, 0.2, 0.8, 0.26) + quad(0.2, 0.74, 0.8, 0.8) + quad(0.2, 0.2, 0.26, 0.8)
+                 + quad(0.74, 0.2, 0.8, 0.8) + quad(0.08, 0.08, 0.3, 0.3)
+                 + quad(0.08, 0.7, 0.3, 0.92) + quad(0.7, 0.08, 0.92, 0.3)
+                 + quad(0.64, 0.64, 0.94, 0.94),
+    "mode_sculpt": brush_shape(),
     "grid": [p for i in range(3) for j in range(3)
              for p in quad(0.12 + i * 0.27, 0.12 + j * 0.27, 0.32 + i * 0.27, 0.32 + j * 0.27)],
 }

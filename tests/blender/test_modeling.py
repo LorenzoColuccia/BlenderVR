@@ -1,11 +1,10 @@
 import unittest
 
 import bl
-import numpy as np
 from bl import bpy
-from vrmodeler.blender import edit_overlay, edit_shapes, object_ops, theme, widgets
+
+from vrmodeler.blender import edit_overlay, edit_shapes, object_ops, theme
 from vrmodeler.blender.scene import BlenderScene
-from vrmodeler.core.panel import Item
 
 DOWN = (0.0, 0.0, -1.0)
 
@@ -144,43 +143,6 @@ class EditModeTests(unittest.TestCase):
         self.assertEqual(set(edit_overlay.STATE["arrays"]["parts"]), {"faces", "edges", "verts"})
         edit_overlay.prepare(None)
         self.assertIsNone(edit_overlay.STATE["arrays"])
-
-
-class ThemeTests(unittest.TestCase):
-    def test_theme_and_widgets(self):
-        theme.reset()
-        palette = theme.colors()
-        self.assertEqual(len(palette["widgets"]["wcol_regular"]["inner"]), 4)
-        self.assertEqual(palette["regions"]["header"][3], 1.0)
-        on = Item("tool:move", "Move", (0.0, 0.0, 0.03, 0.03), "tool", on=True)
-        shapes, color = widgets.widget(on, None, palette)
-        self.assertEqual(shapes[1][1], palette["widgets"]["wcol_toolbar_item"]["inner_sel"])
-        eye = Item("mshow:0", "eye", (0.0, 0.0, 0.02, 0.02), "glyph", on=False)
-        shapes, color = widgets.widget(eye, None, palette)
-        self.assertEqual(shapes, [])
-        self.assertLess(color[3], 1.0)
-        self.assertEqual(len(widgets.rounded((0, 0, 1, 1), 0.2)) % 3, 0)
-        self.assertTrue(np.allclose(edit_shapes.colors(np.array([True, False]), (1, 0, 0, 1),
-                                                       (0, 0, 0, 1))[0], (1, 0, 0, 1)))
-
-    def test_each_work_mode_has_its_own_color_lit_when_it_is_the_current_one(self):
-        palette = theme.colors()
-        rect = (0.0, 0.0, 0.05, 0.024)
-        fills = {}
-        for key in widgets.MODE_COLORS:
-            for lit in (True, False):
-                shapes, _ = widgets.widget(Item(key, "Mode", rect, "mode", on=lit), None, palette)
-                fills[key, lit] = shapes[1][1]
-        self.assertEqual(len({fills[key, True] for key in widgets.MODE_COLORS}), 3)
-        self.assertEqual(len({fills[key, False] for key in widgets.MODE_COLORS}), 3)
-        for key in widgets.MODE_COLORS:
-            self.assertTrue(all(a > b for a, b in zip(fills[key, True][:3], fills[key, False][:3])))
-            self.assertNotEqual(fills[key, False], palette["widgets"]["wcol_radio"]["inner"])
-        shapes, _ = widgets.widget(Item("mode:EDIT", "Edit", rect, "mode", on=False), "mode:EDIT",
-                                   palette)
-        self.assertGreater(shapes[1][1][0], fills["mode:EDIT", False][0])
-        other = Item("mode:SCULPT", "Sculpt", rect, "mode", on=True, enabled=False)
-        self.assertLess(widgets.widget(other, None, palette)[0][1][1][3], 1.0)
 
 
 if __name__ == "__main__":
