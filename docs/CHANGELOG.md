@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.33.0
+Prima delle sette cose chieste il 2026-12-05: l'anello del pennello dice che cosa sta per fare.
+
+- L'anello e' **verde** se il pennello aggiunge materiale e **rosso** se ne toglie. Con **Invert (hold)** o il cambio di direzione i due colori si scambiano (Draw che scava e' rosso). Durante il tratto il colore e' piu' vivo (prima l'anello diventava rosso quando scolpivi: ora rosso vuol dire solo "toglie").
+- Pennelli con direzione: Blob, Clay, Clay Strips, Crease, Draw, Draw Sharp, Inflate/Deflate, Layer (verde con Add o Inflate, rosso con Subtract o Deflate: Crease Sharp parte rosso perche' incide). Gli altri (Smooth, Grab, Pinch/Magnify, Mask, Paint e il resto) hanno l'anello bianco, azzurro con Invert, come prima.
+- **Alone al centro**: un disco morbido dentro l'anello, dello stesso colore, che si accende con la forza del pennello (forza 1 = luminoso, forza bassa = appena visibile, mai del tutto spento). Cambiando la forza dal pannello l'alone cambia subito.
+- **Programma grafico a parte**: l'anello ora e' disegnato da un suo programma (`ring_shader.py`) e non piu' da quello della maschera e del piano di taglio, che torna com'era prima dell'anello (e piu' piccolo: niente piu' centro, colore e raggio dell'anello). Se il programma dell'anello non si compila l'anello manca, ma maschera e piano di taglio restano.
+- Sotto il cofano: `core/ring_spec.py` (palette e alone), `blender/brush_look.py` (segno e forza dal pennello di Blender), `BlenderScene.brush_look()`; l'alone viaggia nel canale alfa del colore dell'anello.
+- Non provato nel visore. Il programma dell'anello **si compila e disegna** sul programma grafico software di Mesa (llvmpipe, Blender 5.2.5, con `xvfb-run`): 11 immagini guardate (`tools/render_ring.py`, con nuovi casi verde, verde debole, rosso, rosso nel tratto, verde largo) e 5 prove sullo schermo (`test_ring_gpu.py`, con `VRM_GPU_TESTS=1`: i due programmi si compilano, l'interno e' verde se aggiunge e rosso se toglie, l'alone cresce con la forza e sta al centro, fuori dall'anello non cambia niente). Non e' la GPU ne' il Vulkan del tuo PC: li' non compilato. Maschera e piano di taglio: le immagini sono quasi uguali a quelle di prima (al massimo 3 su 255 su 13 pixel nella sola lama; con anello bianco c'e' ora un alone appena visibile al centro, al massimo 6 su 255). Provato anche senza visore: nucleo (`test_ring_spec.py`: 9: palette, scambio con Invert, alone che segue la forza e non sparisce, anello con colore e alone nel `view`) e con Blender 5.2.5 (`test_brush_look.py`: 7 con i pennelli veri: segno di Draw, Inflate/Deflate, Crease Sharp, Clay Strips, neutri per Smooth, Grab e Pinch/Magnify, forza dal pennello; `test_surface_ring.py`: 8 con la GPU simulata: anello disegnato dal suo programma con colore, centro e alone, due mani, margine di profondita' del tratto, niente anello senza il programma, nessuna uniforme dell'anello nel programma della maschera).
+
 ## 0.32.0
 Settima e ultima idea della ricerca sui software simili: aggiungere dettaglio dove scolpisci, senza dover rimettere a posto la mesh. Sperimentale.
 

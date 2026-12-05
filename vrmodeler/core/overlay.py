@@ -1,6 +1,6 @@
 import math
 
-from . import deform_lines, knife_lines, mathx, metro_lines, shape_lines
+from . import deform_lines, knife_lines, mathx, metro_lines, ring_spec, shape_lines
 from .inputs import HANDS, POINTERS
 
 RAY_LENGTH = 4.0
@@ -15,8 +15,6 @@ COLORS = {
     "blade_armed": (1.0, 0.3, 0.2, 1.0),
     "rope": (0.35, 0.9, 1.0, 0.95),
 }
-RING_COLORS = {"ready": (0.95, 0.95, 1.0, 1.0), "active": (1.0, 0.35, 0.35, 1.0)}
-INVERT_COLORS = {"ready": (0.55, 0.95, 1.0, 1.0), "active": (0.3, 0.6, 1.0, 1.0)}
 CIRCLE_SEGMENTS = 32
 BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
              (0, 4), (1, 5), (2, 6), (3, 7))
@@ -90,8 +88,8 @@ def tangent_axes(normal):
 
 def brush_rings(view):
     return [{"center": brush["center"], "radius": brush["radius"], "state": brush["state"],
-             "color": (INVERT_COLORS if brush.get("invert") else RING_COLORS)[brush["state"]]}
-            for brush in view.get("brushes", ()) if brush["state"] in RING_COLORS]
+             "color": ring_spec.color(brush)}
+            for brush in view.get("brushes", ()) if brush["state"] in ring_spec.STATES]
 
 
 def segments(view):

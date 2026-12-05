@@ -1,7 +1,8 @@
 import unittest
 
 import fakes
-from vrmodeler.core import overlay
+
+from vrmodeler.core import overlay, ring_spec
 from vrmodeler.core.perf import FrameStats
 
 
@@ -72,7 +73,7 @@ class OverlayTests(unittest.TestCase):
         v["sculpt"] = {"radius_cm": 3.0, "strokes": 2, "dabs": 40, "failed": 1}
         self.assertEqual(overlay.brush_rings(v), [
             {"center": (1.0, 0.0, 0.0), "radius": 0.5, "state": "active",
-             "color": overlay.RING_COLORS["active"]}])
+             "color": ring_spec.PALETTES["neutral"]["active"] + (ring_spec.MIN_GLOW,)}])
         self.assertTrue(all(len(coords) != 2 * overlay.CIRCLE_SEGMENTS
                             for _, coords, _ in overlay.segments(v)))
         self.assertIn("sculpt: radius 3.0 cm  |  strokes 2  |  dabs 40  |  failed 1",
@@ -86,8 +87,8 @@ class OverlayTests(unittest.TestCase):
         v["brushes"] = [brush("ready"), brush("miss")]
         rings = overlay.brush_rings(v)
         self.assertEqual([ring["state"] for ring in rings], ["ready"])
-        self.assertEqual(rings[0]["color"], overlay.RING_COLORS["ready"])
-        self.assertNotEqual(overlay.RING_COLORS["ready"], overlay.RING_COLORS["active"])
+        self.assertEqual(rings[0]["color"], ring_spec.PALETTES["neutral"]["ready"] + (ring_spec.MIN_GLOW,))
+        self.assertNotEqual(ring_spec.PALETTES["neutral"]["ready"], ring_spec.PALETTES["neutral"]["active"])
         self.assertEqual(overlay.brush_rings(view()), [])
         v["brushes"] = [brush("miss")]
         self.assertEqual(overlay.brush_rings(v), [])

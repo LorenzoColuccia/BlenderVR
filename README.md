@@ -135,7 +135,7 @@ Pagina "Images" del menu sul polso (icona immagine nell'intestazione): luoghi in
 | A / B | Annulla / ripeti un'operazione alla volta |
 
 ### Smooth e Invert tenuti con un tasto (0.26.0)
-In Settings > Controller shortcuts ci sono due azioni da assegnare a un tasto, che valgono solo finche' lo tieni premuto: "Smooth (hold)" (il pennello e' Smooth, al rilascio torna quello di prima; se c'e' un tratto in corso cambia al tratto dopo) e "Invert (hold)" (ogni colpo e' invertito, come con Ctrl in Blender: Draw scava, Inflate sgonfia; l'anello del pennello diventa azzurro). Di serie non hanno nessun tasto. "Brush direction" resta l'azione che alterna e lascia il cambiamento.
+In Settings > Controller shortcuts ci sono due azioni da assegnare a un tasto, che valgono solo finche' lo tieni premuto: "Smooth (hold)" (il pennello e' Smooth, al rilascio torna quello di prima; se c'e' un tratto in corso cambia al tratto dopo) e "Invert (hold)" (ogni colpo e' invertito, come con Ctrl in Blender: Draw scava, Inflate sgonfia; l'anello del pennello scambia verde e rosso, o diventa azzurro se il pennello non aggiunge ne' toglie). Di serie non hanno nessun tasto. "Brush direction" resta l'azione che alterna e lascia il cambiamento.
 
 ### Deform: curva, presa continua e vincolo Normal (0.27.0)
 Nella pagina Deform c'e' una riga di opzioni nuova. "Falloff" cambia la curva con cui la geometria segue la mano: Smooth (di serie), Linear, Sharp (punta stretta), Round e Flat (tutto uguale con il bordo netto). "Continuous" e' la presa continua come lo Snake Hook: la sfera raccoglie la geometria che incontra mentre la sposti e la rotazione conta dall'ultimo spostamento. "Normal" vincola il movimento alla normale della superficie sotto la sfera quando premi (tira fuori o spingi dentro) e spegne la rotazione; se la direzione non e' chiara la presa e' libera e il pannello lo dice. Le opzioni valgono con maschera, vertici nascosti e simmetria. Su oggetti molto densi la presa continua costa di piu' (riscrive tutta la mesh a ogni passo).
@@ -154,6 +154,9 @@ Nella pagina Brushes, sotto Remesh, la scheda Multires: **Subdivide** (liscia) e
 
 ### Dyntopo (topologia dinamica, sperimentale) (0.32.0)
 Nella pagina Brushes, sotto Remesh, la scheda **Dyntopo (experimental)**: l'interruttore Dynamic topology e due metodi, **Constant** (lunghezza dei bordi in mm o cm) e **Brush** (percentuale del raggio del pennello). Dove scolpisci Blender aggiunge triangoli se la mesh si stira. Con Dyntopo acceso Deform, Knife, Shape, Bool, Remesh, Fill all, Pick color e Subdivide dicono "Turn off Dyntopo first"; con un Multires o con chiavi di forma non si accende. Sperimentale: non provato nel visore.
+
+### Anello del pennello verde o rosso, con l'alone della forza (0.33.0)
+L'anello del pennello sulla mesh e' **verde** se il pennello aggiunge materiale e **rosso** se ne toglie (Draw, Clay, Clay Strips, Blob, Layer, Crease, Inflate/Deflate); Invert li scambia. Gli altri pennelli (Smooth, Grab, Pinch...) hanno l'anello bianco. Al centro un alone morbido che si accende con la forza del pennello. Non provato nel visore.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.

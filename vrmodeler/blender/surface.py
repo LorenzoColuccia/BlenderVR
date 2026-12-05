@@ -7,7 +7,7 @@ from gpu_extras.batch import batch_for_shader
 
 from ..core import overlay
 from ..core.blade import plane as cut_plane
-from . import meshdata, shaderkit, surface_shader
+from . import meshdata, ring_shader, shaderkit, surface_shader
 
 MASK_NAME = ".sculpt_mask"
 MIN_REBUILD = 0.25
@@ -17,9 +17,8 @@ DEPTH_BIAS = 0.00015
 ACTIVE_BIAS = 4.0
 RING_MAX_VERTICES = 1000000
 LINE_WIDTH = 0.004
-NO_RING = {"center": (0.0, 0.0, 0.0), "radius": 1.0, "color": (0.0, 0.0, 0.0, 0.0),
-           "state": "ready"}
 STATE = {"version": 0, "shader": None, "failed": "", "cache": None}
+RING = {"shader": None, "failed": ""}
 
 
 def mark_changed():
@@ -31,6 +30,13 @@ def shader():
                           (("VEC3", "pos"), ("FLOAT", "maskv")),
                           (("VEC3", "worldPos"), ("FLOAT", "maskValue")),
                           surface_shader.VERTEX, surface_shader.FRAGMENT)
+
+
+def ring_program():
+    return shaderkit.make(RING, "vrm_ring", ring_shader.UNIFORMS,
+                          (("VEC3", "pos"), ("FLOAT", "maskv")),
+                          (("VEC3", "worldPos"), ("FLOAT", "maskValue")),
+                          ring_shader.VERTEX, ring_shader.FRAGMENT)
 
 
 def read_mask(obj):
@@ -92,16 +98,25 @@ def cut_flag(cut):
     return 2.0 if cut["state"] == "armed" else 1.0
 
 
-def pass_uniforms(program, cut, strength, ring):
-    ring = ring or NO_RING
+def pass_uniforms(program, cut, strength):
     program.uniform_float("CutPlane", cut_plane(cut) if cut is not None else (0.0, 0.0, 1.0, 0.0))
     program.uniform_float("CutWidth", LINE_WIDTH * (cut["scale"] if cut else 1.0))
     program.uniform_float("CutEnabled", cut_flag(cut))
     program.uniform_float("MaskStrength", strength)
+    program.uniform_float("DepthBias", DEPTH_BIAS)
+
+
+def ring_uniforms(program, ring):
     program.uniform_float("RingCenter", tuple(ring["center"]) + (ring["radius"],))
     program.uniform_float("RingColor", ring["color"])
     program.uniform_float("DepthBias", DEPTH_BIAS * (ACTIVE_BIAS if ring["state"] == "active"
                                                       else 1.0))
+
+
+def begin(program, obj, view_projection):
+    program.bind()
+    program.uniform_float("ObjectMatrix", obj.matrix_world)
+    program.uniform_float("ViewProjectionMatrix", view_projection)
 
 
 def draw(view, region):
@@ -114,20 +129,22 @@ def draw(view, region):
     if cut is None and not xr:
         return
     rings = overlay.brush_rings(view) if xr and len(obj.data.vertices) <= RING_MAX_VERTICES else []
+    if ring_program() is None:
+        rings = []
     painting = any(b.get("state") == "active" for b in view.get("brushes", ()))
     cache = current(obj, cut is not None, painting, bool(rings))
     strength = XR_MASK_STRENGTH if xr and cache["has_mask"] else 0.0
-    todo = [(cut, strength, None)] if cut is not None or strength > 0.0 else []
-    todo += [(None, 0.0, ring) for ring in rings]
-    if cache["batch"] is None or not todo:
+    passes = [(cut, strength)] if cut is not None or strength > 0.0 else []
+    if cache["batch"] is None or not (passes or rings):
         return
-    program = STATE["shader"]
     view_projection = gpu.matrix.get_projection_matrix() @ gpu.matrix.get_model_view_matrix()
     gpu.state.depth_test_set("LESS_EQUAL")
     gpu.state.depth_mask_set(False)
-    for pass_cut, pass_strength, ring in todo:
-        program.bind()
-        program.uniform_float("ObjectMatrix", obj.matrix_world)
-        program.uniform_float("ViewProjectionMatrix", view_projection)
-        pass_uniforms(program, pass_cut, pass_strength, ring)
-        cache["batch"].draw(program)
+    for pass_cut, pass_strength in passes:
+        begin(STATE["shader"], obj, view_projection)
+        pass_uniforms(STATE["shader"], pass_cut, pass_strength)
+        cache["batch"].draw(STATE["shader"])
+    for ring in rings:
+        begin(RING["shader"], obj, view_projection)
+        ring_uniforms(RING["shader"], ring)
+        cache["batch"].draw(RING["shader"])
