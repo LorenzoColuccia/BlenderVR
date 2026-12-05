@@ -8,7 +8,7 @@ from vrmodeler.core.toolstate import MODE_TABS, UTILITIES
 
 FILES = {"folder": "C:\\", "page": 0, "pages": 1, "error": None, "can_up": False,
          "sort": "name", "places": [("Home", "")], "entries": []}
-SETTINGS = {"shortcuts": {}, "outline": "corners", "status": False, "planes": False,
+SETTINGS = {"shortcuts": {}, "outline": "corners", "status": False, "axes": False, "halo": True,
             "choosing": None,
             "capture": None, "assigned": None, "placing": False, "placement": placement.DEFAULTS}
 SCULPT = {"mode": "SCULPT", "tool": "brush", "brush": "Draw", "radius": 0.04, "strength": 0.5,

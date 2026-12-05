@@ -42,6 +42,26 @@ class MirrorPlanesOnScreen(unittest.TestCase):
         self.assertGreater(strong, faint * 2)
         self.assertGreater(faint, 0.0)
 
+    def test_halo_alone_draws_only_the_planes_of_the_active_symmetries(self):
+        on = (True, False, False)
+        found = self.mean(on, fixed=False, halo=True)
+        both = self.mean(on, fixed=True, halo=True)
+        self.assertGreater(found[0], 0.0)
+        self.assertGreater(found[0], found[1] * 3)
+        self.assertGreater(both[1], found[1])
+        self.assertGreater(found[0], both[0] * 0.8)
+
+    def test_axes_alone_draw_all_three_planes_at_the_same_faint_strength(self):
+        on = (True, False, False)
+        found = self.mean(on, fixed=True, halo=False)
+        lit = self.mean(on, fixed=True, halo=True)
+        self.assertGreater(min(found), 0.0)
+        self.assertGreater(lit[0], found[0] * 1.5)
+        self.assertLess(found[0], lit[0])
+
+    def test_with_both_off_nothing_is_drawn(self):
+        self.assertEqual(int(np.abs(self.change((True, True, True), fixed=False, halo=False)).sum()), 0)
+
     def test_the_axis_lines_are_drawn_in_the_axis_colours(self):
         change = self.change((True, True, True), planes=False)
         y, x = 100, 450

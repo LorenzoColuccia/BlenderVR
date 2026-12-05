@@ -83,6 +83,25 @@ class RingDrawTests(unittest.TestCase):
         surface.draw(self.view(brush("add", 0.5, "active")), "XR")
         self.assertGreater(self.ring.uniforms["DepthBias"], ready)
 
+    def test_a_ready_ring_is_drawn_once_with_the_depth_test_on(self):
+        surface.draw(self.view(brush("add", 0.5)), "XR")
+        self.assertEqual(self.log, ["ring"])
+        self.assertEqual(self.ring.uniforms["Xray"], 0.0)
+
+    def test_an_active_ring_is_drawn_again_through_the_geometry_without_the_depth_test(self):
+        calls = []
+        self.ring.uniform_float = lambda key, value: calls.append((key, value))
+        depth = surface.gpu.state.depth_test_set
+        surface.draw(self.view(brush("add", 0.5, "active")), "XR")
+        self.assertEqual(self.log, ["ring", "ring"])
+        self.assertEqual([v for k, v in calls if k == "Xray"], [0.0, 1.0])
+        modes = [call.args[0] for call in depth.call_args_list]
+        self.assertEqual(modes, ["LESS_EQUAL", "NONE", "LESS_EQUAL"])
+
+    def test_only_the_active_rings_get_the_second_pass(self):
+        surface.draw(self.view(brush("add", 0.5, "active"), brush(None, 0.5)), "XR")
+        self.assertEqual(self.log, ["ring", "ring", "ring"])
+
     def test_without_the_ring_program_nothing_is_drawn_and_nothing_breaks(self):
         self.ring_available = False
         surface.draw(self.view(brush("add", 0.5)), "XR")
@@ -138,7 +157,7 @@ class ShaderSourceTests(unittest.TestCase):
             declared = {name for _, name in module.UNIFORMS}
             source = module.VERTEX + module.FRAGMENT
             for name in ("ObjectMatrix", "ViewProjectionMatrix", "CutPlane", "CutWidth", "CutEnabled",
-                         "MaskStrength", "DepthBias", "RingCenter", "RingColor"):
+                         "MaskStrength", "DepthBias", "RingCenter", "RingColor", "Xray"):
                 if name in source:
                     self.assertIn(name, declared, (module.__name__, name))
 

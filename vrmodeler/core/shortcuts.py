@@ -3,6 +3,7 @@ from . import (
     color_actions,
     file_actions,
     lens,
+    mirror_planes,
     multires_actions,
     placement,
     stabilizer,
@@ -37,12 +38,11 @@ class Preferences:
     def __init__(self, data=None, save=None):
         data = data if isinstance(data, dict) else {}
         stored = data.get("shortcuts") if isinstance(data.get("shortcuts"), dict) else {}
-        self.shortcuts = dict(DEFAULTS)
-        self.shortcuts.update({k: v for k, v in stored.items()
-                               if k in INPUT_KEYS and v in ACTION_KEYS})
+        valid = {k: v for k, v in stored.items() if k in INPUT_KEYS and v in ACTION_KEYS}
+        self.shortcuts = {**DEFAULTS, **valid}
         self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
         self.status = bool(data.get("status", False))
-        self.mirror_planes = bool(data.get("mirror_planes", False))
+        self.mirror_axes, self.mirror_halo = mirror_planes.stored(data)
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
@@ -51,7 +51,8 @@ class Preferences:
 
     def to_dict(self):
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
-                "mirror_planes": self.mirror_planes, "image_sort": self.image_sort, "placement": dict(self.placement),
+                "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
+                "image_sort": self.image_sort, "placement": dict(self.placement),
                 "stabilizer": self.stabilizer, "lens": self.lens}
 
     def save(self):

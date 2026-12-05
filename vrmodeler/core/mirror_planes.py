@@ -16,6 +16,18 @@ def colors(item):
     return tuple(found) if found else AXIS_RGB
 
 
+def stored(data):
+    axes = data.get("mirror_axes", data.get("mirror_planes", False))
+    return bool(axes), bool(data.get("mirror_halo", True))
+
+
+def look(item, axis):
+    lit = bool(item["on"][axis]) and item.get("halo", True)
+    if lit or item.get("fixed", True):
+        return lit
+    return None
+
+
 def plane_axes(axis):
     return (axis + 1) % 3, (axis + 2) % 3
 
@@ -31,8 +43,9 @@ def triangles(item, axis):
 def planes(item):
     out = []
     for axis in range(3):
-        on = bool(item["on"][axis])
-        out.append((colors(item)[axis], PLANE_ALPHA[on], triangles(item, axis)))
+        lit = look(item, axis)
+        if lit is not None:
+            out.append((colors(item)[axis], PLANE_ALPHA[lit], triangles(item, axis)))
     return out
 
 
@@ -53,13 +66,15 @@ def segments(item):
     out = []
     reach = item["size"] * PAD
     for axis in range(3):
-        on = bool(item["on"][axis])
-        direction = mathx.mul(item["axes"][axis], reach)
-        ends = [mathx.sub(item["origin"], direction), mathx.add(item["origin"], direction)]
-        out.append((colors(item)[axis] + (LINE_ALPHA[on],), ends, False))
+        lit = look(item, axis)
+        if lit is not None:
+            direction = mathx.mul(item["axes"][axis], reach)
+            ends = [mathx.sub(item["origin"], direction), mathx.add(item["origin"], direction)]
+            out.append((colors(item)[axis] + (LINE_ALPHA[lit],), ends, False))
     for axis in range(3):
-        on = bool(item["on"][axis])
-        out.append((colors(item)[axis] + (EDGE_ALPHA[on],), edges(item, axis), False))
+        lit = look(item, axis)
+        if lit is not None:
+            out.append((colors(item)[axis] + (EDGE_ALPHA[lit],), edges(item, axis), False))
     return out
 
 

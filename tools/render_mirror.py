@@ -20,16 +20,18 @@ EYE = Vector((0.9, -1.1, 0.7))
 BACKGROUND = (0.08, 0.08, 0.1, 1.0)
 CASES = {"x": (True, False, False), "xz": (True, False, True), "none": (False, False, False),
          "all": (True, True, True)}
+MODES = {"axes_only": {"fixed": True, "halo": False}, "halo_only": {"fixed": False, "halo": True},
+         "both_off": {"fixed": False, "halo": False}}
 
 
-def item(on, size=0.5):
+def item(on, size=0.5, fixed=True, halo=True):
     return {"origin": (0.0, 0.0, 0.0), "axes": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
-            "size": size, "on": on, "colors": theme.axis_colors()}
+            "size": size, "on": on, "colors": theme.axis_colors(), "fixed": fixed, "halo": halo}
 
 
-def pixels(obj, on, body=True, planes=True, lines=True):
+def pixels(obj, on, body=True, planes=True, lines=True, fixed=True, halo=True):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
-    view = {"mirror_planes": [item(on)]}
+    view = {"mirror_planes": [item(on, fixed=fixed, halo=halo)]}
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
         fb.clear(color=BACKGROUND, depth=1.0)
@@ -61,6 +63,10 @@ def main():
     for name, on in CASES.items():
         path = os.path.join(folder, f"mirror_{name}.png")
         write_png(path, WIDTH, HEIGHT, pixels(obj, on).reshape(-1).tolist())
+        print(path)
+    for name, kinds in MODES.items():
+        path = os.path.join(folder, f"mirror_xz_{name}.png")
+        write_png(path, WIDTH, HEIGHT, pixels(obj, CASES["xz"], **kinds).reshape(-1).tolist())
         print(path)
 
 
