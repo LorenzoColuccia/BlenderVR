@@ -1,6 +1,12 @@
 from dataclasses import dataclass
 
 LIMIT = 512
+CAPACITY = 256
+SPARE = 6
+
+
+def full_capacity():
+    return CAPACITY
 
 
 def freeze(items):
@@ -16,16 +22,22 @@ class Entry:
 
 
 class UndoLog:
-    def __init__(self, limit=LIMIT):
+    def __init__(self, limit=LIMIT, capacity=full_capacity):
         self.limit = limit
+        self.capacity = capacity
         self.done = []
         self.undone = []
+
+    def budget(self):
+        return max(1, self.capacity() - SPARE)
 
     def add(self, entry):
         self.done.append(entry)
         self.undone.clear()
-        if len(self.done) > self.limit:
-            del self.done[0]
+        total = sum(item.steps for item in self.done)
+        budget = self.budget()
+        while len(self.done) > 1 and (len(self.done) > self.limit or total > budget):
+            total -= self.done.pop(0).steps
 
     def push(self, kind, steps):
         if steps > 0:

@@ -17,6 +17,9 @@ from .undolog import UndoLog
 
 MAX_ERRORS_IN_A_ROW = 20
 MAX_SELECTED_BOXES = 32
+LOG_REPEATS = 3
+LOG_EVERY = 100
+MAX_KINDS = 40
 DEFAULT_SETTINGS = {"grab_boost": 1.2, "fly_speed": 6.5, "scale_world": False}
 
 
@@ -28,7 +31,7 @@ class Session:
         self.clock = clock
         self.commands = Commands(scene)
         register_builtin(self.commands)
-        self.undo_log = UndoLog()
+        self.undo_log = UndoLog(capacity=scene.undo_capacity)
         self.commands.undo_listeners.append(lambda label: self.undo_log.push("step", 1))
         self.buttons = Buttons()
         self.calibration = Calibration()
@@ -58,6 +61,8 @@ class Session:
         self.errors = 0
         self.errors_in_a_row = 0
         self.last_error = ""
+        self.kinds = {}
+        self.logged = False
         self.closed = False
         if recorder is not None:
             self.commands.listeners.append(recorder.command)
@@ -88,9 +93,20 @@ class Session:
         self.errors += 1
         self.errors_in_a_row += 1
         self.last_error = text.strip().splitlines()[-1] if text.strip() else "error"
-        if self.recorder is not None:
+        kind = self.last_error if (self.last_error in self.kinds
+                                   or len(self.kinds) < MAX_KINDS) else "other"
+        seen = self.kinds[kind] = self.kinds.get(kind, 0) + 1
+        self.logged = seen <= LOG_REPEATS or seen % LOG_EVERY == 0
+        if self.recorder is not None and self.logged:
             self.recorder.error(text)
         return self.errors_in_a_row < MAX_ERRORS_IN_A_ROW
+
+    def guard(self, tool, method, *args):
+        try:
+            return getattr(tool, method)(*args)
+        except Exception:
+            self.fail(traceback.format_exc())
+            return None
 
     def boxes(self, grab):
         states = {}
@@ -134,9 +150,10 @@ class Session:
             if commit and self.last_frame is not None:
                 events = self.buttons.release_all()
                 for tool in self.tools:
-                    events = tool.update(self.last_frame, events)
+                    left = self.guard(tool, "update", self.last_frame, events)
+                    events = events if left is None else left
             for tool in self.tools:
-                tool.cancel()
+                self.guard(tool, "cancel")
         except Exception:
             self.fail(traceback.format_exc())
         finally:

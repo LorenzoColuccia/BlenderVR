@@ -36,6 +36,15 @@ class SculptBridgeTests(unittest.TestCase):
         self.assertIsNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, -1.0, 0.0)))
         bpy.ops.object.mode_set(mode="OBJECT")
 
+    def test_scene_reports_the_undo_capacity_blender_has_now(self):
+        prefs = bpy.context.preferences.edit
+        saved = prefs.undo_steps
+        prefs.undo_steps = 40
+        try:
+            self.assertEqual(BlenderScene().undo_capacity(), 40)
+        finally:
+            prefs.undo_steps = saved
+
     def test_without_a_window_dabs_fail_safely_and_settings_come_back(self):
         prefs = bpy.context.preferences.edit
         prefs.undo_steps = 32

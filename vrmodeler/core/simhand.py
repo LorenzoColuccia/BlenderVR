@@ -38,8 +38,5 @@ class SimState:
             raise ValueError(f"unknown button: {button}")
         setattr(self.frame.hand(self.side), button, 1.0 if value else 0.0)
 
-    def active_hand(self):
-        return self.frame.hand(self.side)
-
     def snapshot(self, t):
         return self.frame.copy(t)

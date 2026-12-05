@@ -27,6 +27,6 @@ def rows(rows_, state):
     rows_.grid([tile(i, entry) for i, entry in enumerate(files["entries"])], TILE * 1.25,
                COLUMNS)
     rows_.row([glyph("files:prev", "left", enabled=files["page"] > 0),
-               cell("pageinfo", f"Page {files['page'] + 1} / {files['pages']}", "label",
-                    weight=4.0),
+               cell("pageinfo", files.get("notice") or f"Page {files['page'] + 1} / {files['pages']}",
+                    "label", weight=4.0),
                glyph("files:next", "right", enabled=files["page"] + 1 < files["pages"])])

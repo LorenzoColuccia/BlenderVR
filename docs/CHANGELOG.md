@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.9.1
+Analisi di tutto il progetto: meno lavoro per frame con molti oggetti, errori che non fermano la sessione, immagini di OneDrive.
+
+- Fluidita' con molti oggetti: la ricerca dell'oggetto piu' vicino alla mano (due volte per frame), la selezione e le immagini non scorrono piu' tutta la scena a ogni frame ma usano un indice numerico. In prova senza visore, con 2000 oggetti la ricerca passa da 15,5 a 0,46 ms (con 500 da 3,7 a 0,15 ms). Un oggetto nascosto con l'occhio o una collezione spenta puo' restare raggiungibile per mezzo secondo.
+- Edit Mode: la sovrimpressione non si ricostruisce piu' ogni 2 secondi (20-90 ms a ricostruzione nelle scene di prova) ma quando la mesh cambia davvero, con un intervallo che segue il costo misurato. Dopo Annulla o Ripeti dalla VR si aggiorna subito.
+- Errori: un errore che si ripete non riempie piu' il registro (i primi 3 di ogni tipo, poi uno ogni 100) e un guasto delle anteprime o della sovrimpressione dell'Edit Mode non ferma piu' la sessione. Alla chiusura ogni strumento viene chiuso anche se un altro fallisce.
+- Immagini su OneDrive: i file "solo online" (non scaricati sul PC) non si aggiungono alla scena e la scheda Images dice "Online only (OneDrive)" invece di bloccare Blender mentre OneDrive li scarica. Le loro anteprime, e quelle dei file oltre 48 MiB, restano un segnaposto.
+- Annulla: il registro della VR tiene solo le azioni che Blender puo' ancora annullare (32 passi, 256 dopo il primo tratto di scultura) invece di 512 azioni.
+- Estensione: il manifest richiede Blender 5.2.0 (prima 4.2, mai provata); descrizione e permessi (cartelle e appunti) aggiornati.
+- Tolto codice non piu' usato.
+
 ## 0.9.0
 Pannello riorganizzato come le Proprieta' di Blender, maschera e remesh, piu' fluidita'.
 

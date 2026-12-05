@@ -84,8 +84,8 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 ## Installazione
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
-1. Blender 5.2 LTS o successivo (il manifest accetta dalla 4.2, ma e' provato solo su 5.2.5 e 5.3.0 in background).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.1.0.zip`.
+1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.9.1.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

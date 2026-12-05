@@ -2,6 +2,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 
 from . import images
+from .index import INDEX
 
 COORDS = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 0.0), (1.0, 1.0), (0.0, 1.0))
 STATE = {"failed": {}}
@@ -31,7 +32,7 @@ def draw_one(shader, obj):
 def draw(view, region):
     if region != "XR":
         return
-    found = images.visible()
+    found = INDEX.pictures()
     if not found:
         return
     shader = gpu.shader.from_builtin("IMAGE_COLOR_SCENE_LINEAR_TO_REC709_SRGB")

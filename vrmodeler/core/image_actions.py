@@ -1,4 +1,4 @@
-from . import mathx
+from . import files, mathx
 
 IMAGE_DISTANCE = 0.5
 IMAGE_SIZE = 0.3
@@ -43,9 +43,13 @@ def on_file(menu, index, item):
     if not 0 <= index < len(visible):
         return
     kind, path = visible[index][0], visible[index][2]
+    browser.notice = ""
     if kind == "folder":
         browser.open(path)
         menu.scene.remember_folder(path)
+        return
+    if files.online_only_path(path):
+        browser.notice = files.ONLINE_NOTICE
         return
     location, rotation = facing(menu.head, IMAGE_DISTANCE * menu.scale)
     name = menu.scene.add_image(path, location, rotation, IMAGE_SIZE * menu.scale)

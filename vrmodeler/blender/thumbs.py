@@ -9,6 +9,8 @@ import bpy
 import gpu
 import numpy as np
 
+from ..core import files
+
 SIZE = 128
 TEXTURES_PER_FRAME = 3
 MAX_TEXTURES = 96
@@ -31,13 +33,22 @@ def folder():
     return CACHE["folder"]
 
 
-def cache_path(path):
+def inspect(path):
     try:
         info = os.stat(path)
     except OSError:
-        return None
+        return None, None
     key = f"{path}|{info.st_mtime_ns}|{info.st_size}".encode("utf-8", "replace")
-    return os.path.join(folder(), hashlib.sha1(key).hexdigest() + ".npy")
+    return os.path.join(folder(), hashlib.sha1(key).hexdigest() + ".npy"), info
+
+
+def load_cached(stored):
+    if stored is None or not os.path.exists(stored):
+        return None
+    try:
+        return np.load(stored, allow_pickle=False)
+    except (OSError, ValueError):
+        return None
 
 
 def worker():
@@ -45,17 +56,12 @@ def worker():
         path = REQUESTS.get()
         if path is None:
             return
-        stored = cache_path(path)
-        pixels = None
-        if stored is not None and os.path.exists(stored):
-            try:
-                pixels = np.load(stored, allow_pickle=False)
-            except (OSError, ValueError):
-                pixels = None
+        stored, info = inspect(path)
+        pixels = load_cached(stored)
         with LOCK:
             if pixels is not None:
                 CACHE["ready"][path] = pixels
-            elif stored is not None:
+            elif stored is not None and files.thumbnail_allowed(info):
                 CACHE["decode"].append((path, stored))
             else:
                 CACHE["failed"].add(path)

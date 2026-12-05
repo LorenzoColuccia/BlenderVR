@@ -60,6 +60,47 @@ class UndoLogTests(unittest.TestCase):
             log.push("step", i + 1)
         self.assertEqual([e.steps for e in log.done], [3, 4, 5])
 
+    def test_step_budget_drops_the_oldest_entries(self):
+        log = UndoLog(capacity=lambda: 16)
+        log.push("stroke", 6)
+        log.push("stroke", 6)
+        self.assertEqual([e.steps for e in log.done], [6])
+        log.push("step", 3)
+        log.push("step", 1)
+        self.assertEqual([e.steps for e in log.done], [6, 3, 1])
+        log.push("step", 1)
+        self.assertEqual([e.steps for e in log.done], [3, 1, 1])
+
+    def test_one_long_stroke_is_kept_over_the_budget_until_something_follows(self):
+        log = UndoLog(capacity=lambda: 16)
+        log.push("stroke", 50)
+        self.assertEqual([e.steps for e in log.done], [50])
+        log.push("step", 1)
+        self.assertEqual([e.steps for e in log.done], [1])
+
+    def test_budget_follows_the_capacity_blender_has_right_now(self):
+        capacity = [256]
+        log = UndoLog(capacity=lambda: capacity[0])
+        self.assertEqual(log.budget(), 250)
+        capacity[0] = 32
+        self.assertEqual(log.budget(), 26)
+        capacity[0] = 3
+        self.assertEqual(log.budget(), 1)
+
+    def test_session_log_follows_the_scene_capacity(self):
+        scene = fakes.FakeScene()
+        scene.capacity = 16
+        session = Session(scene)
+        for _ in range(30):
+            session.undo_log.push("step", 1)
+        self.assertEqual(len(session.undo_log.done), 10)
+
+    def test_entries_without_blender_steps_do_not_use_the_budget(self):
+        log = UndoLog(capacity=lambda: 8)
+        for i in range(5):
+            log.push_values([("m", "p", i)], [("m", "p", i + 1)])
+        self.assertEqual(len(log.done), 5)
+
 
 class SculptGrabTests(unittest.TestCase):
     def setUp(self):

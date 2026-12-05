@@ -7,6 +7,7 @@ import bl
 from bl import bpy
 from mathutils import Vector
 from vrmodeler.blender import images, thumbs
+from vrmodeler.core import files
 from vrmodeler.blender.scene import BlenderScene
 
 FACING_Y = (0.7071067811865476, 0.7071067811865476, 0.0, 0.0)
@@ -73,9 +74,25 @@ class ImageObjectTests(unittest.TestCase):
         thumbs.CACHE["pending"].clear()
         thumbs.CACHE["folder"] = None
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_online_only_and_huge_files_get_a_placeholder_and_are_not_decoded(self):
+        thumbs.CACHE["folder"] = self.temp.name
+        thumbs.CACHE["decode"].clear()
+        thumbs.CACHE["failed"].discard(self.path)
+        allowed = files.thumbnail_allowed
+        files.thumbnail_allowed = lambda info: False
+        try:
+            thumbs.request(self.path)
+            deadline = time.time() + 5.0
+            while self.path not in thumbs.CACHE["failed"] and time.time() < deadline:
+                time.sleep(0.01)
+        finally:
+            files.thumbnail_allowed = allowed
+        self.assertIn(self.path, thumbs.CACHE["failed"])
+        self.assertEqual(thumbs.CACHE["decode"], [])
+        self.assertIsNone(thumbs.texture(self.path))
+        thumbs.CACHE["failed"].discard(self.path)
+        thumbs.CACHE["pending"].clear()
+        thumbs.CACHE["folder"] = None
 
 
 class PreferencesAndDeleteTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 import bpy
 
-from . import runtime, surface
+from . import edit_overlay, runtime, surface
 from ..core.actionspec import LEFT
 from ..core.commands import set_transforms
 
@@ -17,6 +17,7 @@ def repeat(op, count):
 
 def run(kind, op):
     surface.mark_changed()
+    edit_overlay.mark_changed()
     current = runtime.current()
     if current is None:
         repeat(op, 1)

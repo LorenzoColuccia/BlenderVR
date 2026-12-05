@@ -1,20 +1,21 @@
 schema_version = "1.0.0"
 
 id = "vrmodeler"
-version = "0.9.0"
+version = "0.9.1"
 name = "VR Modeler"
-tagline = "Modeling in VR inside Blender, early foundations"
+tagline = "Model, sculpt and place images in VR from inside Blender"
 maintainer = "VR Modeler contributors"
 type = "add-on"
 
 tags = ["3D View", "Modeling"]
 
-blender_version_min = "4.2.0"
+blender_version_min = "5.2.0"
 
 license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
-files = "Writes session recordings to the add-on user folder"
+files = "Browses folders to load images; saves settings and recordings"
+clipboard = "Copies the latest recording path on request"
 
 [build]
 paths_exclude_pattern = ["__pycache__/", "*.pyc"]

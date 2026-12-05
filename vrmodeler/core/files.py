@@ -9,10 +9,31 @@ MAX_ENTRIES = 5000
 PATH_CHARS = 44
 NAMED = (("Desktop", "Desktop"), ("Pictures", "Pictures"), ("Downloads", "Downloads"),
          ("Documents", "Documents"), ("OneDrive", "OneDrive"))
+OFFLINE = 0x1000
+RECALL_ON_OPEN = 0x40000
+RECALL_ON_DATA_ACCESS = 0x400000
+ONLINE_ONLY = OFFLINE | RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS
+MAX_THUMBNAIL_BYTES = 48 * 1024 * 1024
+ONLINE_NOTICE = "Online only (OneDrive)"
 
 
 def is_image(name):
     return name.lower().endswith(IMAGE_EXTENSIONS)
+
+
+def online_only(info):
+    return bool(getattr(info, "st_file_attributes", 0) & ONLINE_ONLY)
+
+
+def online_only_path(path, stat=os.stat):
+    try:
+        return online_only(stat(path))
+    except OSError:
+        return False
+
+
+def thumbnail_allowed(info):
+    return not online_only(info) and info.st_size <= MAX_THUMBNAIL_BYTES
 
 
 def drives(isdir):
@@ -79,6 +100,7 @@ class Browser:
         self.page = 0
         self.entries = None
         self.error = None
+        self.notice = ""
         self.places = places
 
     def listing(self):
@@ -100,6 +122,7 @@ class Browser:
         self.folder = folder
         self.page = 0
         self.entries = None
+        self.notice = ""
 
     def up(self):
         parent = os.path.dirname(self.folder.rstrip("\\/")) or self.folder
@@ -109,6 +132,7 @@ class Browser:
             self.open(parent)
 
     def set_sort(self, sort):
+        self.notice = ""
         if sort in SORTS and sort != self.sort:
             self.sort = sort
             self.page = 0
@@ -119,6 +143,7 @@ class Browser:
         return max(1, (len(self.listing()) + PAGE - 1) // PAGE)
 
     def turn(self, delta):
+        self.notice = ""
         self.page = min(self.pages() - 1, max(0, self.page + delta))
 
     def visible(self):
@@ -130,4 +155,5 @@ class Browser:
         return {"folder": short(self.folder), "entries": visible, "page": self.page,
                 "sort": self.sort,
                 "pages": self.pages(), "places": self.place_list(), "error": self.error,
+                "notice": self.notice,
                 "can_up": (os.path.dirname(self.folder.rstrip("\\/")) or self.folder) != self.folder}
