@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.34.0
+Seconda delle sette cose chieste il 2026-12-05: vedere i piani usati dalla simmetria.
+
+- Nuovo interruttore **Mirror planes (X red, Y green, Z blue)** in Settings > Display (spento di serie, si ricorda). Acceso, con un oggetto in Sculpt Mode o in Edit Mode compaiono sull'origine dell'oggetto **tre piani e tre assi**: X rosso, Y verde, Z blu, presi dai colori degli assi del tema di Blender (se il tema non li ha: i valori di fabbrica #FF3352, #8BDC00, #2890FF).
+- Gli assi sono quelli **dell'oggetto** (ruotano con lui; la scala non li deforma), non quelli del mondo, perche' la simmetria di Blender usa gli assi locali.
+- Il piano di un asse e' quello perpendicolare a quell'asse (il piano della simmetria X e' quello che taglia l'oggetto a meta' da sinistra a destra, il piano YZ): lastra traslucida con il bordo sfumato come quella delle lame, piu un **bordo netto** quadrato e la **linea dell'asse**. Con la simmetria **accesa su quell'asse** la lastra e il bordo sono piu' forti (lastra 30% contro 7%, bordo 85% contro 20%); con la simmetria spenta restano deboli, cosi' vedi dove sarebbero.
+- La lastra e' nascosta dalla mesh dove passa dentro (si vede dove taglia l'oggetto); gli assi e i bordi si vedono sempre.
+- Grandezza: 0,75 volte la dimensione maggiore dell'oggetto (almeno 12 cm), uguale per i tre piani.
+- Sotto il cofano: `core/mirror_planes.py` (geometria, alfa, colori), `blender/mirror_frame.py` (origine, assi, grandezza e simmetria dell'oggetto), `theme.axis_colors()`; la lastra si disegna in `blade_draw`, le linee con le altre; `tools/render_mirror.py` per le immagini.
+- Non provato nel visore. Provato senza visore: nucleo (`test_mirror_planes.py`: 12: piani perpendicolari all'asse e centrati sull'origine con la rotazione, bordo che sfuma, piu' forte se acceso, colori, assi lunghi un poco piu' dei piani, bordo sul piano giusto, grandezza, righe che entrano nell'overlay, interruttore in Settings salvato, niente piani senza oggetto, preferenza che sopravvive e valori strani ignorati) e con Blender 5.2.5 (`test_mirror_frame.py`: 6: niente senza oggetto, origine/assi/grandezza/simmetria, assi dell'oggetto ruotato e scalato, anche in Edit Mode, colori del tema, lastre in tre gruppi di triangoli) e sullo schermo con il programma grafico software di Mesa (`test_mirror_gpu.py`: 4, con `VRM_GPU_TESTS=1`: ogni piano tinge la scena col suo colore, piu' forte se acceso, assi nei loro colori, niente agli angoli; quattro immagini di `tools/render_mirror.py` guardate). Non provato: il visore, la GPU e il Vulkan del PC.
+
 ## 0.33.0
 Prima delle sette cose chieste il 2026-12-05: l'anello del pennello dice che cosa sta per fare.
 

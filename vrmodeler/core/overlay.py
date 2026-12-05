@@ -1,6 +1,14 @@
 import math
 
-from . import deform_lines, knife_lines, mathx, metro_lines, ring_spec, shape_lines
+from . import (
+    deform_lines,
+    knife_lines,
+    mathx,
+    metro_lines,
+    mirror_planes,
+    ring_spec,
+    shape_lines,
+)
 from .inputs import HANDS, POINTERS
 
 RAY_LENGTH = 4.0
@@ -118,6 +126,8 @@ def segments(view):
         out.append((metro_lines.COLORS[item["state"]], metro_lines.lines(item), False))
     for item in view.get("tips", ()):
         out.append((metro_lines.COLORS[item["state"]], metro_lines.tip_lines(item), False))
+    for item in view.get("mirror_planes", ()):
+        out += mirror_planes.segments(item)
     return out
 
 

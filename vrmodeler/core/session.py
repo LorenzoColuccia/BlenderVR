@@ -134,6 +134,10 @@ class Session:
                 states[name] = "held"
         return [(state, self.scene.box(name)) for name, state in states.items()]
 
+    def mirror_planes(self):
+        found = self.scene.mirror_frame() if self.prefs.mirror_planes else None
+        return [found] if found else []
+
     def view(self):
         data = self.grab.view()
         data.update(self.navigation.view())
@@ -146,6 +150,7 @@ class Session:
         data.update(self.edit.view())
         data["sculpt_target"] = self.scene.sculpt_target()
         data["edit_target"] = self.scene.edit_target()
+        data["mirror_planes"] = self.mirror_planes()
         data.update(self.menu.view())
         if data["panel"] is not None:
             hidden = {side for side in (MENU_HAND, POINTER_HAND) if self.menu.covers(side)}

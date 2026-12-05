@@ -13,6 +13,8 @@ REGIONS = {"panel": (0.118, 0.118, 0.118, 1.0), "card": (0.157, 0.157, 0.157, 1.
 EDIT = {"vertex": (0.0, 0.0, 0.0, 1.0), "vertex_select": (1.0, 0.478, 0.0, 1.0),
         "edge_select": (1.0, 0.6, 0.0, 1.0), "wire_edit": (0.0, 0.0, 0.0, 0.85),
         "face_select": (1.0, 0.639, 0.0, 0.2)}
+AXES = (("axis_x", (1.0, 0.2, 0.3216)), ("axis_y", (0.5451, 0.8627, 0.0)),
+        ("axis_z", (0.1569, 0.5647, 1.0)))
 CACHE = {}
 
 
@@ -59,6 +61,11 @@ def colors():
     if "all" not in CACHE:
         CACHE["all"] = load()
     return CACHE["all"]
+
+
+def axis_colors():
+    owner = getattr(current_theme(), "user_interface", None)
+    return tuple(read(owner, name, fallback + (1.0,))[:3] for name, fallback in AXES)
 
 
 def edit_colors():

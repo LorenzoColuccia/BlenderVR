@@ -35,6 +35,8 @@ def display(rows, settings):
                 for name in OUTLINES])
     rows.row([cell("showstatus", "Mode and brush label at the left hand", "toggle",
                    on=settings["status"])])
+    rows.row([cell("showplanes", "Mirror planes (X red, Y green, Z blue)", "toggle",
+                   on=settings["planes"])])
 
 
 def rows(rows_, state):

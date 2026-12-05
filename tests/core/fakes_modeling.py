@@ -9,11 +9,15 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
     def with_extras(self, state):
         return self.with_dyntopo(self.with_multires(self.with_paint(state)))
 
+    def mirror_frame(self):
+        return self.mirror
+
     def brush_look(self):
         return dict(self.brush_ring)
 
     def setup_modeling(self):
         self.brush_ring = {"sign": None, "strength": None}
+        self.mirror = None
         self.knives = []
         self.knife_result = (True, None, 2)
         self.booleans = []

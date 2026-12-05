@@ -42,6 +42,7 @@ class Preferences:
                                if k in INPUT_KEYS and v in ACTION_KEYS})
         self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
         self.status = bool(data.get("status", False))
+        self.mirror_planes = bool(data.get("mirror_planes", False))
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
@@ -50,7 +51,7 @@ class Preferences:
 
     def to_dict(self):
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
-                "image_sort": self.image_sort, "placement": dict(self.placement),
+                "mirror_planes": self.mirror_planes, "image_sort": self.image_sort, "placement": dict(self.placement),
                 "stabilizer": self.stabilizer, "lens": self.lens}
 
     def save(self):
