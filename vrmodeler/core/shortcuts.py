@@ -1,4 +1,4 @@
-from . import placement
+from . import placement, stabilizer
 from .files import SORTS
 from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
 
@@ -10,7 +10,7 @@ ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Re
            ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
            ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
-           ("shape_kind", "Sphere / Cube"))
+           ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo",
             "right:stick_click": "home", "left:stick_click": "home"}
@@ -31,11 +31,13 @@ class Preferences:
         self.status = bool(data.get("status", False))
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
+        self.stabilizer = stabilizer.clean(data.get("stabilizer"))
         self.saver = save
 
     def to_dict(self):
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
-                "image_sort": self.image_sort, "placement": dict(self.placement)}
+                "image_sort": self.image_sort, "placement": dict(self.placement),
+                "stabilizer": self.stabilizer}
 
     def save(self):
         if self.saver is not None:
@@ -107,6 +109,9 @@ def execute(session, action, hand):
         mirror = scene.panel_state().get("mirror")
         if mirror is not None:
             scene.set_mirror(0, not mirror[0])
+    elif action == "stabilizer" and scene.current_mode() == "SCULPT":
+        session.prefs.stabilizer = session.sculpt.toggle_stabilize()
+        session.prefs.save()
 
 
 class ShortcutTool:

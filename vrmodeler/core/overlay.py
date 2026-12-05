@@ -13,6 +13,7 @@ COLORS = {
     "selected": (1.0, 0.55, 0.15, 0.9),
     "blade_ready": (1.0, 0.65, 0.25, 0.75),
     "blade_armed": (1.0, 0.3, 0.2, 1.0),
+    "rope": (0.35, 0.9, 1.0, 0.95),
 }
 RING_COLORS = {"ready": (0.95, 0.95, 1.0, 1.0), "active": (1.0, 0.35, 0.35, 1.0)}
 TICKS = (0.25, 0.5, 0.75)
@@ -128,6 +129,9 @@ def segments(view):
     if ball is not None:
         axis_a, axis_b = tangent_axes(mathx.normalize(mathx.sub(frame.head[0], ball[0])))
         out.append((COLORS["hover"], circle_lines(ball[0], ball[1], axis_a, axis_b), False))
+    for brush in view.get("brushes", ()):
+        if "pull" in brush:
+            out.append((COLORS["rope"], [brush["center"], brush["pull"]], False))
     for shape in view.get("blades", ()):
         out.append((COLORS["blade_" + shape["state"]], blade_lines(shape), True))
     for item in view.get("shapes", ()):

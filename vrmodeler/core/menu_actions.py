@@ -142,6 +142,8 @@ def param_for(menu, key):
 
 
 def begin_slide(menu, key):
+    if key == "stabilize":
+        return ("stabilize",)
     if key.startswith("mset:"):
         name, spec = param_for(menu, key)
         if spec is not None:
@@ -166,6 +168,9 @@ def slide(menu, key, unit):
 
 def end_slide(menu, start):
     if start is None:
+        return
+    if start == ("stabilize",):
+        sculpt_actions.save_stabilizer(menu)
         return
     name, prop, before = start
     after = menu.scene.modifier_get(name, prop)

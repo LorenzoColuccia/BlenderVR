@@ -1,4 +1,4 @@
-from . import imagepage, modpage, settingspage, voxel
+from . import imagepage, modpage, settingspage, stabilizer, voxel
 from .sculpt_actions import voxel_unit
 from .panel import ROW, cell, glyph, radius_unit
 from .toolstate import BRUSH, SHAPE
@@ -70,6 +70,10 @@ def sculpt_settings(rows, state):
                        value=radius_unit(radius)),
                   cell("strength", "Strength" if strength is None else f"Strength {strength:.2f}",
                        "slider", value=strength or 0.0, enabled=strength is not None)])
+        length = state.get("stabilizer")
+        if length is not None:
+            rows.row([cell("stabilize", stabilizer.label(length), "slider",
+                           value=stabilizer.length_unit(length))])
     elif tool == SHAPE:
         shape_settings(rows, state)
     else:

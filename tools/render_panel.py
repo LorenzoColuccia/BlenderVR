@@ -24,7 +24,7 @@ STATES = {
              "voxel_faces": 47600.0, "page": "Mask", "object": "Head", "fps": 72.0},
     "sculpt": {"mode": "SCULPT", "tool": "brush", "brush": "Clay Strips", "radius": 0.04, "voxel": 0.005,
                "voxel_faces": 47600.0, "strength": 0.6, "direction": "ADD", "mirror": (True, False, False),
-               "page": "Brushes", "object": "Head", "fps": 72.0},
+               "stabilizer": 0.02, "page": "Brushes", "object": "Head", "fps": 72.0},
     "shape": {"mode": "SCULPT", "tool": "shape", "brush": "Draw", "radius": 0.05, "shape": "sphere",
               "sign": "add", "voxel": 0.005, "voxel_faces": 47600.0, "mirror": (False, False, False),
               "page": "Brushes", "object": "Head", "fps": 72.0},

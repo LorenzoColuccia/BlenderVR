@@ -1,5 +1,6 @@
 import math
 
+from . import stabilizer
 from .toolstate import BRUSH, SHAPE_KINDS, SHAPE_SIGNS
 
 VOXEL_MIN = 0.0005
@@ -40,7 +41,16 @@ def on_sign(menu, name, item):
         menu.tools.sign = name
 
 
+def save_stabilizer(menu):
+    if menu.shortcuts is not None:
+        menu.shortcuts.prefs.stabilizer = menu.sculpt.stabilize
+        menu.shortcuts.prefs.save()
+
+
 def slide(menu, key, unit):
+    if key == "stabilize":
+        menu.sculpt.stabilize = stabilizer.unit_length(unit)
+        return True
     if key != "voxel":
         return False
     menu.scene.set_voxel(unit_voxel(unit))

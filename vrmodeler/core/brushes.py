@@ -8,6 +8,10 @@ BUILDUP_STEPS_PER_DAB = 3
 BUILDUP_MAX_STEPS = 30
 
 
+def follows_rope(kind):
+    return kind not in ANCHORED
+
+
 def needs_previous(kind):
     return kind in ANCHORED or kind in DIRECTED or kind in BUILDUP
 
