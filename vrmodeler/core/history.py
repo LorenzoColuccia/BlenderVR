@@ -1,3 +1,5 @@
+from .menu import MENU_BUTTON, MENU_HAND
+
 BUTTONS = ("a", "b")
 
 
@@ -9,7 +11,7 @@ class UndoWatch:
     def update(self, frame, events):
         rest = []
         for event in events:
-            if event.button not in BUTTONS:
+            if event.button not in BUTTONS or (event.hand, event.button) == (MENU_HAND, MENU_BUTTON):
                 rest.append(event)
                 continue
             if event.pressed:

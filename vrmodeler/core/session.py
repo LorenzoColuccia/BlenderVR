@@ -5,6 +5,9 @@ from .commands import Commands, register_builtin
 from .grab import GrabTool
 from .history import UndoWatch
 from .inputs import Buttons, Frame
+from .blade import BladeTool
+from .menu import MENU_HAND, POINTER_HAND, MenuTool
+from .toolstate import ToolState
 from .navtool import NavigationTool
 from .perf import FrameStats
 from .sculpt import SculptTool
@@ -35,9 +38,14 @@ class Session:
                                          busy=lambda side: side in self.grab.held,
                                          scale_world=self.settings["scale_world"])
         note = recorder.note if recorder is not None else None
-        self.sculpt = SculptTool(scene, self.undo_log, note=note)
-        self.tools = [self.undo_watch, self.sculpt, self.grab, self.navigation]
+        self.tool_state = ToolState()
+        self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state)
+        self.blade = BladeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.stats = FrameStats()
+        self.menu = MenuTool(scene, self.sculpt, self.undo_log, haptics, fps=self.stats.fps,
+                             tools=self.tool_state)
+        self.tools = [self.undo_watch, self.menu, self.blade, self.sculpt, self.grab,
+                      self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -88,6 +96,13 @@ class Session:
         data = self.grab.view()
         data.update(self.navigation.view())
         data.update(self.sculpt.view())
+        data.update(self.blade.view())
+        data["sculpt_target"] = self.scene.sculpt_target()
+        data.update(self.menu.view())
+        if data["panel"] is not None:
+            hidden = {MENU_HAND, POINTER_HAND} if data["panel"]["pointer"] else {MENU_HAND}
+            data["brushes"] = [b for b in data["brushes"] if b["side"] not in hidden]
+            data["blades"] = [b for b in data["blades"] if b["side"] not in hidden]
         data["boxes"] = self.boxes(data)
         data["stats"] = self.stats.summary()
         data["errors"] = self.errors

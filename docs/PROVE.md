@@ -1,17 +1,15 @@
-# Cosa provare (0.3.2)
+# Cosa provare (0.5.3)
 
-Prima: in Blender seleziona un oggetto con abbastanza vertici (per esempio una sfera suddivisa, o aggiungi un Multires/Remesh e applicalo), entra in modalita' scultura (Ctrl+Tab), scegli il pennello Draw. Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine dimmi di leggere la registrazione.
-
-## Sul PC, con il simulatore
-1. Simulate Controllers, mouse sopra l'oggetto: vedi la sfera del pennello appoggiata alla superficie sotto il mouse? Tasto sinistro tenuto e mouse che si muove: scolpisce?
-2. Esc, poi Ctrl+Z: quanti passi servono per annullare il tratto? (nel simulatore ogni tocco e' un passo: e' normale)
+Prima: un oggetto mesh con abbastanza vertici. Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine dimmi di leggere la registrazione.
 
 ## Nel visore
-3. Punta l'oggetto con il controller: la sfera bianca si appoggia dove il raggio tocca la superficie (grigia se manchi l'oggetto)? Premi il grilletto e muovi il polso: la sfera diventa rossa e la mesh si deforma lungo il percorso?
-4. Premendo il grilletto piano e forte cambia la forza? (dipende dal pennello: Draw di solito usa la pressione)
-5. Stick destro su/giu': la sfera cambia raggio? Il raggio scolpito corrisponde alla sfera?
-6. A: il tratto intero sparisce in un colpo? B: torna? Blender resta aperto?
-7. Cambia pennello sul PC senza uscire dalla VR: Clay Strips, Clay Thumb, Flatten, Scrape, Pinch, Smooth, Grab, Snake Hook. Quali funzionano? Clay Thumb sembra quello del PC o piu' debole?
-8. Grip con la mano vicino all'oggetto: lo prendi e lo ruoti? Grip con l'altra mano mentre lo tieni: lo scali? Lasciato, A lo rimette dov'era? Grip lontano dall'oggetto: afferri il mondo? Puoi tenere l'oggetto con una mano e scolpire con l'altra?
-9. Fluidita': fps sul monitor mentre scolpisci, su una mesh piccola e su una grande (oltre 100.000 vertici).
-10. Dopo la sessione: il pennello sul PC ha il raggio e le impostazioni di prima? La vista 3D del PC e' tornata dov'era?
+1. Il pannello e' attaccato al polso? Ruotando la mano, ruota con lei? Si legge comodamente quando giri il palmo verso di te?
+2. Le icone dei pennelli si vedono e si riconoscono? "All brushes": le schede funzionano e mostrano tutti i pennelli?
+3. Scegli un pennello dalle schede (per esempio Pose, Boundary, Twist): funziona scolpendo?
+4. Rimpicciolisci l'oggetto con due mani in scultura: il cerchio del pennello ora corrisponde a quanto si deforma? La forza sembra uguale a prima di rimpicciolire?
+5. Line Project: vedi sull'oggetto la linea gialla dove taglia e la parte rossa che cambiera'? Ti basta per capire cosa succede? La lama arancione esce dal controller? Tenendo premuto il grilletto si accende, al rilascio appiattisce il lato indicato dalle tacche? Ruotando il polso cambia lato?
+6. Line Trim: taglia via la parte? Quanto ci mette su una mesh grande?
+7. Line Mask (o il pennello Mask): nel visore la parte mascherata si vede piu' scura? Poi un pennello non tocca la parte mascherata?
+8. A dopo un taglio: torna come prima, e solo il taglio? A dopo un tratto di scultura: sparisce solo quel tratto? B lo rimette?
+9. Raggi e riquadri spariscono ancora dietro gli oggetti? Il cerchio del pennello resta appoggiato sulla superficie?
+10. Fluidita': fps con il pannello aperto e la scheda "Transform" (16 icone).

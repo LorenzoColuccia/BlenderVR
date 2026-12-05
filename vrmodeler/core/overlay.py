@@ -14,14 +14,17 @@ COLORS = {
     "brush_ready": (0.95, 0.95, 1.0, 0.9),
     "brush_active": (1.0, 0.35, 0.35, 1.0),
     "brush_miss": (0.55, 0.55, 0.6, 0.5),
+    "blade_ready": (1.0, 0.65, 0.25, 0.75),
+    "blade_armed": (1.0, 0.3, 0.2, 1.0),
 }
-CIRCLE_SEGMENTS = 24
+TICKS = (0.25, 0.5, 0.75)
+CIRCLE_SEGMENTS = 32
 BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
              (0, 4), (1, 5), (2, 6), (3, 7))
 SIM_HELP = (
     "Mouse: point  |  Wheel: push/pull hand  |  Ctrl+Wheel: zoom view",
     "Left click: trigger (select, drag)  |  Right click: grip (near grab)",
-    "Ctrl+Z: undo  |  Tab: switch hand  |  Esc: stop simulator",
+    "Ctrl+Z: undo  |  Tab: switch hand  |  M: menu (left hand)  |  Esc: stop simulator",
 )
 
 
@@ -66,10 +69,34 @@ def circle_lines(center, radius, axis_a, axis_b):
     return coords
 
 
-def brush_lines(center, radius):
-    x, y, z = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
-    return (circle_lines(center, radius, x, y) + circle_lines(center, radius, x, z)
-            + circle_lines(center, radius, y, z))
+def tangent_axes(normal):
+    normal = mathx.normalize(normal)
+    helper = (1.0, 0.0, 0.0) if abs(normal[0]) < 0.9 else (0.0, 1.0, 0.0)
+    first = mathx.normalize(mathx.cross(normal, helper))
+    return first, mathx.cross(normal, first)
+
+
+def brush_lines(center, normal, radius):
+    first, second = tangent_axes(normal)
+    return circle_lines(center, radius, first, second)
+
+
+def blade_point(shape, along, across):
+    return mathx.add(shape["origin"], mathx.add(mathx.mul(shape["forward"], along),
+                                                mathx.mul(shape["up"], across)))
+
+
+def blade_lines(shape):
+    length, half = shape["length"], shape["half_height"]
+    corners = [blade_point(shape, a, b) for a, b in ((0.0, -half), (length, -half),
+                                                      (length, half), (0.0, half))]
+    coords = []
+    for i in range(4):
+        coords += [corners[i], corners[(i + 1) % 4]]
+    for fraction in TICKS:
+        start = blade_point(shape, length * fraction, 0.0)
+        coords += [start, mathx.add(start, mathx.mul(shape["normal"], half * 0.3))]
+    return coords
 
 
 def segments(view):
@@ -78,12 +105,15 @@ def segments(view):
     for side in HANDS:
         hand = frame.hand(side)
         if hand.active:
-            out.append((COLORS[hand_state(view, side)], hand_lines(hand, frame.scale())))
+            out.append((COLORS[hand_state(view, side)], hand_lines(hand, frame.scale()), True))
     for state, corners in view.get("boxes", ()):
         if corners:
-            out.append((COLORS[state], box_lines(corners)))
-    for center, radius, state in view.get("brushes", ()):
-        out.append((COLORS["brush_" + state], brush_lines(center, radius)))
+            out.append((COLORS[state], box_lines(corners), True))
+    for shape in view.get("blades", ()):
+        out.append((COLORS["blade_" + shape["state"]], blade_lines(shape), True))
+    for brush in view.get("brushes", ()):
+        out.append((COLORS["brush_" + brush["state"]],
+                    brush_lines(brush["center"], brush["normal"], brush["radius"]), False))
     return out
 
 

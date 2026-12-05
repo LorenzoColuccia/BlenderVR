@@ -27,6 +27,11 @@ class FrameStats:
         if work > self.budget:
             self.over_budget += 1
 
+    def fps(self):
+        if not self.intervals:
+            return 0.0
+        return len(self.intervals) / sum(self.intervals)
+
     def summary(self):
         intervals = list(self.intervals)
         works = list(self.works)

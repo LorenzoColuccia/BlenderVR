@@ -1,0 +1,135 @@
+{
+ "blender": "5.2.5 LTS",
+ "size": 96,
+ "tabs": [
+  [
+   "Add & Subtract",
+   [
+    "Blob",
+    "Clay",
+    "Clay Strips",
+    "Clay Thumb",
+    "Crease Polish",
+    "Crease Sharp",
+    "Draw",
+    "Draw Sharp",
+    "Inflate/Deflate",
+    "Layer"
+   ]
+  ],
+  [
+   "Contrast",
+   [
+    "Fill/Deepen",
+    "Flatten/Contrast",
+    "Plateau",
+    "Scrape Multiplane",
+    "Scrape/Fill",
+    "Smooth",
+    "Trim"
+   ]
+  ],
+  [
+   "Transform",
+   [
+    "Boundary",
+    "Elastic Grab",
+    "Elastic Snake Hook",
+    "Grab",
+    "Grab 2D",
+    "Grab Silhouette",
+    "Nudge",
+    "Pinch/Magnify",
+    "Pose",
+    "Pull",
+    "Relax Pinch",
+    "Relax Slide",
+    "Scene Project",
+    "Snake Hook",
+    "Thumb",
+    "Twist"
+   ]
+  ],
+  [
+   "Utilities",
+   [
+    "Density",
+    "Erase Multires Displacement",
+    "Face Set Paint",
+    "Mask",
+    "Smear Multires Displacement"
+   ]
+  ],
+  [
+   "Paint",
+   [
+    "Airbrush",
+    "Blend Hard",
+    "Blend Soft",
+    "Blend Square",
+    "Blur",
+    "Paint Blend",
+    "Paint Hard",
+    "Paint Hard Pressure",
+    "Paint Soft",
+    "Paint Soft Pressure",
+    "Paint Square",
+    "Sharpen",
+    "Smear"
+   ]
+  ]
+ ],
+ "icons": [
+  "Airbrush",
+  "Blend Hard",
+  "Blend Soft",
+  "Blend Square",
+  "Blob",
+  "Blur",
+  "Boundary",
+  "Clay",
+  "Clay Strips",
+  "Clay Thumb",
+  "Crease Polish",
+  "Crease Sharp",
+  "Density",
+  "Draw",
+  "Draw Sharp",
+  "Elastic Grab",
+  "Elastic Snake Hook",
+  "Erase Multires Displacement",
+  "Face Set Paint",
+  "Fill/Deepen",
+  "Flatten/Contrast",
+  "Grab",
+  "Grab 2D",
+  "Grab Silhouette",
+  "Inflate/Deflate",
+  "Layer",
+  "Mask",
+  "Nudge",
+  "Paint Blend",
+  "Paint Hard",
+  "Paint Hard Pressure",
+  "Paint Soft",
+  "Paint Soft Pressure",
+  "Paint Square",
+  "Pinch/Magnify",
+  "Plateau",
+  "Pose",
+  "Pull",
+  "Relax Pinch",
+  "Relax Slide",
+  "Scene Project",
+  "Scrape Multiplane",
+  "Scrape/Fill",
+  "Sharpen",
+  "Smear",
+  "Smear Multires Displacement",
+  "Smooth",
+  "Snake Hook",
+  "Thumb",
+  "Trim",
+  "Twist"
+ ]
+}

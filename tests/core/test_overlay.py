@@ -28,8 +28,9 @@ class OverlayTests(unittest.TestCase):
     def test_segments_only_for_active_hands(self):
         out = overlay.segments(view())
         self.assertEqual(len(out), 1)
-        color, coords = out[0]
+        color, coords, depth = out[0]
         self.assertEqual(color, overlay.COLORS["idle"])
+        self.assertTrue(depth)
         self.assertEqual(len(coords), 8)
         self.assertEqual(coords[1], (0.0, 0.0, -overlay.RAY_LENGTH))
 
@@ -52,21 +53,27 @@ class OverlayTests(unittest.TestCase):
         scene = fakes.FakeScene()
         scene.add("Cube", (0.0, 0.0, 0.0), radius=1.0)
         out = overlay.segments(view(boxes=[("selected", scene.box("Cube"))]))
-        color, coords = out[1]
+        color, coords, depth = out[1]
         self.assertEqual(color, overlay.COLORS["selected"])
+        self.assertTrue(depth)
         self.assertEqual(len(coords), 24)
         for a, b in zip(coords[::2], coords[1::2]):
             self.assertEqual(sum(1 for i in range(3) if a[i] != b[i]), 1)
 
     def test_brush_circles(self):
         v = view()
-        v["brushes"] = [((0.0, 0.0, 0.0), 0.5, "active")]
+        v["brushes"] = [{"side": "right", "center": (1.0, 0.0, 0.0), "normal": (1.0, 1.0, 0.0),
+                         "radius": 0.5, "state": "active"}]
         v["sculpt"] = {"radius_cm": 3.0, "strokes": 2, "dabs": 40, "failed": 1}
-        color, coords = overlay.segments(v)[1]
+        color, coords, depth = overlay.segments(v)[1]
         self.assertEqual(color, overlay.COLORS["brush_active"])
-        self.assertEqual(len(coords), 3 * 2 * overlay.CIRCLE_SEGMENTS)
+        self.assertFalse(depth)
+        self.assertEqual(len(coords), 2 * overlay.CIRCLE_SEGMENTS)
+        normal = (0.5 ** 0.5, 0.5 ** 0.5, 0.0)
         for point in coords:
-            self.assertAlmostEqual(sum(c * c for c in point), 0.25)
+            offset = tuple(p - c for p, c in zip(point, (1.0, 0.0, 0.0)))
+            self.assertAlmostEqual(sum(c * c for c in offset), 0.25)
+            self.assertAlmostEqual(sum(o * n for o, n in zip(offset, normal)), 0.0)
         self.assertIn("sculpt: radius 3.0 cm  |  strokes 2  |  dabs 40  |  failed 1",
                       overlay.hud_lines(v))
 
@@ -82,6 +89,19 @@ class OverlayTests(unittest.TestCase):
         xr_lines = overlay.hud_lines(view(kind="xr", ray={"right": "Far"}))
         self.assertIn("right: pointing Far", xr_lines)
         self.assertFalse(any(line in overlay.SIM_HELP for line in xr_lines))
+
+
+
+
+class BladeOverlayTests(unittest.TestCase):
+    def test_blade_outline_and_side_ticks(self):
+        shape = {"origin": (0.0, 0.0, 0.0), "forward": (0.0, 1.0, 0.0), "up": (0.0, 0.0, 1.0),
+                 "normal": (1.0, 0.0, 0.0), "length": 1.0, "half_height": 0.2}
+        coords = overlay.blade_lines(shape)
+        self.assertEqual(len(coords), 8 + 2 * len(overlay.TICKS))
+        self.assertIn((0.0, 1.0, 0.2), coords)
+        tick_start, tick_end = coords[8], coords[9]
+        self.assertGreater(tick_end[0], tick_start[0])
 
 
 if __name__ == "__main__":

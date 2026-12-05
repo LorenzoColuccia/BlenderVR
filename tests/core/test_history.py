@@ -127,3 +127,13 @@ class SculptGrabTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IconDataTests(unittest.TestCase):
+    def test_parse_triangles(self):
+        from vrmodeler.core.icondata import parse_triangles
+        data = b"VCO\x00\xff\xff\x00\x00" + bytes([0, 0, 255, 0, 0, 255]) + bytes([255, 0, 0, 255] * 3)
+        points, colors = parse_triangles(data)
+        self.assertEqual(points, [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])
+        self.assertEqual(colors[0], (1.0, 0.0, 0.0, 1.0))
+        self.assertIsNone(parse_triangles(b"PNG"))

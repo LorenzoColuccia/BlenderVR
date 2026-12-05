@@ -30,7 +30,9 @@ class SculptBridgeTests(unittest.TestCase):
         scene = BlenderScene()
         self.assertIsNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)))
         bpy.ops.object.mode_set(mode="SCULPT")
-        self.assertAlmostEqual(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)), 2.5, places=5)
+        distance, normal = scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+        self.assertAlmostEqual(distance, 2.5, places=5)
+        self.assertAlmostEqual(normal[1], -1.0, places=5)
         self.assertIsNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, -1.0, 0.0)))
         bpy.ops.object.mode_set(mode="OBJECT")
 

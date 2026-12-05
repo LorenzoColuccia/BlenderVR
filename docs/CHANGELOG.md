@@ -1,5 +1,44 @@
 # Novita'
 
+## 0.5.3
+Correzione: con gli strumenti a lama il visore non disegnava niente.
+
+- Nella vista passata al disegno, la direzione della lama veniva sovrascritta dal nome della mano ("right"). Con Line Project/Trim/Mask attivo il disegno nel visore falliva tutto (raggi, lama, linea di taglio) e il componente della superficie si spegneva, quindi spariva anche la maschera. Era cosi' dalla 0.5.0.
+- Ogni parte del disegno ora e' protetta da sola: un errore non spegne il resto, e gli errori compaiono nel riquadro della vista 3D del PC.
+- Lato che cambiera' un po' piu' rosso.
+
+## 0.5.2
+Maschera visibile nel visore e linea di taglio sulla superficie.
+
+- La maschera ora si vede nel visore: la vista VR di Blender riparte ogni frame con le impostazioni di sovrimpressione a zero, quindi l'opacita' della maschera e' sempre 0. Il componente la ridisegna scurendo le parti mascherate (come sul PC, 0,75).
+- Con Line Project/Trim/Mask: linea gialla esattamente dove la lama incontra la superficie e lato che cambiera' colorato di rosso (piu' acceso mentre tieni premuto il grilletto). Sostituisce la sezione del riquadro della 0.5.1, che restava nascosta dentro l'oggetto.
+
+## 0.5.1
+Annulla che funziona e lama che mostra cosa taglia.
+
+- A non annullava la scultura: Blender non registra nella cronologia gli operatori chiamati da Python, a meno che la chiamata non lo chieda. I tocchi e i tagli della VR non diventavano passi di annulla, e A annullava passi vecchi che non c'entravano. Ora ogni tocco e ogni taglio e' un passo, e A annulla l'ultimo tratto o l'ultimo taglio.
+- La lama mostra dove taglia l'oggetto (sezione gialla, piena dove si vede e leggera attraverso la mesh) e quale parte cambiera' (spigoli rossi del riquadro dell'oggetto da quel lato).
+
+## 0.5.0
+Pannello con le icone di Blender, attaccato al polso, e strumenti a lama.
+
+- Pannello con le anteprime dei pennelli di Blender e le icone degli strumenti. Fila degli strumenti: Brush, Line Project, Line Trim, Line Mask, "All brushes".
+- "All brushes" allarga il pannello: schede come nello scaffale di Blender (Add & Subtract, Contrast, Transform, Utilities, Paint) con tutti i pennelli Essentials, tranne quelli di simulazione del tessuto.
+- Il pannello e' attaccato al polso: segue posizione e rotazione della mano invece di girarsi verso la testa.
+- Raggio del pennello giusto anche sugli oggetti scalati: prima, su un oggetto rimpicciolito a meta', il pennello agiva su meta' del cerchio (e quindi anche con meno forza).
+- Line Project, Line Trim e Line Mask con il controller come lama: il piano passa per il raggio del controller e per il suo "su"; tieni premuto il grilletto per vedere la lama accesa, rilascia per tagliare. Il lato che cambia e' quello a destra del controller (le tacche sul piano lo indicano): ruota il polso per cambiare lato. A annulla un taglio.
+
+## 0.4.0
+Menu sul polso e disegno piu' pulito.
+
+- Pannello sul polso sinistro: si apre girando il palmo sinistro verso di te (resta finche' lo tieni girato) o con B sinistro (resta aperto finche' non lo ripremi). Si usa con il raggio della mano destra e il grilletto.
+- Nel pannello: 12 pennelli preferiti, raggio e forza come cursori, direzione del pennello (Add/Subtract, Inflate/Deflate...), simmetria X/Y/Z, passaggio tra modalita' oggetto e scultura, fps.
+- Annulla e ripeti restano su A e B destro (B sinistro ora apre il menu).
+- Il pennello e' un cerchio appoggiato alla superficie, orientato come la superficie nel punto puntato, invece della sfera.
+- Raggi dei controller e riquadri degli oggetti ora spariscono dietro gli oggetti; il cerchio del pennello e il pannello restano sempre visibili.
+- Scritta piccola sopra il controller sinistro in scultura: pennello, raggio, fps.
+- Simulatore: M = B (con Tab sulla mano sinistra apre il menu).
+
 ## 0.3.2
 Pennelli che mancavano e presa dell'oggetto in scultura.
 

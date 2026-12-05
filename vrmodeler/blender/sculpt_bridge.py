@@ -21,6 +21,10 @@ def view3d():
     return None
 
 
+def object_scale(obj):
+    return (obj.matrix_world.to_3x3() @ Vector((1.0, 1.0, 1.0)).normalized()).length
+
+
 def element(region, rv3d, location, index, pressure):
     mouse = view3d_utils.location_3d_to_region_2d(region, rv3d, Vector(location))
     if mouse is None:
@@ -52,11 +56,12 @@ class SculptBridge:
         inverse = world.inverted_safe()
         local_origin = inverse @ Vector(origin)
         local_direction = (inverse.to_3x3() @ Vector(direction)).normalized()
-        found, location, _, _ = obj.ray_cast(local_origin, local_direction,
-                                             depsgraph=bpy.context.evaluated_depsgraph_get())
+        found, location, normal, _ = obj.ray_cast(local_origin, local_direction,
+                                                  depsgraph=bpy.context.evaluated_depsgraph_get())
         if not found:
             return None
-        return (world @ location - Vector(origin)).length
+        world_normal = (inverse.transposed().to_3x3() @ normal).normalized()
+        return (world @ location - Vector(origin)).length, tuple(world_normal)
 
     def paint(self):
         return bpy.context.scene.tool_settings.sculpt
@@ -103,14 +108,17 @@ class SculptBridge:
         window, area, region = found
         rv3d = area.spaces.active.region_3d
         brush = paint.brush
-        brush.unprojected_size = radius * 2.0
-        paint.unified_paint_settings.unprojected_size = radius * 2.0
+        name = self.target()
+        scale = object_scale(bpy.data.objects[name]) if name else 1.0
+        size = radius * 2.0 / max(scale, 1e-6)
+        brush.unprojected_size = size
+        paint.unified_paint_settings.unprojected_size = size
         if self.align_view:
             self.look_at(rv3d, origin, points[-1])
         elements = [element(region, rv3d, p, i, pressure) for i, p in enumerate(points)]
         with bpy.context.temp_override(window=window, area=area, region=region):
-            result = bpy.ops.sculpt.brush_stroke(stroke=elements, mode="NORMAL",
-                                                 override_location=True)
+            result = bpy.ops.sculpt.brush_stroke("EXEC_DEFAULT", True, stroke=elements,
+                                                 mode="NORMAL", override_location=True)
         return "FINISHED" in result
 
     def end(self):

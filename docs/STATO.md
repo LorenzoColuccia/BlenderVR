@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.2, scultura in VR (ramo `scultura-vr`).
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronta da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3, provata nel visore). In prova: 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, sopra `scultura-vr`, pull request #4).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -37,9 +37,20 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 
 - 0.3.1 [visore]: "funziona molto meglio"; Clay Strips e Clay Thumb non funzionavano (causa e correzione in D18, 0.3.2). Richiesta: prendere e ruotare l'oggetto con il grip in scultura (0.3.2).
 - 0.3.2, verifica nel Blender dell'utente (con permesso, scena temporanea poi rimossa, pennelli Essentials, senza visore): tratto di 16 tocchi su una sfera da 10.242 vertici con la regola vecchia e con la nuova. Con la vecchia non deformavano nulla Clay Strips, Clay Thumb, Flatten/Contrast, Fill/Deepen, Scrape/Fill, Pinch/Magnify, Scrape Multiplane e Relax Slide; con la nuova deformano tutti. Draw, Clay, Smooth, Inflate, Layer, Crease, Grab e Snake Hook uguali con le due regole. Clay Thumb 3,2 ms per tocco (max 6,2). Oggetto spostato e ruotato in scultura: il tocco cade dove punta il raggio (picco a 1 cm), trasformazione rimessa com'era. Scena dell'utente intatta (ancora in scultura, vista e pennelli com'erano).
+- 0.3.2 [visore]: "funziona tutto" (pennelli con direzione, presa e rotazione dell'oggetto in scultura).
+- 0.4.0, verifica nella vista 3D del PC dell'utente (con permesso, disegno temporaneo poi tolto): pannello con testo `blf` in 3D leggibile, raggio con depth test che si ferma sul bordo della sfera, scritta sotto il pannello. Nessun errore.
+
+- 0.4.0 [visore]: "mi sta piacendo molto". Richieste: icone di Blender e pannello ingrandibile con tutti i pennelli, raggio e forza sbagliati dopo aver rimpicciolito l'oggetto, pannello attaccato al polso, strumenti tipo Line Project con il controller come lama (0.5.0).
+- 0.5.0, incidente durante la verifica: Blender dell'utente caduto per i nomi dei pennelli letti con `bpy.data.temp_data()` (D20). Il file era salvato. Corretto: icone incluse nell'add-on.
+- 0.5.0, verifica nel Blender dell'utente dopo la correzione (con permesso, a passi, tutto rimosso alla fine): un'icona e poi i due pannelli (normale e "All brushes") disegnati senza errori; Line Project appiattisce il lato a destra della lama esattamente sul piano (0,3 ms), Line Trim lo taglia (18 ms, 10.242 vertici), Line Mask lo maschera (1 a destra, 0 a sinistra); raggio 4,95 cm per 5 cm chiesti su un oggetto a scala 0,5. Blender rimasto aperto, scena dell'utente intatta.
+- 0.5.0 [visore]: "con Line Project non vedo cosa sto facendo"; "con A non va indietro nello sculpting", dopo Line Project A non ha annullato solo quella azione. Causa: nessun tocco o taglio dalla VR era un passo di annulla (D21). Corretto in 0.5.1, con anteprima del taglio.
+- 0.5.1, verifica nel Blender dell'utente (con permesso, scena temporanea poi rimossa): tre tocchi = tre passi "Draw" nella cronologia; Ctrl+Z premuto dall'utente dopo Line Project ha tolto solo il taglio. Anteprima della lama non ancora vista (solo test).
+- 0.5.1 [visore]: la sezione gialla della lama non si vede (era dentro l'oggetto); la maschera non si vede nel visore (D22). Corretto in 0.5.2.
+- 0.5.2, verifica nella vista 3D del PC dell'utente (con permesso, disegno temporaneo sul suo oggetto, nulla modificato, vista e impostazioni rimesse): linea di taglio e lato rosso giusti, maschera scurita dal componente.
+- 0.5.2 [visore]: ancora niente linea di taglio ne' maschera. Causa trovata leggendo lo stato della sessione dell'utente: la normale della lama sovrascritta dal nome della mano, disegno fallito e componente della superficie spento ("can't multiply sequence by non-int of type 'float'"). Corretto in 0.5.3; verificato con le pose reali dei controller nella vista 3D del PC.
 
 ## Non ancora provato
-- 0.3.2 nel visore: pennelli con direzione (Clay Strips, Plane, Pinch...), Clay Thumb, presa dell'oggetto in scultura e annulla degli spostamenti (`docs/PROVE.md`).
+- 0.5.3 nel visore: pannello attaccato al polso, icone e schede, raggio sugli oggetti scalati, strumenti a lama (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 
