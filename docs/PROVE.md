@@ -1,20 +1,17 @@
-# Cosa provare (0.2.3)
+# Cosa provare (0.3.2)
 
-Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine manda la registrazione (pannello > Copy Recording Path) o dimmi di leggerla da Blender.
+Prima: in Blender seleziona un oggetto con abbastanza vertici (per esempio una sfera suddivisa, o aggiungi un Multires/Remesh e applicalo), entra in modalita' scultura (Ctrl+Tab), scegli il pennello Draw. Per ogni punto: funziona / non funziona / cosa hai visto. Alla fine dimmi di leggere la registrazione.
 
 ## Sul PC, con il simulatore
-1. Tasto sinistro su un oggetto: compare un riquadro arancione (selezionato)? Tenendo premuto e muovendo il mouse, l'oggetto si sposta? Tasto sinistro nel vuoto: si deseleziona?
-2. Prima di avviare il simulatore seleziona due oggetti (Shift+clic in Blender). Trascinane uno: si muovono insieme? Ctrl+Z li rimette a posto in un passo solo?
+1. Simulate Controllers, mouse sopra l'oggetto: vedi la sfera del pennello appoggiata alla superficie sotto il mouse? Tasto sinistro tenuto e mouse che si muove: scolpisce?
+2. Esc, poi Ctrl+Z: quanti passi servono per annullare il tratto? (nel simulatore ogni tocco e' un passo: e' normale)
 
 ## Nel visore
-3. Punta un oggetto: riquadro giallo? Premi il grilletto: diventa arancione (selezionato)? Tieni premuto e muovi il braccio: l'oggetto ti segue a distanza? Con lo stick su/giu', sempre tenendo il grilletto, si allontana e si avvicina?
-4. Tocca un oggetto con il controller e premi il grip: lo prendi in mano (verde)?
-5. Grip nel vuoto (nessun oggetto vicino): il raggio diventa viola e muovendo la mano trascini il mondo? Con un movimento lento il mondo segue la mano 1:1, con uno strappo veloce va piu' lontano? Prova anche "Grab Boost" a 0, 1 e 2 nel pannello: quale preferisci?
-6. Grip nel vuoto con tutte e due le mani: il mondo si sposta e gira, ma non cambia scala?
-6b. Prendi un oggetto con il grip, poi premi il grip anche con l'altra mano nel vuoto: allargando e stringendo le mani l'oggetto si scala? Ruotandole gira? Lasciando la seconda mano continua a seguire la prima senza salti? Ctrl+Z (o A) annulla tutto in un passo?
-7. Stick destro a destra o a sinistra: giri di 30 gradi, una sola volta per ogni spinta?
-7b. Stick sinistro: voli nella direzione in cui punta il controller sinistro, e di lato? La velocita' ("Fly Speed") va bene? Nausea?
-8. Click dello stick: torni al punto di partenza e alla scala normale?
-9. A annulla l'ultima azione, B la ripete, senza far chiudere Blender? E se premi A mentre tieni un oggetto?
-10. Rimpicciolisci il mondo (diventi un gigante) e prendi un oggetto con il grip: la distanza di presa e la lunghezza del raggio sono comode?
-11. Sul monitor, fps e frame p95 mentre ti muovi: a 90 Hz e a 144 Hz.
+3. Punta l'oggetto con il controller: la sfera bianca si appoggia dove il raggio tocca la superficie (grigia se manchi l'oggetto)? Premi il grilletto e muovi il polso: la sfera diventa rossa e la mesh si deforma lungo il percorso?
+4. Premendo il grilletto piano e forte cambia la forza? (dipende dal pennello: Draw di solito usa la pressione)
+5. Stick destro su/giu': la sfera cambia raggio? Il raggio scolpito corrisponde alla sfera?
+6. A: il tratto intero sparisce in un colpo? B: torna? Blender resta aperto?
+7. Cambia pennello sul PC senza uscire dalla VR: Clay Strips, Clay Thumb, Flatten, Scrape, Pinch, Smooth, Grab, Snake Hook. Quali funzionano? Clay Thumb sembra quello del PC o piu' debole?
+8. Grip con la mano vicino all'oggetto: lo prendi e lo ruoti? Grip con l'altra mano mentre lo tieni: lo scali? Lasciato, A lo rimette dov'era? Grip lontano dall'oggetto: afferri il mondo? Puoi tenere l'oggetto con una mano e scolpire con l'altra?
+9. Fluidita': fps sul monitor mentre scolpisci, su una mesh piccola e su una grande (oltre 100.000 vertici).
+10. Dopo la sessione: il pennello sul PC ha il raggio e le impostazioni di prima? La vista 3D del PC e' tornata dov'era?

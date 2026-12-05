@@ -1,6 +1,8 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
+from .sculpt_bridge import SculptBridge
+
 
 def box_distance(obj, point):
     corners = [Vector(c) for c in obj.bound_box]
@@ -13,6 +15,30 @@ def box_distance(obj, point):
 
 
 class BlenderScene:
+    def __init__(self):
+        self.bridge = SculptBridge()
+
+    def sculpt_target(self):
+        return self.bridge.target()
+
+    def sculpt_brush(self):
+        return self.bridge.brush_kind()
+
+    def sculpt_hit(self, origin, direction):
+        return self.bridge.hit(origin, direction)
+
+    def sculpt_begin(self):
+        self.bridge.begin()
+
+    def sculpt_dab(self, points, pressure, radius, origin):
+        return self.bridge.dab(points, pressure, radius, origin)
+
+    def sculpt_end(self):
+        self.bridge.end()
+
+    def close(self):
+        self.bridge.close()
+
     def candidates(self):
         layer = bpy.context.view_layer
         return [o for o in layer.objects
@@ -37,6 +63,10 @@ class BlenderScene:
         if obj is None:
             return
         obj.matrix_world = Matrix.LocRotScale(Vector(loc), Quaternion(rot), Vector(scale))
+
+    def gap(self, name, point):
+        obj = bpy.data.objects.get(name)
+        return float("inf") if obj is None else box_distance(obj, Vector(point))
 
     def nearest(self, point, radius):
         point = Vector(point)
@@ -95,7 +125,9 @@ class BlenderScene:
         return True
 
     def undo_push(self, label):
-        self.run_in_window(bpy.ops.ed.undo_push, message=label)
+        if self.bridge.target() is not None:
+            return False
+        return self.run_in_window(bpy.ops.ed.undo_push, message=label)
 
     def snapshot(self):
         return [{"name": o.name, "m": [list(row) for row in o.matrix_world]}

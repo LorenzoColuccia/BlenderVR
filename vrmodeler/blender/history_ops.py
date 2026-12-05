@@ -1,0 +1,59 @@
+import bpy
+
+from . import runtime
+from ..core.commands import set_transforms
+
+
+def repeat(op, count):
+    done = 0
+    for _ in range(count):
+        if not op.poll():
+            break
+        op()
+        done += 1
+    return done
+
+
+def run(kind, op):
+    current = runtime.current()
+    if current is None:
+        repeat(op, 1)
+        return
+    action, value = current.session.history(kind)
+    if action == "blender":
+        repeat(op, value)
+    elif action == "transforms":
+        set_transforms(current.scene, value)
+
+
+class VRMODELER_OT_undo(bpy.types.Operator):
+    bl_idname = "vrmodeler.undo"
+    bl_label = "VR Undo"
+    bl_description = "Undo the last VR action; a whole sculpt stroke counts as one"
+
+    def execute(self, context):
+        run("undo", bpy.ops.ed.undo)
+        return {"FINISHED"}
+
+
+class VRMODELER_OT_redo(bpy.types.Operator):
+    bl_idname = "vrmodeler.redo"
+    bl_label = "VR Redo"
+    bl_description = "Redo the last undone VR action; a whole sculpt stroke counts as one"
+
+    def execute(self, context):
+        run("redo", bpy.ops.ed.redo)
+        return {"FINISHED"}
+
+
+CLASSES = (VRMODELER_OT_undo, VRMODELER_OT_redo)
+
+
+def register():
+    for cls in CLASSES:
+        bpy.utils.register_class(cls)
+
+
+def unregister():
+    for cls in reversed(CLASSES):
+        bpy.utils.unregister_class(cls)

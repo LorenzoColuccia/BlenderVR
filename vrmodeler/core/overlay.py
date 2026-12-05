@@ -1,3 +1,5 @@
+import math
+
 from . import mathx
 from .inputs import HANDS
 
@@ -9,7 +11,11 @@ COLORS = {
     "held": (0.3, 1.0, 0.45, 1.0),
     "world": (0.85, 0.5, 1.0, 1.0),
     "selected": (1.0, 0.55, 0.15, 0.9),
+    "brush_ready": (0.95, 0.95, 1.0, 0.9),
+    "brush_active": (1.0, 0.35, 0.35, 1.0),
+    "brush_miss": (0.55, 0.55, 0.6, 0.5),
 }
+CIRCLE_SEGMENTS = 24
 BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
              (0, 4), (1, 5), (2, 6), (3, 7))
 SIM_HELP = (
@@ -47,6 +53,25 @@ def box_lines(corners):
     return coords
 
 
+def circle_lines(center, radius, axis_a, axis_b):
+    coords = []
+    previous = None
+    for i in range(CIRCLE_SEGMENTS + 1):
+        angle = 2.0 * math.pi * i / CIRCLE_SEGMENTS
+        point = mathx.add(center, mathx.add(mathx.mul(axis_a, radius * math.cos(angle)),
+                                            mathx.mul(axis_b, radius * math.sin(angle))))
+        if previous is not None:
+            coords += [previous, point]
+        previous = point
+    return coords
+
+
+def brush_lines(center, radius):
+    x, y, z = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+    return (circle_lines(center, radius, x, y) + circle_lines(center, radius, x, z)
+            + circle_lines(center, radius, y, z))
+
+
 def segments(view):
     frame = view["frame"]
     out = []
@@ -57,6 +82,8 @@ def segments(view):
     for state, corners in view.get("boxes", ()):
         if corners:
             out.append((COLORS[state], box_lines(corners)))
+    for center, radius, state in view.get("brushes", ()):
+        out.append((COLORS["brush_" + state], brush_lines(center, radius)))
     return out
 
 
@@ -80,6 +107,10 @@ def hud_lines(view):
             lines.append(f"{side}: pointing {view['near'].get(side) or view['ray'].get(side)}")
     for side, ratio in view.get("scaling", {}).items():
         lines.append(f"{side}: scaling x{ratio:.2f}")
+    info = view.get("sculpt")
+    if info:
+        lines.append("sculpt: radius {:.1f} cm  |  strokes {}  |  dabs {}  |  failed {}".format(
+            info["radius_cm"], info["strokes"], info["dabs"], info["failed"]))
     if view["errors"]:
         lines.append(f"errors: {view['errors']}  last: {view['last_error'][:80]}")
     if view["kind"] == "sim":

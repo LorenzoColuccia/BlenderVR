@@ -1,5 +1,30 @@
 # Novita'
 
+## 0.3.2
+Pennelli che mancavano e presa dell'oggetto in scultura.
+
+- Clay Strips, Flatten/Fill/Scrape (tipo Plane), Pinch, Multiplane Scrape, Slide, Paint e Smear non facevano nulla: Blender salta il primo punto di ogni tratto o ha bisogno della direzione dal punto precedente, e ogni tocco VR era un tratto di un solo punto. Ora ricevono anche il punto precedente.
+- Clay Thumb accumula argilla lungo il tratto (inclinazione che cresce, pressione mediata sugli ultimi 10 punti): ogni tocco VR ora porta con se' un "riscaldamento" sul punto precedente che riproduce in parte questo accumulo.
+- In scultura il grip vicino all'oggetto lo prende in mano: lo sposti e lo ruoti; con la seconda mano lo scali. Lontano dall'oggetto il grip afferra il mondo come prima.
+- Blender in scultura non registra gli spostamenti degli oggetti nella sua cronologia: A/B li annullano e ripetono dal registro VR. A mentre tieni l'oggetto annulla lo spostamento in corso.
+
+## 0.3.1
+Scultura che tocca davvero la superficie.
+
+- Nella 0.3.0 il pennello era un punto 6 cm davanti al controller: dalla registrazione era quasi sempre a piu' di 10 cm dalla superficie (solo 80 frame su 8.647 a portata), quindi non scolpiva nulla. Ora il pennello va dove il raggio del controller colpisce la mesh, come il mouse sul PC: la sfera si appoggia sulla superficie (bianca), diventa rossa mentre scolpisci, grigia se il raggio non colpisce l'oggetto.
+- Il punto esatto lo calcola Blender per ogni tocco (stessa ricerca della superficie che usa con il mouse).
+- Raggio iniziale 5 cm.
+
+## 0.3.0
+Scultura in VR, prototipo.
+
+- Metti un oggetto in modalita' scultura (in Blender, sul PC: Ctrl+Tab o il menu delle modalita') e avvia la sessione VR. Grilletto: scolpisci con il pennello attivo di Blender, nel punto davanti al controller (sfera bianca, rossa mentre scolpisci). La pressione del grilletto decide la forza (se il pennello usa la pressione).
+- Stick destro su/giu': raggio del pennello, in centimetri reali (resta uguale anche se scali il mondo).
+- A annulla tutto l'ultimo tratto in un colpo, B lo ripete. Durante la sessione VR la cronologia di annulla di Blender sale a 256 passi (ogni tocco del pennello e' un passo), poi torna com'era.
+- In modalita' scultura il grip non prende gli oggetti: afferra sempre il mondo.
+- Nel simulatore la mano si appoggia sulla superficie sotto il mouse: si scolpisce con il tasto sinistro.
+- Funzionano tutti i pennelli di Blender; Grab, Snake Hook e simili ricevono il movimento tra un frame e l'altro.
+
 ## 0.2.3
 Scalare gli oggetti, non il mondo.
 

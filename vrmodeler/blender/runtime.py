@@ -17,6 +17,7 @@ class Runtime:
     def __init__(self, source, record):
         self.source = source
         self.scene = BlenderScene()
+        self.scene.bridge.align_view = source.kind != "sim"
         self.path = ""
         recorder = None
         if record:
@@ -70,6 +71,7 @@ class Runtime:
         self.active = False
         self.status = reason
         self.session.close(commit=commit)
+        self.scene.close()
         draw.tag_redraw(force=True)
 
     def view(self):

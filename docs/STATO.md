@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1, `docs/ESPERIMENTI.md`): pennelli di Blender pilotati con punti 3D, circa 0,3 ms per frame anche su 160.000 vertici. Prossimo: 0.3.0, scultura in VR.
+Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). In prova: 0.3.2, scultura in VR (ramo `scultura-vr`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -9,8 +9,8 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - Strumenti di sviluppo: `tools/run_tests.py`, `tools/check.py`, `tools/build.py`, `tools/replay.py`.
 
 ## Provato
-- [test] 77 test del nucleo (0.2.3) con Python 3.11 e 3.13 (0.2.0), compresa la navigazione con un modello del visore.
-- [headless] 17 test (0.2.0); in 0.1.0 erano 15 con Blender 5.2.5 LTS e 5.3.0 come modulo Python: scena, simulatore pilotato da codice, registrazione e riproduzione che riporta l'oggetto nella stessa posizione, errori contati, installazione dello ZIP come extension.
+- [test] 89 test del nucleo con Python 3.11 e 3.13 (0.3.0), compresi navigazione su un modello del visore, scultura e registro di annulla.
+- [headless] 22 test con Blender 5.2.5 come modulo Python (0.3.0): scena, simulatore pilotato da codice, registrazione e riproduzione, errori contati, installazione dello ZIP come extension, ponte di scultura (in background non scolpisce, D17). In 0.1.0 provati anche con 5.3.0.
 - [headless] L'API XR di Python e' identica in 5.2.5 e 5.3.0 (stesse firme).
 
 ## Provato dall'utente (2026-12-01, Steam Frame via chiavetta, Windows, Blender 5.2.0)
@@ -31,7 +31,15 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - L'utente: "perfetto". Registrazione di 93 s: 10 trasformazioni a due mani (scala degli oggetti), 8 spostamenti, 0 errori, circa 142 fps (p95 7,3 ms), add-on 0,14 ms per frame. Le preferenze sono rimaste dopo la reinstallazione.
 - Annulla/ripeti con A/B dopo la correzione: non risulta dalle registrazioni (Blender li esegue da se'), da confermare a voce.
 
+## Prova della 0.3.0 [visore] e verifica della 0.3.1
+- 0.3.0: "premere il grilletto non fa nulla". Registrazione: 73 tratti, 1.299 tocchi eseguiti da Blender, nessuno fallito, ma la punta era quasi sempre lontana dalla superficie. Corretto in 0.3.1 (D17).
+- 0.3.1, verifica nel Blender dell'utente (con permesso, scena temporanea, codice nuovo caricato al volo, senza visore): raggio sulla sfera trovato a 1,0 m, 30 tocchi su 30 riusciti, mesh deformata (pennello Draw, 3 cm, sfera da 10.242 vertici), vista e pennello rimessi come prima.
+
+- 0.3.1 [visore]: "funziona molto meglio"; Clay Strips e Clay Thumb non funzionavano (causa e correzione in D18, 0.3.2). Richiesta: prendere e ruotare l'oggetto con il grip in scultura (0.3.2).
+- 0.3.2, verifica nel Blender dell'utente (con permesso, scena temporanea poi rimossa, pennelli Essentials, senza visore): tratto di 16 tocchi su una sfera da 10.242 vertici con la regola vecchia e con la nuova. Con la vecchia non deformavano nulla Clay Strips, Clay Thumb, Flatten/Contrast, Fill/Deepen, Scrape/Fill, Pinch/Magnify, Scrape Multiplane e Relax Slide; con la nuova deformano tutti. Draw, Clay, Smooth, Inflate, Layer, Crease, Grab e Snake Hook uguali con le due regole. Clay Thumb 3,2 ms per tocco (max 6,2). Oggetto spostato e ruotato in scultura: il tocco cade dove punta il raggio (picco a 1 cm), trasformazione rimessa com'era. Scena dell'utente intatta (ancora in scultura, vista e pennelli com'erano).
+
 ## Non ancora provato
+- 0.3.2 nel visore: pennelli con direzione (Clay Strips, Plane, Pinch...), Clay Thumb, presa dell'oggetto in scultura e annulla degli spostamenti (`docs/PROVE.md`).
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 

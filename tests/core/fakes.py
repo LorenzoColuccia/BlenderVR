@@ -15,6 +15,12 @@ class FakeScene:
         self.objects = {}
         self.undo_steps = []
         self.selection = []
+        self.sculpt_object = None
+        self.dabs = []
+        self.sculpt_calls = []
+        self.dab_ok = True
+        self.hit_distance = None
+        self.brush_kind = "DRAW"
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -32,6 +38,10 @@ class FakeScene:
     def set_transform(self, name, loc, rot, scale):
         self.objects[name]["pose"] = (tuple(loc), tuple(rot))
         self.objects[name]["scale"] = tuple(scale)
+
+    def gap(self, name, point):
+        obj = self.objects[name]
+        return mathx.distance(point, obj["pose"][0]) - obj["radius"]
 
     def nearest(self, point, radius):
         best = None
@@ -69,7 +79,29 @@ class FakeScene:
         return [mathx.add(center, mathx.mul(c, r)) for c in CORNERS]
 
     def undo_push(self, label):
+        if self.sculpt_object is not None:
+            return False
         self.undo_steps.append(label)
+        return True
+
+    def sculpt_target(self):
+        return self.sculpt_object
+
+    def sculpt_brush(self):
+        return self.brush_kind
+
+    def sculpt_hit(self, origin, direction):
+        return self.hit_distance
+
+    def sculpt_begin(self):
+        self.sculpt_calls.append("begin")
+
+    def sculpt_dab(self, points, pressure, radius, eye):
+        self.dabs.append((list(points), pressure, radius, eye))
+        return self.dab_ok
+
+    def sculpt_end(self):
+        self.sculpt_calls.append("end")
 
 
 class FakeNavigator:

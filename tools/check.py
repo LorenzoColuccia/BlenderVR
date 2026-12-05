@@ -1,5 +1,6 @@
 import ast
 import io
+import re
 import os
 import sys
 import tokenize
@@ -8,7 +9,8 @@ import tomllib
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MAX_LINES = 200
 CORE_FORBIDDEN = {"bpy", "mathutils", "gpu", "blf", "bmesh", "gpu_extras", "bpy_extras"}
-FORBIDDEN_CALLS = ("ops.ed.undo(", "ops.ed.redo(", "ops.ed.undo_history(")
+FORBIDDEN_UNDO = re.compile(r"ops\.ed\.(undo|redo|undo_history)\b")
+UNDO_ALLOWED = os.path.join("vrmodeler", "blender", "history_ops.py")
 
 
 def python_files():
@@ -46,10 +48,8 @@ def check_file(path):
     for tok in tokenize.generate_tokens(io.StringIO(text).readline):
         if tok.type == tokenize.COMMENT:
             problems.append(f"{rel}:{tok.start[0]}: comment")
-    if rel.startswith("vrmodeler"):
-        for call in FORBIDDEN_CALLS:
-            if call in text:
-                problems.append(f"{rel}: {call} crashes Blender when run from a timer (D12)")
+    if rel.startswith("vrmodeler") and rel != UNDO_ALLOWED and FORBIDDEN_UNDO.search(text):
+        problems.append(f"{rel}: undo/redo only in {UNDO_ALLOWED}, never from a timer (D12, D17)")
     tree = ast.parse(text)
     if rel.startswith(os.path.join("vrmodeler", "core")):
         for name in imported(tree):

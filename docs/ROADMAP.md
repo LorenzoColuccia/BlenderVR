@@ -9,7 +9,7 @@ Esito: 10 prove su 10 nel visore (Steam Frame, 72 Hz), add-on a 0,11 ms per fram
 ## Fase 2: interazione di base
 - 0.2.0 (in prova): muoversi nella scena (presa del mondo con una e due mani: sposta, ruota, scala), rotazione a scatti, ritorno al punto di partenza; selezione con il grilletto e trascinamento a distanza; spostamento di tutta la selezione; annulla e ripeti dai controller; riquadri colorati sugli oggetti.
 - Da decidere dopo le prove: aggiungere oggetti alla selezione (oggi solo da Blender o dal menu che verra').
-- 0.3.0: scultura in VR, prototipo. Grilletto sulla mesh in modalita' scultura = tratto con il pennello attivo di Blender; pressione dal grilletto; raggio in centimetri regolabile; vista del PC allineata per l'inizio del tratto; prova delle strade per l'annulla (E1).
+- 0.3.0 (in prova): scultura in VR, prototipo. Grilletto sulla mesh in modalita' scultura = tratto con il pennello attivo di Blender; pressione dal grilletto; raggio in centimetri regolabile; vista del PC allineata per l'inizio del tratto; prova delle strade per l'annulla (E1).
 - 0.4.0: menu sul polso con testo nel visore (pennello, raggio, forza, simmetria, annulla).
 Traguardo: 30 minuti di lavoro senza nausea ne' frustrazione, frame stabili alla frequenza del visore.
 
