@@ -4,7 +4,7 @@ import unittest
 import fakes
 from test_sculpt import pen
 
-from vrmodeler.core import deform_lines, mathx, overlay, sculpt
+from vrmodeler.core import deform_lines, mathx, overlay, ring_spec, sculpt
 from vrmodeler.core.session import Session
 from vrmodeler.core.undolog import Entry
 
@@ -110,29 +110,59 @@ class SphereBrushTests(unittest.TestCase):
         self.assertTrue(mathx.distance(brush["center"], (0.0, 0.0, 0.7)) < 1e-9)
         self.assertTrue(mathx.distance(brush["normal"], (0.0, 0.0, 1.0)) < 1e-9)
         ball = self.session.view()["balls"][0]
-        self.assertEqual((ball["side"], ball["state"]), ("right", "miss"))
+        self.assertEqual(ball["side"], "right")
         self.assertTrue(mathx.distance(ball["center"], (0.0, 0.0, 0.7)) < 1e-9)
         self.assertAlmostEqual(ball["radius"], self.session.sculpt.world_radius())
 
-    def test_the_ball_follows_the_state_of_the_stroke(self):
+    def balls(self):
+        return self.session.view()["balls"]
+
+    def test_the_ball_keeps_its_colour_whatever_the_trigger_and_the_contact_do(self):
+        self.scene.brush_ring = {"sign": "add", "strength": 0.5}
         self.step(0, pen(0.0))
-        self.assertEqual(self.session.view()["balls"][0]["state"], "ready")
+        found = self.balls()[0]["rgb"]
         self.step(1, pen(0.0, trigger=1.0))
-        self.assertEqual(self.session.view()["balls"][0]["state"], "active")
+        self.assertEqual(self.balls()[0]["rgb"], found)
+        self.scene.surface_z = None
+        self.step(2, pen(0.0, trigger=1.0))
+        self.assertEqual(self.balls()[0]["rgb"], found)
+        self.step(3, pen(0.0))
+        self.assertEqual(self.balls()[0]["rgb"], found)
+
+    def test_the_ball_is_green_when_the_brush_adds_and_red_when_it_removes(self):
+        self.scene.brush_ring = {"sign": "add", "strength": 0.5}
+        self.step(0, pen(0.0))
+        green = self.balls()[0]["rgb"]
+        self.scene.brush_ring = {"sign": "subtract", "strength": 0.5}
+        self.step(1, pen(0.0))
+        red = self.balls()[0]["rgb"]
+        self.assertGreater(green[1], green[0] + 0.3)
+        self.assertGreater(red[0], red[1] + 0.3)
+        self.scene.brush_ring = {"sign": None, "strength": None}
+        self.step(2, pen(0.0))
+        self.assertEqual(self.balls()[0]["rgb"], ring_spec.PALETTES["neutral"]["ready"])
+
+    def test_holding_invert_swaps_green_and_red(self):
+        self.scene.brush_ring = {"sign": "add", "strength": 0.5}
+        self.session.sculpt.stroke_mode = lambda: "INVERT"
+        self.step(0, pen(0.0))
+        self.assertEqual(self.balls()[0]["rgb"], ring_spec.PALETTES["subtract"]["ready"])
 
     def test_no_ball_outside_sculpt_mode(self):
         self.scene.sculpt_object = None
         self.step(0, pen(0.0))
         self.assertEqual(self.session.view()["balls"], [])
 
-    def test_the_ball_is_drawn_with_its_circles_in_the_colour_of_its_state(self):
+    def test_the_ball_has_no_lines_around_it(self):
         self.step(0, pen(0.0))
-        colors = [c[0] for c in overlay.segments(self.session.view())]
-        self.assertIn(deform_lines.COLORS["ready"], colors)
-        self.step(1, pen(0.0, trigger=1.0))
-        colors = [c[0] for c in overlay.segments(self.session.view())]
-        self.assertIn(deform_lines.COLORS["active"], colors)
-        self.assertNotIn(deform_lines.COLORS["ready"], colors)
+        drawn = overlay.segments(self.session.view())
+        colors = [c[0] for c in drawn]
+        for state in deform_lines.COLORS:
+            self.assertNotIn(deform_lines.COLORS[state], colors)
+        centre = self.balls()[0]["center"]
+        radius = self.balls()[0]["radius"]
+        for _, coords, _ in drawn:
+            self.assertFalse(any(abs(mathx.distance(p, centre) - radius) < 1e-9 for p in coords))
 
     def test_the_cut_line_exists_only_while_the_sphere_touches_the_object(self):
         self.step(0, pen(0.0))
@@ -143,7 +173,6 @@ class SphereBrushTests(unittest.TestCase):
         self.scene.surface_z = None
         self.step(1, pen(0.0))
         self.assertEqual(overlay.brush_rings(self.session.view()), [])
-        self.assertIn(deform_lines.COLORS["miss"], [c[0] for c in overlay.segments(self.session.view())])
 
     def test_a_ring_around_a_floating_centre_is_still_given_with_the_full_radius(self):
         self.scene.surface_z = 0.7 - 0.8 * self.session.sculpt.radius
