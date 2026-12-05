@@ -32,6 +32,11 @@ def on_status(menu, name, item):
     prefs(menu).save()
 
 
+def on_planes(menu, name, item):
+    prefs(menu).mirror_planes = not prefs(menu).mirror_planes
+    prefs(menu).save()
+
+
 def on_nudge(menu, rest, item):
     name, _, direction = rest.partition(":")
     prefs(menu).nudge(name, 1 if direction == "1" else -1)
@@ -39,7 +44,8 @@ def on_nudge(menu, rest, item):
 
 HANDLERS = {"scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
             "screset": lambda menu, name, item: prefs(menu).reset(),
-            "outline": on_outline, "showstatus": on_status, "plc": on_nudge,
+            "outline": on_outline, "showstatus": on_status, "showplanes": on_planes,
+            "plc": on_nudge,
             "plcreset": lambda menu, name, item: prefs(menu).reset_placement(),
             "plcopen": lambda menu, name, item: setattr(menu.tools, "placing",
                                                          not menu.tools.placing)}
@@ -48,6 +54,7 @@ HANDLERS = {"scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
 def state(menu):
     shortcuts = menu.shortcuts
     return {"shortcuts": dict(shortcuts.prefs.shortcuts), "outline": shortcuts.prefs.outline,
-            "status": shortcuts.prefs.status, "choosing": menu.tools.choosing,
+            "status": shortcuts.prefs.status, "planes": shortcuts.prefs.mirror_planes,
+            "choosing": menu.tools.choosing,
             "capture": shortcuts.capture, "assigned": shortcuts.assigned,
             "placing": menu.tools.placing, "placement": dict(shortcuts.prefs.placement)}

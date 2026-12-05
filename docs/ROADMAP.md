@@ -50,6 +50,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.31.0 (in prova): Multires: la scheda Multires nella pagina Brushes (Subdivide, Keep shape, livello Sculpt e View con - e +), due azioni assegnabili 'Multires level +/-', e Shape, Knife, Bool, Deform e Remesh che dicono 'Not with Multires levels' invece di fallire.
 - 0.32.0 (in prova): Dyntopo (sperimentale): scheda Dyntopo nella pagina Brushes (interruttore, metodo Constant o Brush, lunghezza dei bordi o percentuale del pennello); con Dyntopo acceso Deform, Knife, Shape, Bool, Remesh, Fill color, Pick color e Subdivide dicono 'Turn off Dyntopo first'.
 - 0.33.0 (in prova): anello del pennello verde se il pennello aggiunge materiale e rosso se ne toglie (l'inversione li scambia), con un alone al centro che segue la forza; i pennelli senza direzione restano bianchi.
+- 0.34.0 (in prova): interruttore nelle impostazioni (Display) che mostra i tre piani e i tre assi dell'oggetto con i colori degli assi del tema di Blender; i piani con la simmetria accesa sono piu' evidenti.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale
