@@ -65,22 +65,32 @@ class OverlayTests(unittest.TestCase):
         for a, b in zip(coords[::2], coords[1::2]):
             self.assertEqual(sum(1 for i in range(3) if a[i] != b[i]), 1)
 
-    def test_brush_circles(self):
+    def test_brush_is_a_ring_on_the_mesh_not_a_circle_in_space(self):
         v = view()
         v["brushes"] = [{"side": "right", "center": (1.0, 0.0, 0.0), "normal": (1.0, 1.0, 0.0),
                          "radius": 0.5, "state": "active"}]
         v["sculpt"] = {"radius_cm": 3.0, "strokes": 2, "dabs": 40, "failed": 1}
-        color, coords, depth = overlay.segments(v)[1]
-        self.assertEqual(color, overlay.COLORS["brush_active"])
-        self.assertFalse(depth)
-        self.assertEqual(len(coords), 2 * overlay.CIRCLE_SEGMENTS)
-        normal = (0.5 ** 0.5, 0.5 ** 0.5, 0.0)
-        for point in coords:
-            offset = tuple(p - c for p, c in zip(point, (1.0, 0.0, 0.0)))
-            self.assertAlmostEqual(sum(c * c for c in offset), 0.25)
-            self.assertAlmostEqual(sum(o * n for o, n in zip(offset, normal)), 0.0)
+        self.assertEqual(overlay.brush_rings(v), [
+            {"center": (1.0, 0.0, 0.0), "radius": 0.5, "state": "active",
+             "color": overlay.RING_COLORS["active"]}])
+        self.assertTrue(all(len(coords) != 2 * overlay.CIRCLE_SEGMENTS
+                            for _, coords, _ in overlay.segments(v)))
         self.assertIn("sculpt: radius 3.0 cm  |  strokes 2  |  dabs 40  |  failed 1",
                       overlay.hud_lines(v))
+
+    def test_ring_colors_follow_the_brush_state_and_a_miss_shows_nothing(self):
+        def brush(state):
+            return {"side": "right", "center": (0.0, 0.0, 0.0), "normal": (0.0, 0.0, 1.0),
+                    "radius": 0.1, "state": state}
+        v = view()
+        v["brushes"] = [brush("ready"), brush("miss")]
+        rings = overlay.brush_rings(v)
+        self.assertEqual([ring["state"] for ring in rings], ["ready"])
+        self.assertEqual(rings[0]["color"], overlay.RING_COLORS["ready"])
+        self.assertNotEqual(overlay.RING_COLORS["ready"], overlay.RING_COLORS["active"])
+        self.assertEqual(overlay.brush_rings(view()), [])
+        v["brushes"] = [brush("miss")]
+        self.assertEqual(overlay.brush_rings(v), [])
 
     def test_hud_lines(self):
         held = {"right": ["A", "B", "C", "D", "E"]}

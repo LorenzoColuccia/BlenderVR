@@ -11,12 +11,10 @@ COLORS = {
     "held": (0.3, 1.0, 0.45, 1.0),
     "world": (0.85, 0.5, 1.0, 1.0),
     "selected": (1.0, 0.55, 0.15, 0.9),
-    "brush_ready": (0.95, 0.95, 1.0, 0.9),
-    "brush_active": (1.0, 0.35, 0.35, 1.0),
-    "brush_miss": (0.55, 0.55, 0.6, 0.5),
     "blade_ready": (1.0, 0.65, 0.25, 0.75),
     "blade_armed": (1.0, 0.3, 0.2, 1.0),
 }
+RING_COLORS = {"ready": (0.95, 0.95, 1.0, 1.0), "active": (1.0, 0.35, 0.35, 1.0)}
 TICKS = (0.25, 0.5, 0.75)
 CIRCLE_SEGMENTS = 32
 BOX_EDGES = ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6), (6, 7), (7, 4),
@@ -89,9 +87,10 @@ def tangent_axes(normal):
     return first, mathx.cross(normal, first)
 
 
-def brush_lines(center, normal, radius):
-    first, second = tangent_axes(normal)
-    return circle_lines(center, radius, first, second)
+def brush_rings(view):
+    return [{"center": brush["center"], "radius": brush["radius"], "state": brush["state"],
+             "color": RING_COLORS[brush["state"]]}
+            for brush in view.get("brushes", ()) if brush["state"] in RING_COLORS]
 
 
 def blade_point(shape, along, across):
@@ -131,9 +130,6 @@ def segments(view):
         out.append((COLORS["hover"], circle_lines(ball[0], ball[1], axis_a, axis_b), False))
     for shape in view.get("blades", ()):
         out.append((COLORS["blade_" + shape["state"]], blade_lines(shape), True))
-    for brush in view.get("brushes", ()):
-        out.append((COLORS["brush_" + brush["state"]],
-                    brush_lines(brush["center"], brush["normal"], brush["radius"]), False))
     return out
 
 

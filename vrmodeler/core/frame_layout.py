@@ -1,27 +1,30 @@
 from . import pages
-from .panel import FOOTER, GAP, HEADER, PAD, TOOL, WIDTH, Item, Layout, Rows, cell, glyph
-from .toolstate import GLOBAL_TABS
+from .panel import FOOTER, GAP, HEADER, PAD, TOOL, WIDTH, Item, Layout, Rows, cell
+from .toolstate import UTILITIES
 
 MODES = (("OBJECT", "Object"), ("SCULPT", "Sculpt"), ("EDIT", "Edit"))
-SELECT_MODES = ("vert", "edge", "face")
+BUTTON = 0.024
 
 
 def header(state, y):
     mode = state.get("mode") or "OBJECT"
     can_edit = bool(state.get("can_edit"))
-    rows = Rows(-WIDTH / 2.0 + PAD, WIDTH / 2.0 - PAD, y - (HEADER - 0.022) / 2.0)
-    cells = [cell("mode:" + key, label, "mode", on=key == mode,
-                  enabled=key == "OBJECT" or can_edit, weight=1.6) for key, label in MODES]
-    cells.append(cell("spacer", "", "label", weight=0.4))
-    if mode == "EDIT":
-        chosen = state.get("select_mode") or (True, False, False)
-        cells += [glyph(f"smode:{i}", name, on=bool(chosen[i]), weight=0.6)
-                  for i, name in enumerate(SELECT_MODES)]
-    else:
-        cells.append(cell("spacer2", "", "label", weight=1.8))
-    cells.append(glyph("close", "remove", weight=0.6))
-    rows.row(cells, 0.022)
-    return rows.items, y - HEADER
+    right = WIDTH / 2.0 - PAD
+    top = y - (HEADER - BUTTON) / 2.0
+    close = Item("close", "remove", (right - BUTTON, top - BUTTON, right, top), "glyph",
+                 icon=("glyph", "remove"))
+    dock_right = close.rect[0] - 2.0 * GAP
+    dock_left = dock_right - len(UTILITIES) * BUTTON - (len(UTILITIES) - 1) * GAP
+    utilities = []
+    for index, name in enumerate(UTILITIES):
+        x = dock_left + index * (BUTTON + GAP)
+        utilities.append(Item("ptab:" + name, name, (x, top - BUTTON, x + BUTTON, top), "ptab",
+                              on=name == state.get("page"), icon=pages.tab_icon(name, state)))
+    rows = Rows(-WIDTH / 2.0 + PAD, dock_left - 3.0 * GAP, top)
+    rows.row([cell("mode:" + key, label, "mode", on=key == mode,
+                   enabled=key == "OBJECT" or can_edit) for key, label in MODES], BUTTON)
+    dock = ("dock", (dock_left - GAP, y - HEADER, dock_right + GAP, y))
+    return rows.items + utilities + [close], y - HEADER, dock
 
 
 def toolbar(tools, state, top):
@@ -41,8 +44,6 @@ def tab_strip(state, top):
     y = top - PAD
     items = []
     for name in state.get("tabs") or ():
-        if name == GLOBAL_TABS[0] and items:
-            y -= TOOL * 0.4
         rect = (x1 - TOOL, y - TOOL, x1, y)
         items.append(Item("ptab:" + name, name, rect, "ptab", on=name == state.get("page"),
                           icon=pages.tab_icon(name, state)))
@@ -58,18 +59,22 @@ def footer(state, y):
     return rows.items, y - FOOTER
 
 
-def layout(state):
+def utility_area(state, top):
+    body = Rows(-WIDTH / 2.0 + PAD, WIDTH / 2.0 - PAD, top - PAD)
+    pages.page(body, state)
+    bottom = body.bottom() - PAD
+    return body.items, [("body", (-WIDTH / 2.0, bottom, WIDTH / 2.0, top))], bottom
+
+
+def work_area(state, top):
     items, regions = [], []
-    head, y = header(state, 0.0)
-    items += head
-    regions.append(("header", (-WIDTH / 2.0, y, WIDTH / 2.0, 0.0)))
-    settings = Rows(-WIDTH / 2.0 + PAD, WIDTH / 2.0 - PAD, y - GAP)
+    settings = Rows(-WIDTH / 2.0 + PAD, WIDTH / 2.0 - PAD, top - GAP)
     pages.tool_settings(settings, state)
+    y = top
     if settings.items:
         items += settings.items
-        bottom = settings.bottom() - GAP
-        regions.append(("toolheader", (-WIDTH / 2.0, bottom, WIDTH / 2.0, y)))
-        y = bottom
+        y = settings.bottom() - GAP
+        regions.append(("toolheader", (-WIDTH / 2.0, y, WIDTH / 2.0, top)))
     tools = pages.toolbar(state)
     left = -WIDTH / 2.0
     tool_bottom = y
@@ -77,9 +82,12 @@ def layout(state):
         bar, tool_bottom = toolbar(tools, state, y)
         items += bar
         left += TOOL + 2.0 * GAP
-    strip, strip_bottom = tab_strip(state, y)
-    items += strip
-    right = WIDTH / 2.0 - TOOL - 2.0 * GAP
+    right = WIDTH / 2.0
+    strip_bottom = y
+    if len(state.get("tabs") or ()) > 1:
+        strip, strip_bottom = tab_strip(state, y)
+        items += strip
+        right -= TOOL + 2.0 * GAP
     body = Rows(left + PAD, right - PAD, y - PAD)
     pages.page(body, state)
     items += body.items
@@ -87,7 +95,19 @@ def layout(state):
     if tools:
         regions.append(("toolbar", (-WIDTH / 2.0, bottom, left, y)))
     regions.append(("body", (left, bottom, right, y)))
-    regions.append(("tabs", (right, bottom, WIDTH / 2.0, y)))
+    if right < WIDTH / 2.0:
+        regions.append(("tabs", (right, bottom, WIDTH / 2.0, y)))
+    return items, regions, bottom
+
+
+def layout(state):
+    head, y, dock = header(state, 0.0)
+    items = list(head)
+    regions = [("header", (-WIDTH / 2.0, y, WIDTH / 2.0, 0.0)), dock]
+    area = utility_area if state.get("page") in UTILITIES else work_area
+    more, parts, bottom = area(state, y)
+    items += more
+    regions += parts
     foot, end = footer(state, bottom)
     items += foot
     regions.append(("footer", (-WIDTH / 2.0, end, WIDTH / 2.0, bottom)))

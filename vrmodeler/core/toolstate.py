@@ -3,9 +3,8 @@ LINE_TOOLS = ("line_project", "line_trim", "line_mask")
 SCULPT_TOOLS = (BRUSH,) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
-GLOBAL_TABS = ("Images", "Modifiers", "Settings")
-MODE_TABS = {"SCULPT": ("Brushes", "Mask") + GLOBAL_TABS, "EDIT": ("Mesh",) + GLOBAL_TABS,
-             "OBJECT": ("Object",) + GLOBAL_TABS}
+UTILITIES = ("Images", "Modifiers", "Settings")
+MODE_TABS = {"SCULPT": ("Brushes", "Mask"), "EDIT": ("Mesh",), "OBJECT": ("Object",)}
 
 
 class ToolState:
@@ -16,6 +15,7 @@ class ToolState:
         self.expanded = False
         self.tab = None
         self.page = {}
+        self.utility = None
         self.adding = False
         self.open_mod = None
         self.extend = False
@@ -42,13 +42,18 @@ class ToolState:
             self.tool = tool
 
     def current_page(self):
+        if self.utility is not None:
+            return self.utility
         tabs = MODE_TABS[self.mode]
         page = self.page.get(self.mode)
         return page if page in tabs else tabs[0]
 
     def open_page(self, name):
-        if name in MODE_TABS[self.mode]:
-            for mode, tabs in MODE_TABS.items():
-                if name in tabs:
-                    self.page[mode] = name
-            self.adding = False
+        if name in UTILITIES:
+            self.utility = None if self.utility == name else name
+        elif name in MODE_TABS[self.mode]:
+            self.page[self.mode] = name
+            self.utility = None
+        else:
+            return
+        self.adding = False

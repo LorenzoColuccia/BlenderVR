@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.11.0
+Bordo del pennello sulla mesh e pannello con una sezione a parte.
+
+- Pennello: il cerchio appoggiato alla superficie non c'e' piu'. Al suo posto vedi sulla mesh il bordo dell'area che il pennello sta toccando, cioe' la linea dove una sfera (centro sulla punta, raggio del pennello) incontra la superficie: e' la stessa regione su cui scolpisce Blender. Bianco quando e' pronto, rosso mentre scolpisci, niente se il raggio non tocca l'oggetto. La superficie non cambia colore.
+- Il bordo si vede solo nel visore (non nella vista 3D del PC) e segue la mesh com'era prima della pennellata: durante il tratto resta quella, a fine tratto si aggiorna. Non segue modificatori, multires e simmetria (non compare un secondo bordo dal lato specchiato); non si vede se il raggio e' piu' grande dell'oggetto e non c'e' sopra 1.000.000 di vertici.
+- Pannello: Images, Modifiers e Settings sono ora un blocco a parte nell'intestazione, accanto alla X (tre pulsanti quadrati con le loro icone su fondo piu' scuro), separato dalle modalita' di lavoro Object, Sculpt, Edit. Aprendone uno la sua pagina prende il posto di tutta l'area di lavoro (impostazioni dello strumento, strumenti a sinistra, schede a destra) e usa tutta la larghezza; il pulsante aperto resta evidenziato. Si richiude premendo di nuovo la sua icona oppure una qualunque modalita': torni allo strumento e alla scheda di prima.
+- Le schede verticali a destra sono solo quelle della modalita' di lavoro: Brushes e Mask in scultura. Object ed Edit Mode hanno una pagina sola e non hanno piu' la colonna.
+- Edit Mode: i pulsanti vertici, spigoli e facce sono ora nella riga sotto l'intestazione, prima di Extend, All, None e Invert (prima stavano nell'intestazione).
+- Se cambi modalita' con un tasto del controller (per esempio X sinistro verso Edit Mode) la pagina Settings, Images o Modifiers aperta resta aperta, cosi' puoi assegnare i tasti senza che il pannello cambi sotto le mani.
+- La posizione del pannello e' quella della 0.10.0 (attaccato al controller sinistro, regolabile da Settings > "Panel position"): non l'ho cambiata prima della tua prova.
+
 ## 0.10.0
 Pannello fissato al controller sinistro.
 

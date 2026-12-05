@@ -27,6 +27,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.9.0 (in prova): schede verticali come le Proprieta', scheda Mask, Remesh nel pannello.
 - 0.9.1 (in prova): analisi del progetto: ricerca degli oggetti con indice numerico, Edit Mode senza ricostruzioni inutili, errori che non fermano la sessione, immagini OneDrive solo online, annulla allineato a Blender.
 - 0.10.0 (in prova): pannello fissato al controller sinistro, con posizione regolabile da Settings e retro scuro quando lo guardi da dietro.
+- 0.11.0 (in prova): bordo del pennello sulla mesh (sfera che taglia la superficie) al posto del cerchio; Images, Modifiers e Settings in un blocco a parte nell'intestazione, separato dalla modalita' di lavoro.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

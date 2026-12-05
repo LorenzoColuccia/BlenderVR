@@ -31,6 +31,7 @@ def on_brush(menu, name, item):
 
 
 def on_mode(menu, name, item):
+    menu.tools.utility = None
     if not item.on:
         menu.log.push("mode", int(bool(menu.scene.set_mode(name))))
         menu.tools.sync(name)

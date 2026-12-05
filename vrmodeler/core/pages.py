@@ -1,6 +1,6 @@
 from . import imagepage, modpage, settingspage
 from .sculpt_actions import voxel_unit
-from .panel import ROW, cell, radius_unit
+from .panel import ROW, cell, glyph, radius_unit
 from .toolstate import BRUSH
 
 FAVORITES = ("Draw", "Clay", "Clay Strips", "Clay Thumb", "Smooth", "Grab", "Snake Hook",
@@ -20,6 +20,7 @@ PRIMITIVES = (("cube", "Cube"), ("uv_sphere", "UV Sphere"), ("ico_sphere", "Ico 
 OBJECT_OPS = (("shade_smooth", "Shade Smooth"), ("shade_flat", "Shade Flat"),
               ("duplicate", "Duplicate"), ("apply_scale", "Apply Scale"), ("delete", "Delete"))
 AXES = "XYZ"
+SELECT_MODES = ("vert", "edge", "face")
 MODE_NAMES = {"OBJECT": "Object Mode", "SCULPT": "Sculpt Mode", "EDIT": "Edit Mode"}
 
 
@@ -71,9 +72,12 @@ def sculpt_settings(rows, state):
 
 
 def edit_settings(rows, state):
-    rows.row([cell("extend", "Extend", "toggle", on=bool(state.get("extend"))),
-              cell("select:SELECT", "All"), cell("select:DESELECT", "None"),
-              cell("select:INVERT", "Invert")])
+    chosen = state.get("select_mode") or (True, False, False)
+    modes = [glyph(f"smode:{i}", name, on=bool(chosen[i]), weight=0.5)
+             for i, name in enumerate(SELECT_MODES)]
+    rows.row(modes + [cell("extend", "Extend", "toggle", on=bool(state.get("extend"))),
+                      cell("select:SELECT", "All"), cell("select:DESELECT", "None"),
+                      cell("select:INVERT", "Invert")])
     if state.get("tool") == "bevel":
         segments = state.get("segments", 1)
         rows.row([cell("segments", f"Segments {segments}", "slider", value=(segments - 1) / 7.0)])

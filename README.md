@@ -32,7 +32,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 | Comando | Cosa fa |
 |---|---|
-| Grilletto | Scolpisci con il pennello attivo dove il raggio del controller colpisce la mesh (cerchio appoggiato alla superficie: bianco; rosso mentre scolpisci, grigio se manchi l'oggetto) |
+| Grilletto | Scolpisci con il pennello attivo dove il raggio del controller colpisce la mesh (sulla mesh vedi il bordo dell'area toccata dal pennello: bianco, rosso mentre scolpisci; niente se manchi l'oggetto) |
 | Stick destro su/giu' | Raggio del pennello |
 | A / B | Annulla / ripeti l'ultimo tratto intero o l'ultimo spostamento dell'oggetto; mentre tieni l'oggetto, A lo rimette dov'era |
 | Grip vicino all'oggetto | Lo prendi in mano: lo sposti e lo ruoti; con il grip dell'altra mano lo scali |
@@ -45,13 +45,13 @@ Si apre e si chiude con Y sinistro, oppure puntando la pallina nella mano sinist
 - Annulla e ripeti non sono nel menu: A e B destro.
 
 ### Pannello in stile Blender (0.6.0)
-In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della modalita' (punta un'icona per leggerne il nome); sotto l'intestazione le impostazioni dello strumento; poi le schede: Brushes in scultura, Mesh in Edit Mode, Object in modalita' oggetto, Modifiers in tutte. In basso modalita', oggetto e fps. Colori presi dal tema di Blender.
+In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della modalita' (punta un'icona per leggerne il nome); sotto l'intestazione le impostazioni dello strumento; poi la pagina della modalita': Brushes e Mask in scultura, Mesh in Edit Mode, Object in modalita' oggetto. Images, Modifiers e Settings sono a parte (vedi sotto). In basso modalita', oggetto e fps. Colori presi dal tema di Blender.
 
 - Object: aggiunge primitive davanti a te (20 cm), Shade Smooth/Flat, Duplicate, Apply Scale.
 - Modifiers: occhio, triangolo per aprire i parametri, su/giu', applica, elimina; "Add Modifier" per Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate.
 
 ### Pannello (0.9.0)
-- Schede a destra come nelle Proprieta' di Blender: Brushes e Mask (scultura), Mesh (Edit Mode), Object, poi Images, Modifiers, Settings.
+- Schede verticali a destra come nelle Proprieta' di Blender, solo per la modalita' di lavoro: Brushes e Mask in scultura (Object ed Edit Mode hanno una pagina sola).
 - In scultura, sempre in alto: raggio, forza, Voxel e Remesh, direzione e simmetria.
 - Scheda Mask: Mask Brush, Line Mask, Clear, Invert, Fill, Smooth, Sharpen, Grow, Shrink, Contrast, Extract, Slice.
 - Solo la mano destra ha il raggio e usa il grilletto.
@@ -61,12 +61,19 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
+### Sezione a parte: Images, Modifiers, Settings (0.11.0)
+- Nell'intestazione, accanto alla X e separate da Object, Sculpt, Edit, ci sono tre pulsanti: Images (immagine), Modifiers (chiave inglese), Settings (ingranaggio). Premi un'icona: la sua pagina prende tutto il posto dell'area di lavoro. Premila di nuovo, oppure premi una modalita', per tornare a lavorare.
+- Edit Mode: vertici, spigoli e facce sono nella riga sotto l'intestazione, con Extend, All, None, Invert.
+
+### Pennello sulla mesh (0.11.0)
+- In scultura vedi sulla mesh il bordo dell'area che il pennello tocca (dove una sfera del raggio del pennello, centrata sulla punta, taglia la superficie): bianco quando e' pronto, rosso durante il tratto. Si vede solo nel visore e non segue modificatori, multires e simmetria.
+
 ### Pannello fissato al controller (0.10.0)
 - Il pannello segue il controller sinistro come se fosse attaccato: tienilo con il palmo verso di te e lo vedi a circa 55 cm. Se lo giri e lo guardi da dietro vedi una piastra scura, che non si preme.
 - Settings > "Panel position": Depth, Height, Side, Tilt e Size con i tasti - e +, "Reset position" per tornare ai valori iniziali. La scelta resta salvata.
 
 ### Immagini di riferimento (0.7.0)
-Scheda "Images" del menu sul polso: luoghi in alto (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi), freccia per salire, cartelle e anteprime delle immagini, frecce in basso per le pagine. Tocca una cartella per entrarci, un'immagine per metterla davanti a te (30 cm). "A-Z" ordina per nome, "Newest" mette prima l'ultima immagine salvata. Poi la prendi con il grip come gli altri oggetti (anche mentre scolpisci o in Edit Mode) e la scali con due mani.
+Pagina "Images" del menu sul polso (icona immagine nell'intestazione): luoghi in alto (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi), freccia per salire, cartelle e anteprime delle immagini, frecce in basso per le pagine. Tocca una cartella per entrarci, un'immagine per metterla davanti a te (30 cm). "A-Z" ordina per nome, "Newest" mette prima l'ultima immagine salvata. Poi la prendi con il grip come gli altri oggetti (anche mentre scolpisci o in Edit Mode) e la scali con due mani.
 
 ### Edit Mode (0.6.0, prima versione)
 | Comando | Cosa fa |
@@ -89,7 +96,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.10.0.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.11.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.
