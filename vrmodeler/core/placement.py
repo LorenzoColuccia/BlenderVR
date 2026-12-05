@@ -8,6 +8,7 @@ FIELDS = (("depth", "Depth", 0.10, -0.10, 0.30, 0.02),
           ("height", "Height", 0.0, -0.15, 0.20, 0.01),
           ("side", "Side", 0.0, -0.20, 0.20, 0.01),
           ("tilt", "Tilt", 0.0, -45.0, 45.0, 5.0),
+          ("turn", "Turn", 0.0, -45.0, 45.0, 5.0),
           ("size", "Size", 1.0, 0.7, 1.3, 0.05),
           ("gaze", "Gaze angle", 30.0, 0.0, 60.0, 5.0))
 NAMES = tuple(field[0] for field in FIELDS)
@@ -41,7 +42,7 @@ def nudge(values, name, direction):
 def text(name, value):
     if name == "size":
         return f"{value * 100.0:.0f}%"
-    if name == "tilt":
+    if name in ("tilt", "turn"):
         return f"{value:+.0f} deg" if round(value) else "0 deg"
     if name == "gaze":
         return f"{value:.0f} deg" if round(value) else "off"
@@ -53,7 +54,8 @@ def mount(grip, values, scale):
     offset = (values["side"], values["height"], -values["depth"])
     centre = mathx.add(grip[0], mathx.mul(mathx.q_rotate(base, offset), scale))
     lean = mathx.q_from_axis_angle((1.0, 0.0, 0.0), -math.radians(values["tilt"]))
-    rot = mathx.q_normalize(mathx.q_mul(base, lean))
+    spin = mathx.q_from_axis_angle((0.0, 1.0, 0.0), math.radians(values["turn"]))
+    rot = mathx.q_normalize(mathx.q_mul(mathx.q_mul(base, lean), spin))
     unit = scale * values["size"]
     lift = mathx.mul(mathx.q_rotate(rot, (0.0, REFERENCE_HEIGHT / 2.0, 0.0)), unit)
     return (mathx.add(centre, lift), rot, unit)

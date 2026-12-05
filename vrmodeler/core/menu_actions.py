@@ -71,6 +71,7 @@ HANDLERS = {
 HANDLERS["close"] = lambda menu, name, item: menu.dismiss()
 HANDLERS.update(array_actions.HANDLERS)
 HANDLERS.update(collection_actions.HANDLERS)
+HANDLERS.update(deform_actions.HANDLERS)
 HANDLERS.update(modifier_actions.HANDLERS)
 HANDLERS.update(image_actions.HANDLERS)
 HANDLERS.update(lens_actions.HANDLERS)

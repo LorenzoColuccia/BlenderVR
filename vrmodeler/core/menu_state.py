@@ -22,7 +22,8 @@ def build(menu, detail=True):
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
                  array_note=tools.array_note,
                  shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize,
-                 deform_distance=tools.deform_distance, deform_strength=tools.deform_strength)
+                 deform_distance=tools.deform_distance, deform_strength=tools.deform_strength,
+                 deform_rotate=tools.deform_rotate)
     state.update(collections=menu.scene.collection_list(), collection=tools.collection,
                  window=tools.window)
     if state["page"] == COLLECTION:

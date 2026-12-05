@@ -25,16 +25,27 @@ def on_select(menu, name, item):
     menu.scene.collection_select(name)
 
 
-def on_visibility(kind):
-    def handler(menu, name, item):
-        done = menu.scene.object_visibility(name, kind, not item.on)
-        object_step(menu, done, "Hide Object" if item.on else "Show Object")
-    return handler
+def on_visibility(menu, name, item):
+    done = menu.scene.object_visibility(name, not item.on)
+    object_step(menu, done, "Hide Object" if item.on else "Show Object")
 
 
 def on_show(menu, name, item):
     done = menu.scene.collection_show(menu.tools.collection, not item.on)
     object_step(menu, done, "Hide Collection" if item.on else "Show Collection")
+
+
+def on_delete(menu, name, item):
+    gone = menu.tools.collection
+    parent = menu.scene.collection_delete(gone)
+    object_step(menu, parent is not None, "Delete Collection")
+    if parent is None:
+        return
+    if parent in [entry["name"] for entry in menu.scene.collection_list()]:
+        menu.tools.open_collection(parent)
+    else:
+        menu.tools.utility = None
+        menu.tools.collection = None
 
 
 def on_page(menu, name, item):
@@ -51,5 +62,5 @@ def on_active(menu, name, item):
 
 
 HANDLERS = {"coll": on_collection, "collnew": on_new, "collmore": on_more, "osel": on_select,
-            "oshow": on_visibility("viewport"), "orender": on_visibility("render"),
-            "cshow": on_show, "opage": on_page, "cmove": on_move, "cactive": on_active}
+            "oshow": on_visibility, "cshow": on_show, "cdelete": on_delete, "opage": on_page,
+            "cmove": on_move, "cactive": on_active}

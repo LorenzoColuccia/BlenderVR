@@ -41,6 +41,7 @@ class ToolState:
         self.sign = SHAPE_SIGNS[0]
         self.deform_distance = DEFORM_DISTANCE
         self.deform_strength = DEFORM_STRENGTH
+        self.deform_rotate = True
 
     def sync(self, mode):
         mode = mode if mode in MODE_TOOLS else "OBJECT"

@@ -4,15 +4,17 @@ class FakeCollectionMixin:
         self.colors = {}
         self.types = {}
         self.hidden = set()
-        self.unrendered = set()
         self.off = set()
+        self.root_group = "Scene Collection"
         self.active_group = ""
         self.group_calls = []
 
     def collection_list(self):
         return [{"name": name, "color": self.colors.get(name, "NONE"), "count": len(members),
-                 "show": name not in self.off, "active": name == self.active_group}
-                for name, members in self.groups.items()]
+                 "show": name not in self.off,
+                 "root": name == self.root_group, "active": name == self.active_group}
+                for name, members in self.groups.items()
+                if members or name != self.root_group]
 
     def collection_view(self, name, start, limit):
         if name not in self.groups:
@@ -21,10 +23,11 @@ class FakeCollectionMixin:
         total = len(members)
         start = min(max(0, start), (total - 1) // limit * limit if total else 0)
         rows = [{"name": n, "type": self.types.get(n, "MESH"), "selected": n in self.selection,
-                 "show": n not in self.hidden, "render": n not in self.unrendered}
+                 "show": n not in self.hidden}
                 for n in members[start:start + limit]]
         return {"name": name, "total": total, "start": start, "rows": rows,
-                "show": name not in self.off, "active": name == self.active_group}
+                "show": name not in self.off,
+                "root": name == self.root_group, "active": name == self.active_group}
 
     def collection_new(self):
         name = "Collection" if "Collection" not in self.groups else f"Collection.{len(self.groups):03d}"
@@ -39,16 +42,25 @@ class FakeCollectionMixin:
         self.selection = [name]
         return True
 
-    def object_visibility(self, name, kind, value):
-        self.group_calls.append(("visibility", name, kind, value))
-        table = self.hidden if kind == "viewport" else self.unrendered
-        (table.discard if value else table.add)(name)
+    def object_visibility(self, name, value):
+        self.group_calls.append(("visibility", name, value))
+        (self.hidden.discard if value else self.hidden.add)(name)
         return True
 
     def collection_show(self, name, value):
         self.group_calls.append(("show", name, value))
         (self.off.discard if value else self.off.add)(name)
         return True
+
+    def collection_delete(self, name):
+        self.group_calls.append(("delete", name))
+        if self.current_mode() != "OBJECT" or name == self.root_group or name not in self.groups:
+            return None
+        members = self.groups.pop(name)
+        parent = self.root_group
+        self.groups.setdefault(parent, [])
+        self.groups[parent] += members
+        return parent
 
     def collection_move(self, name):
         self.group_calls.append(("move", name))

@@ -13,8 +13,7 @@ def object_row(rows, entry, editable):
                    enabled=editable and entry.get("pick", True), weight=6.0,
                    icon=("glyph", KIND_GLYPHS.get(entry.get("type"), "object"))),
               glyph("oshow:" + name, "eye" if shown else "eye_off", on=shown,
-                    enabled=entry.get("hideable", True)),
-              glyph("orender:" + name, "render", on=entry.get("render", True))])
+                    enabled=entry.get("hideable", True))])
 
 
 def pager(rows, info):
@@ -46,4 +45,6 @@ def rows(rows_, state):
     rows_.row([cell("cmove", "Move selection here",
                     enabled=editable and bool(state.get("selected_count"))),
                cell("cactive", "New objects here", "toggle", on=info.get("active", False))])
+    rows_.row([cell("cdelete", "Delete this collection (objects move up)",
+                    enabled=editable and not info.get("root", False))])
     rows_.end()

@@ -98,11 +98,6 @@ def empty_shape():
             + [(0.5, 0.9), (0.4, 0.76), (0.6, 0.76)] + [(0.9, 0.5), (0.76, 0.4), (0.76, 0.6)])
 
 
-def render_shape():
-    return (quad(0.1, 0.28, 0.74, 0.72) + [(0.74, 0.5), (0.9, 0.62), (0.9, 0.38)]
-            + ring(0.34, 0.5, 0.0, 0.1, steps=10))
-
-
 GLYPHS = {
     "vert": quad(0.38, 0.38, 0.62, 0.62),
     "edge": bar(0.22, 0.22, 0.78, 0.78, 0.07),
@@ -140,7 +135,6 @@ GLYPHS = {
     "object_camera": camera_shape(),
     "object_light": light_shape(),
     "object_empty": empty_shape(),
-    "render": render_shape(),
     "grid": [p for i in range(3) for j in range(3)
              for p in quad(0.12 + i * 0.27, 0.12 + j * 0.27, 0.32 + i * 0.27, 0.32 + j * 0.27)],
 }

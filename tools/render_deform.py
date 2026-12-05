@@ -13,15 +13,18 @@ from render_panel import write_png
 from render_ring import draw_scene, look_at, make_sphere, perspective
 
 from vrmodeler.blender import blade_draw, draw
-from vrmodeler.core import deform_lines
+from vrmodeler.core import deform_lines, mathx
 
+TILT = mathx.q_from_axis_angle(mathx.normalize((1.0, 0.6, 0.3)), 0.9)
+AXES = {"ready": deform_lines.AXES, "miss": deform_lines.AXES,
+        "active": tuple(mathx.q_rotate(TILT, axis) for axis in deform_lines.AXES)}
 BALLS = (("ready", (-0.35, -0.1, 0.45), 0.22), ("miss", (0.55, -0.1, 0.55), 0.15),
          ("active", (0.3, -0.1, 0.0), 0.18))
 
 
 def view(states):
-    spheres = [{"side": "right", "center": center, "radius": radius, "state": state, "count": 1}
-               for state, center, radius in BALLS if state in states]
+    spheres = [{"side": "right", "center": center, "radius": radius, "state": state, "count": 1,
+                "axes": AXES[state]} for state, center, radius in BALLS if state in states]
     return {"sculpt_target": None, "blades": [], "brushes": [], "spheres": spheres,
             "shapes": [], "knives": [], "held": {}, "ray": {}, "near": {}, "boxes": [],
             "frame": None}

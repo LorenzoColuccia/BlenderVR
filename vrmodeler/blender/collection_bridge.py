@@ -1,35 +1,16 @@
 import bpy
 
 from . import array_ops, object_ops
+from .collection_base import (
+    find,
+    hidden_chain,
+    is_root,
+    layer_of,
+    scene_root,
+    shown,
+)
 
 COLOR_PREFIX = "COLOR_"
-
-
-def scene_root():
-    return bpy.context.scene.collection
-
-
-def find(name):
-    root = scene_root()
-    if name == root.name:
-        return root
-    return next((c for c in root.children_recursive if c.name == name), None)
-
-
-def layers():
-    found = {}
-
-    def walk(layer):
-        found[layer.collection.name_full] = layer
-        for child in layer.children:
-            walk(child)
-
-    walk(bpy.context.view_layer.layer_collection)
-    return found
-
-
-def layer_of(collection):
-    return layers().get(collection.name_full)
 
 
 def object_kind(obj):
@@ -41,16 +22,15 @@ def object_kind(obj):
 def listing():
     scene = bpy.context.scene
     active = bpy.context.view_layer.active_layer_collection.collection
-    table = layers()
+    chain = hidden_chain()
     out = []
     for collection in [scene.collection] + list(scene.collection.children_recursive):
         if collection == scene.collection and not collection.objects:
             continue
-        layer = table.get(collection.name_full)
         color = getattr(collection, "color_tag", "NONE")
         out.append({"name": collection.name, "color": color, "count": sum(1 for o in collection.objects if not array_ops.hidden(o)),
-                    "show": layer is not None and not layer.exclude and not layer.hide_viewport,
-                    "active": collection == active})
+                    "show": shown(collection, chain),
+                    "root": is_root(collection), "active": collection == active})
     return out
 
 
@@ -58,7 +38,7 @@ def row(obj, layer, selected, active):
     in_layer = obj.name in layer.objects
     return {"name": obj.name, "type": object_kind(obj), "selected": obj.name in selected,
             "active": obj == active, "show": in_layer and not obj.hide_get(),
-            "render": not obj.hide_render, "pick": in_layer and not obj.hide_select,
+            "pick": in_layer and not obj.hide_select,
             "hideable": in_layer}
 
 
@@ -74,9 +54,9 @@ def view(name, start, limit):
     start = min(max(0, start), last)
     selected = {o.name for o in layer.objects.selected}
     rows = [row(o, layer, selected, layer.objects.active) for o in members[start:start + limit]]
-    found = layer_of(collection)
     return {"name": collection.name, "total": total, "start": start, "rows": rows,
-            "show": found is not None and not found.exclude and not found.hide_viewport,
+            "show": shown(collection, hidden_chain()),
+            "root": is_root(collection),
             "active": bpy.context.view_layer.active_layer_collection.collection == collection}
 
 
@@ -100,28 +80,16 @@ def select(name):
     return True
 
 
-def visibility(name, kind, value):
+def visibility(name, value):
     obj = bpy.data.objects.get(name)
     if obj is None:
         return False
-    if kind == "render":
-        obj.hide_render = not value
-        return True
     if name not in bpy.context.view_layer.objects:
         return False
     try:
         obj.hide_set(not value)
     except RuntimeError:
         return False
-    return True
-
-
-def show(name, value):
-    collection = find(name)
-    layer = layer_of(collection) if collection is not None else None
-    if layer is None or collection == scene_root():
-        return False
-    layer.hide_viewport = not value
     return True
 
 
