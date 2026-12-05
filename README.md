@@ -13,19 +13,17 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Comando | Cosa fa |
 |---|---|
 | Grip vicino a un oggetto | Lo prendi in mano; se e' selezionato con altri, prendi tutta la selezione |
-| Grip nel vuoto | Afferri il mondo e lo sposti (con i movimenti veloci va piu' lontano: "Grab Boost") |
+| Grip nel vuoto | Afferri il mondo e lo sposti (con i movimenti veloci va piu' lontano: "Grab Boost"); con la destra, girare il controller gira la scena attorno all'oggetto selezionato o all'origine (croce gialla) |
 | Grip nel vuoto con due mani | Sposti e ruoti (in orizzontale) il mondo; con "Scale World" anche lo scali |
 | Grip con la seconda mano mentre tieni un oggetto | Scali, ruoti e sposti l'oggetto (o la selezione presa) con due mani |
 | Grilletto su un oggetto | Lo selezioni; tenendo premuto lo trascini a distanza |
 | Stick su/giu' mentre trascini | Allontani o avvicini l'oggetto (stick della mano che trascina) |
 | Grilletto nel vuoto | Deselezioni tutto |
-| Stick sinistro | Voli: avanti/indietro dove punta il controller sinistro, di lato a destra/sinistra |
-| Stick destro a destra/sinistra | Giri di 30 gradi |
 | Click dello stick | Torni al punto di partenza e alla scala normale |
 | A / B destro | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
 | B sinistro, o palmo sinistro girato verso di te | Apre il menu sul polso (vedi sotto) |
 
-Nel pannello: "Grab Boost" (0 = mondo sempre 1:1 con la mano), "Fly Speed" (metri al secondo), "Scale World" (scala del mondo con due mani, spenta di default).
+Nel pannello: "Grab Boost" (0 = mondo sempre 1:1 con la mano), "Scale World" (scala del mondo con due mani, spenta di default).
 
 ### Scultura (0.4.0, prototipo)
 Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab), poi in VR:
@@ -172,6 +170,9 @@ Anello e piani della simmetria: l'alone al centro dell'anello e' largo quanto la
 
 ### Translate (sposta, ruota, scala) (0.38.0)
 Translate: nella pagina Object la scheda Transform ha Move, Rotate e Scale (icone di Blender) e un asse Free/X/Y/Z; con il grilletto destro l'oggetto selezionato (o un gruppo, attorno al suo centro) segue la mano, ruota come la mano o si ingrandisce se l'allontani. Un solo passo di annullamento per trascinata. Non provato nel visore.
+
+### Navigazione con il Grab, analogici liberi (0.39.0)
+Navigazione con il Grab: gli analogici non muovono piu' la scena. Il grip nel vuoto afferra la scena; con la destra la rotazione del controller (attorno alla verticale) la gira attorno all'oggetto selezionato o all'origine del mondo, come se tenessi l'oggetto in mano (controller antiorario visto dall'alto = camera oraria). Una croce gialla segna il centro. Non provato nel visore.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
