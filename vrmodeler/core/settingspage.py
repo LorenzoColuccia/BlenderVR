@@ -1,4 +1,4 @@
-from . import placement
+from . import file_actions, placement
 from .panel import ROW, cell
 from .shortcuts import ACTIONS, INPUTS, OUTLINES
 
@@ -48,6 +48,7 @@ def rows(rows_, state):
     elif settings["placing"]:
         placed(rows_, settings["placement"])
     else:
+        file_actions.card(rows_, state)
         shortcuts(rows_, settings)
         display(rows_, settings)
         rows_.card("Panel")

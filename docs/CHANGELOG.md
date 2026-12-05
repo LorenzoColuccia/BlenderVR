@@ -1,5 +1,18 @@
 # Novita'
 
+## 0.28.0
+Terza idea della ricerca sui software simili: salvare ed esportare senza togliere il visore.
+
+- Nella pagina **Settings** c'e' una scheda nuova in cima, **File**: il nome del file aperto ("Not saved yet" se non e' mai stato salvato; un asterisco se ci sono modifiche non salvate), i pulsanti **Save** e **Save new version**, e **Export selected** con **STL**, **GLB** e **OBJ**. Dopo ogni pulsante una riga dice com'e' andata ("Saved model.blend in ...", "Exported model_Ball.stl in ...", "Nothing to export: select an object").
+- **Save** scrive il file aperto (come Ctrl+S). Se il file non e' mai stato salvato lo crea in `Documenti\VR Modeler\model.blend` (la cartella viene creata; se esiste gia' un `model.blend` non lo tocca e usa `model_001.blend`).
+- **Save new version** salva una copia numerata (`model.blend` > `model_001.blend` > `model_002.blend` ...) e da quel momento lavori sulla nuova: le versioni precedenti restano com'erano. Non sovrascrive mai un file che c'e' gia' (salta al numero libero).
+- **Export** scrive gli oggetti selezionati (o l'oggetto attivo se non c'e' selezione) nella stessa cartella del file .blend, con il nome `<file>_<oggetto>.stl` (con piu' oggetti `<file>.stl`). Non sovrascrive mai: se il nome c'e' gia' aggiunge `_001`, `_002`... L'**STL e' in millimetri** (1 unita' di Blender = 1 m, quindi 10 cm diventano 100 nel file: e' quello che si aspettano gli slicer); il **GLB** e' in metri come vuole glTF; l'**OBJ** non cambia scala.
+- Si esporta da Object, Sculpt ed Edit Mode: in Edit Mode le modifiche non ancora uscite dall'Edit Mode sono comprese; se l'esportatore fa uscire dalla modalita' (OBJ e GLB lo fanno) si torna in quella di prima. La selezione di prima viene rimessa.
+- Due nuove azioni da assegnare a un tasto in Settings > Controller shortcuts: **Save** e **Save new version** (di serie nessuno ha un tasto). Il risultato compare nel testo del pannello della scultura e nella scheda File.
+- Salvare ed esportare non sono passi di annulla (non cambiano la scena).
+- Sotto il cofano: `core/savenames.py` (nomi e numeri di versione, senza Blender), `core/file_actions.py` (scheda, pulsanti, azioni), `blender/file_ops.py` e `scene_files.py`; i tasti della scheda hanno il prefisso `fileop:` (`file:` era gia' delle immagini).
+- Non provato nel visore, ne' aprendo i file in uno slicer o in un visualizzatore 3D. Provato in background con Blender 5.2.5: scrittura dei file, controllo delle dimensioni dentro l'STL e dell'OBJ, firma `glTF` del GLB. Tempi misurati in background (sfera): 12.642 vertici: salva 9 ms, STL 4 ms, OBJ 14 ms, GLB 56 ms; 79.602: 52, 17, 56, 163 ms; 319.277: 167, 93, 299, 729 ms (l'esportazione GLB e' la piu' lenta: in un oggetto molto denso il visore si ferma per quel tempo).
+
 ## 0.27.0
 Seconda idea della ricerca sui software simili (Nomad, Medium, Substance 3D Modeler): il Deform fa tre cose in piu'. Nella pagina Deform c'e' una riga nuova: Rotation, Continuous, Normal e un pulsante "Falloff <nome>".
 

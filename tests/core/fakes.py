@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from fakes_collections import FakeCollectionMixin
 from fakes_edit import FakeEditMixin
+from fakes_file import FakeFileMixin
 from fakes_look import FakeLookMixin
 from fakes_deform import FakeDeformMixin
 from fakes_modeling import FakeModelingMixin
@@ -17,7 +18,7 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
 
 
 class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingMixin,
-                FakeDeformMixin):
+                FakeDeformMixin, FakeFileMixin):
     def __init__(self):
         self.setup_edit()
         self.setup_look()

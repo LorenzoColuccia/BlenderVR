@@ -59,7 +59,7 @@ class CardTests(unittest.TestCase):
         self.assertEqual(titles(build("EDIT", "Mesh")), ["Select", "Tools", "Operations"])
         self.assertEqual(titles(build("OBJECT", "Images")), ["Places", "Files"])
         self.assertEqual(titles(build("OBJECT", "Settings")),
-                         ["Controller shortcuts", "Display", "Panel"])
+                         ["File", "Controller shortcuts", "Display", "Panel"])
         self.assertEqual(titles(build("OBJECT", "Look")), ["Look", "Lens"])
 
 

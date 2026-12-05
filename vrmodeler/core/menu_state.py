@@ -34,6 +34,7 @@ def build(menu, detail=True):
         state["catalog"] = menu.scene.brush_catalog()
     if state["page"] == "Settings" and menu.shortcuts is not None:
         state["settings"] = settings_actions.state(menu)
+        state["file"] = dict(menu.scene.file_state(), note=tools.file_note)
     if state["page"] == "Images":
         state["files"] = menu.browser().view()
     if state["page"] == "Look":
