@@ -46,6 +46,9 @@ class ToolState:
         self.dyntopo_note = None
         self.shape = SHAPE_KINDS[0]
         self.sign = SHAPE_SIGNS[0]
+        self.place = None
+        self.place_sign = SHAPE_SIGNS[0]
+        self.place_note = None
         self.deform_distance = DEFORM_DISTANCE
         self.deform_strength = DEFORM_STRENGTH
         self.deform_rotate = True
@@ -59,6 +62,7 @@ class ToolState:
             self.last[self.mode] = self.tool
             self.mode = mode
             self.adding = False
+            self.place = None
             tools = MODE_TOOLS[mode]
             if tools:
                 remembered = self.last.get(mode)

@@ -15,6 +15,8 @@ PRIMITIVES = (("cube", "Cube"), ("uv_sphere", "UV Sphere"), ("ico_sphere", "Ico 
 OBJECT_OPS = (("shade_smooth", "Shade Smooth"), ("shade_flat", "Shade Flat"),
               ("duplicate", "Duplicate"), ("apply_scale", "Apply Scale"), ("delete", "Delete"))
 SELECT_MODES = ("vert", "edge", "face")
+SIGNS = (("add", "Add"), ("subtract", "Subtract"))
+PRIM_TILE = 0.034
 
 
 def select_card(rows, state):
@@ -44,9 +46,21 @@ def mesh_page(rows, state):
     rows.grid([cell("op:" + key, label) for key, label in EDIT_OPS], ROW, 3)
 
 
-def object_page(rows, state):
+def add_card(rows, state):
     rows.card("Add Mesh")
-    rows.grid([cell("add:" + key, label) for key, label in PRIMITIVES], ROW, 4)
+    chosen = state.get("place")
+    rows.row([cell("prim:" + key, "", "tile", on=key == chosen, icon=("prim", key), lines=0)
+              for key, _ in PRIMITIVES], PRIM_TILE, len(PRIMITIVES))
+    if chosen:
+        sign = state.get("place_sign")
+        rows.row([cell("primsign:" + key, label, "toggle", on=sign == key) for key, label in SIGNS])
+        rows.row([cell("phint", "Trigger places it. Right stick: size", "label")])
+        if state.get("place_note"):
+            rows.row([cell("pnote", state["place_note"], "label")])
+
+
+def object_page(rows, state):
+    add_card(rows, state)
     rows.card("Object")
     rows.grid([cell("obj:" + key, label, enabled=bool(state.get("can_edit")))
                for key, label in OBJECT_OPS], ROW, 2)

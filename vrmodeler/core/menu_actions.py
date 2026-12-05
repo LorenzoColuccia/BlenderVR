@@ -9,7 +9,6 @@ from . import (
     image_actions,
     lens_actions,
     look_actions,
-    mathx,
     metro_actions,
     modifier_actions,
     multires_actions,
@@ -20,16 +19,6 @@ from .collection_actions import object_step
 from .pages import AXES
 from .panel import unit_radius
 from .toolstate import BRUSH
-
-DROP_DISTANCE = 0.45
-DROP_SIZE = 0.2
-
-
-def drop(menu):
-    head = menu.head
-    forward = mathx.pose_forward(head)
-    flat = mathx.normalize((forward[0], forward[1], 0.0)) if abs(forward[2]) < 0.99 else forward
-    return mathx.add(head[0], mathx.mul(flat, DROP_DISTANCE * menu.scale)), DROP_SIZE * menu.scale
 
 
 def on_brush(menu, name, item):
@@ -44,9 +33,9 @@ def on_mode(menu, name, item):
         menu.tools.sync(name)
 
 
-def on_add(menu, name, item):
-    location, size = drop(menu)
-    object_step(menu, menu.scene.add_primitive(name, location, size), "Add " + item.label)
+def on_place(menu, name, item):
+    menu.tools.place = None if menu.tools.place == name else name
+    menu.tools.place_note = None
 
 
 def on_edit(kind):
@@ -69,7 +58,8 @@ HANDLERS = {
     "extend": lambda menu, name, item: setattr(menu.tools, "extend", not menu.tools.extend),
     "select": on_edit("select"),
     "op": on_edit("op"),
-    "add": on_add,
+    "prim": on_place,
+    "primsign": lambda menu, name, item: setattr(menu.tools, "place_sign", name),
     "obj": lambda menu, name, item: object_step(menu, menu.scene.object_op(name), item.label),
     "bool": lambda menu, name, item: boolean_actions.run(menu.scene, menu.log, menu.tools, name),
 }

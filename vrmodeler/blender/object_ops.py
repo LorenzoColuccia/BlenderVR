@@ -27,11 +27,12 @@ def object_mode():
     return obj is None or obj.mode == "OBJECT"
 
 
-def add_primitive(kind, location, size):
+def add_primitive(kind, location, size, rotation=None):
     if kind not in PRIMITIVES or not object_mode():
         return False
     name, sizes = PRIMITIVES[kind]
-    return steps.call(getattr(bpy.ops.mesh, name), location=tuple(location), **sizes(size))
+    turn = {} if rotation is None else {"rotation": tuple(rotation)}
+    return steps.call(getattr(bpy.ops.mesh, name), location=tuple(location), **turn, **sizes(size))
 
 
 def object_op(name):

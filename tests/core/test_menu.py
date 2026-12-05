@@ -133,7 +133,7 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(self.session.undo_log.last(), Entry("mode", 1))
         items = {i.key: i for i in self.session.view()["panel"]["items"]}
         self.assertTrue(items["mode:OBJECT"].on)
-        self.assertIn("add:cube", items)
+        self.assertIn("prim:cube", items)
         self.assertNotIn("ptab:Object", items)
 
     def test_badge_in_sculpt_mode_when_panel_is_closed(self):
