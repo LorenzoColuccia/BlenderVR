@@ -3,8 +3,9 @@ LINE_TOOLS = ("line_project", "line_trim", "line_mask")
 SCULPT_TOOLS = (BRUSH,) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
-MODE_TABS = {"SCULPT": ("Brushes", "Images", "Modifiers"), "EDIT": ("Mesh", "Images", "Modifiers"),
-             "OBJECT": ("Object", "Images", "Modifiers")}
+MODE_TABS = {"SCULPT": ("Brushes", "Images", "Modifiers", "Settings"),
+             "EDIT": ("Mesh", "Images", "Modifiers", "Settings"),
+             "OBJECT": ("Object", "Images", "Modifiers", "Settings")}
 
 
 class ToolState:
@@ -19,6 +20,7 @@ class ToolState:
         self.open_mod = None
         self.extend = False
         self.segments = 1
+        self.choosing = None
 
     def sync(self, mode):
         mode = mode if mode in MODE_TOOLS else "OBJECT"
@@ -44,5 +46,7 @@ class ToolState:
 
     def open_page(self, name):
         if name in MODE_TABS[self.mode]:
-            self.page[self.mode] = name
+            for mode, tabs in MODE_TABS.items():
+                if name in tabs:
+                    self.page[mode] = name
             self.adding = False

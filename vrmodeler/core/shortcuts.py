@@ -1,0 +1,130 @@
+from .files import SORTS
+from .toolstate import MODE_TOOLS
+
+BUTTONS = ("a", "b", "stick_click")
+INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
+          ("right:stick_click", "Right stick"), ("left:stick_click", "Left stick"))
+ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Reset view"), ("mode_object", "Object Mode"),
+           ("mode_sculpt", "Sculpt Mode"), ("mode_edit", "Edit Mode"),
+           ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
+           ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"))
+DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo",
+            "right:stick_click": "home", "left:stick_click": "home"}
+HISTORY = ("undo", "redo")
+OUTLINES = ("corners", "box", "off")
+INPUT_KEYS = tuple(key for key, _ in INPUTS)
+ACTION_KEYS = tuple(key for key, _ in ACTIONS)
+
+
+class Preferences:
+    def __init__(self, data=None, save=None):
+        data = data if isinstance(data, dict) else {}
+        stored = data.get("shortcuts") if isinstance(data.get("shortcuts"), dict) else {}
+        self.shortcuts = dict(DEFAULTS)
+        self.shortcuts.update({k: v for k, v in stored.items()
+                               if k in INPUT_KEYS and v in ACTION_KEYS})
+        self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
+        self.status = bool(data.get("status", False))
+        self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
+        self.saver = save
+
+    def to_dict(self):
+        return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
+                "image_sort": self.image_sort}
+
+    def save(self):
+        if self.saver is not None:
+            self.saver(self.to_dict())
+
+    def assign(self, key, action):
+        if key in INPUT_KEYS and action in ACTION_KEYS:
+            self.shortcuts[key] = action
+            self.save()
+
+    def reset(self):
+        self.shortcuts = dict(DEFAULTS)
+        self.save()
+
+
+def next_tool(tools):
+    names = MODE_TOOLS.get(tools.mode, ())
+    if names:
+        tools.choose(names[(names.index(tools.tool) + 1) % len(names)]
+                     if tools.tool in names else names[0])
+
+
+def change(session, action, label):
+    scene, log = session.scene, session.undo_log
+    mode = scene.current_mode()
+    if mode == "EDIT":
+        log.push("edit", 1 if scene.edit_op(action) else 0)
+    elif mode == "OBJECT" and scene.object_op(action) and scene.undo_push(label):
+        log.push("object", 1)
+
+
+def execute(session, action, hand):
+    scene = session.scene
+    if action == "home":
+        session.navigation.go_home(hand)
+    elif action.startswith("mode_"):
+        mode = action[len("mode_"):].upper()
+        if scene.current_mode() != mode and (mode == "OBJECT" or scene.panel_state().get("can_edit")):
+            session.undo_log.push("mode", int(bool(scene.set_mode(mode))))
+            session.tool_state.sync(mode)
+    elif action == "next_tool":
+        next_tool(session.tool_state)
+    elif action in ("delete", "duplicate"):
+        change(session, action, action.title())
+    elif action == "flip_direction":
+        scene.flip_direction()
+    elif action == "mirror_x":
+        mirror = scene.panel_state().get("mirror")
+        if mirror is not None:
+            scene.set_mirror(0, not mirror[0])
+
+
+class ShortcutTool:
+    def __init__(self, prefs, run, on_history=None):
+        self.prefs = prefs
+        self.run = run
+        self.on_history = on_history
+        self.capture = None
+        self.assigned = None
+        self.seen = 0
+
+    def binding(self, hand, button):
+        return self.prefs.shortcuts.get(f"{hand}:{button}", "none")
+
+    def resolve(self, hand, button):
+        if self.capture is not None:
+            return None
+        action = self.binding(hand, button)
+        return action if action in HISTORY else None
+
+    def update(self, frame, events):
+        rest = []
+        for event in events:
+            if event.button not in BUTTONS or f"{event.hand}:{event.button}" not in INPUT_KEYS:
+                rest.append(event)
+                continue
+            if not event.pressed:
+                continue
+            key = f"{event.hand}:{event.button}"
+            if self.capture is not None:
+                self.prefs.assign(key, self.capture)
+                self.capture, self.assigned = None, key
+                continue
+            action = self.binding(event.hand, event.button)
+            if action in HISTORY:
+                self.seen += 1
+                if self.on_history is not None:
+                    self.on_history()
+            elif action != "none":
+                self.run(action, event.hand)
+        return rest
+
+    def cancel(self):
+        self.capture = None
+
+    def view(self):
+        return {}

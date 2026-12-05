@@ -18,6 +18,7 @@ OBJECT_OPS = {
     "shade_flat": ("shade_flat", {}),
     "duplicate": ("duplicate", {"linked": False}),
     "apply_scale": ("transform_apply", {"location": False, "rotation": False, "scale": True}),
+    "delete": ("delete", {"use_global": False, "confirm": False}),
 }
 
 

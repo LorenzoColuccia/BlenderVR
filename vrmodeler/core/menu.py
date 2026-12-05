@@ -1,15 +1,18 @@
-from . import frame_layout, mathx, menu_actions, pages, panel
+from . import frame_layout, mathx, menu_actions, pages, panel, settings_actions
 from .files import Browser
 from .toolstate import MODE_TABS, ToolState
-from .wrist import anchored, billboard, facing
+from .wrist import BallToggle, anchored, badge_pose
 
 MENU_HAND = "left"
 POINTER_HAND = "right"
 MENU_BUTTON = "b"
-SHOW_FACING = 0.7
-HIDE_FACING = 0.45
-BADGE_LIFT = 0.06
-SQUEEZE_BLOCK = 0.5
+
+
+def badge(menu, frame):
+    if menu.scene.sculpt_target() is None and menu.scene.edit_target() is None:
+        return None
+    pose = badge_pose(frame.hand(MENU_HAND).grip[0], frame.head, frame.scale())
+    return {"pose": pose, "text": pages.status(menu.state())}
 
 
 class MenuTool:
@@ -21,7 +24,9 @@ class MenuTool:
         self.haptics = haptics
         self.fps = fps or (lambda: 0.0)
         self.pinned = False
-        self.gesture = False
+        self.ball = BallToggle()
+        self.show_status = False
+        self.shortcuts = None
         self.pose = None
         self.items = []
         self.regions = ()
@@ -31,29 +36,32 @@ class MenuTool:
         self.scale = 1.0
         self.slide_start = None
         self.files = None
-        self.local = None
-        self.pointer = None
-        self.hover = None
-        self.drag = None
+        self.local = self.pointer = self.hover = self.drag = self.plane = self.badge = None
         self.capture = False
-        self.plane = None
-        self.badge = None
 
     def update(self, frame, events):
+        self.head = frame.head
+        self.scale = frame.scale()
+        hand = frame.hand(MENU_HAND)
+        pointer = frame.hand(POINTER_HAND)
         rest = []
         for event in events:
             if event.hand == MENU_HAND and event.button == MENU_BUTTON:
                 if event.pressed:
-                    self.pinned = not self.pinned
+                    self.toggle_pin()
                 continue
             rest.append(event)
-        self.head = frame.head
-        self.scale = frame.scale()
-        hand = frame.hand(MENU_HAND)
-        self.gesture = self.wrist_turned(hand, frame.head)
-        if not hand.active or not (self.pinned or self.gesture):
+        if self.pose is not None:
+            self.aim(frame)
+        if self.ball.update(hand, pointer, self.local is not None, frame.scale()):
+            self.pulse(0.15)
+        rest, pressed = self.ball.take(rest, POINTER_HAND)
+        if pressed:
+            self.toggle_pin()
+            self.pulse(0.4)
+        if not hand.active or not self.pinned:
             self.close()
-            self.badge = self.make_badge(frame) if hand.active else None
+            self.badge = badge(self, frame) if hand.active and self.show_status else None
             return rest
         self.badge = None
         self.last_state = self.state()
@@ -75,14 +83,14 @@ class MenuTool:
             self.slide()
         return out
 
-    def wrist_turned(self, hand, head):
-        if not hand.active or hand.squeeze >= SQUEEZE_BLOCK:
-            return False
-        return facing(hand, head) > (HIDE_FACING if self.gesture else SHOW_FACING)
+    def toggle_pin(self):
+        self.pinned = not self.pinned
+
 
     def browser(self):
         if self.files is None:
-            self.files = Browser(self.scene.image_folder())
+            sort = self.shortcuts.prefs.image_sort if self.shortcuts is not None else "name"
+            self.files = Browser(self.scene.image_folder(), sort=sort)
         return self.files
 
     def state(self):
@@ -95,6 +103,8 @@ class MenuTool:
                      adding=tools.adding, open_mod=tools.open_mod)
         if mode == "SCULPT" and state["page"] == "Brushes":
             state["catalog"] = self.scene.brush_catalog()
+        if state["page"] == "Settings" and self.shortcuts is not None:
+            state["settings"] = settings_actions.state(self)
         if state["page"] == "Images":
             state["files"] = self.browser().view()
         if state["page"] == "Modifiers" and state.get("can_edit"):
@@ -132,15 +142,6 @@ class MenuTool:
         if key is not None and key != self.hover:
             self.pulse(0.08)
         self.hover = key
-
-    def make_badge(self, frame):
-        if self.scene.sculpt_target() is None and self.scene.edit_target() is None:
-            return None
-        text = pages.status(self.state())
-        anchor = frame.hand(MENU_HAND).grip[0]
-        rot = billboard(anchor, frame.head)
-        lift = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), BADGE_LIFT * frame.scale())
-        return {"pose": (mathx.add(anchor, lift), rot, frame.scale()), "text": text}
 
     def find(self, key):
         return next((item for item in self.items if item.key == key), None)
@@ -189,8 +190,8 @@ class MenuTool:
 
     def view(self):
         if self.pose is None:
-            return {"panel": None, "badge": self.badge}
-        return {"badge": None, "panel": {"pose": self.pose, "height": self.height,
+            return {"panel": None, "badge": self.badge, "ball": self.ball.at}
+        return {"badge": None, "ball": self.ball.at, "panel": {"pose": self.pose, "height": self.height,
                                          "items": self.items, "regions": self.regions,
                                          "hover": self.hover, "pointer": self.pointer,
                                          "drag": self.drag}}

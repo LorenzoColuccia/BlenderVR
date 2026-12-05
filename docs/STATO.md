@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, pull request #5, sopra `menu-polso`) e 0.7.0, immagini di riferimento dal visore (ramo `immagini`, sopra `interfaccia-modifica`).
+Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, pull request #5, sopra `menu-polso`) e 0.7.0, immagini di riferimento dal visore (ramo `immagini`, pull request #6), provate nel visore il 2026-12-02 ("esperienza molto positiva"). In prova: 0.8.2 (ramo `comandi`, pull request #7, sopra `immagini`). La 0.8.1 e' stata provata nel visore il 2026-12-02: il gesto dell'orologio per il menu non e' piaciuto, sostituito nella 0.8.2 (Y sinistro o puntare la mano sinistra).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -57,7 +57,12 @@ Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - 0.7.0 [test]: 133 test del nucleo (Python 3.11 e 3.13) e 42 con Blender 5.2 come modulo: cartelle (ordine, pagine, salita, errori, dischi), aggiunta di un'immagine dal pannello, presa di un'immagine in scultura, immagine girata verso l'utente e scelta con il raggio e con il grip, anteprima fatta da Blender, salvata e poi riletta dalla cache.
 - 0.7.0 [fuori schermo]: pagina "Images" disegnata e guardata come immagine; colori dell'immagine nel disegno misurati (0,5 resta 128/255 con lo shader scelto).
 
+- 0.6.0 e 0.7.0 [visore, 2026-12-02]: "il resto in generale sembra funzionare"; problemi: niente modo di eliminare, menu sempre presente, ridimensionamento a due mani che non va, gabbia attorno agli oggetti da rivedere (corretti nella 0.8.0, D27-D29).
+- 0.8.0 [registrazione]: causa del ridimensionamento trovata nella registrazione della sessione dell'utente (letta con permesso, sola lettura): grip sinistro a riposo a 0,41 (D27).
+- 0.8.0 [test]: 140 test del nucleo (Python 3.11 e 3.13) e 43 con Blender 5.2 come modulo, tra cui la sequenza reale del grip (riposo 0,41, stretto 1,0, rilasciato, stretto di nuovo), gesto dell'orologio con attesa, assegnazione dei tasti per lista e premendo il tasto, Delete, preferenze salvate. Pagina Settings disegnata fuori schermo.
+
 ## Non ancora provato
+- 0.8.0 nel visore: tutto (`docs/PROVE.md`); l'operatore dei tasti riceve `event.xr.action` solo nella sessione VR vera.
 - 0.7.0 nel visore e su Windows: tutto (`docs/PROVE.md`), in particolare luoghi e dischi veri, tempo delle anteprime, immagini nel visore.
 - 0.6.0 nel visore e nel Blender dell'utente: tutto (`docs/PROVE.md`). In particolare: passi di annulla dopo cambio di modalita' e nelle operazioni della Edit Mode (in background Blender non ha la cronologia), sovrimpressione della Edit Mode nel visore, prestazioni.
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).

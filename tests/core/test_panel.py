@@ -54,6 +54,7 @@ class PanelToolsTests(unittest.TestCase):
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
         self.session = Session(self.scene)
+        fakes.open_menu(self)
         self.left = palm_toward(HEAD[0])
 
     def step(self, t, right=None):
@@ -102,6 +103,7 @@ class PanelToolsTests(unittest.TestCase):
     def test_line_tool_turns_trigger_into_a_blade(self):
         self.step(0)
         self.click(1, "tool:line_project")
+        self.session.menu.pinned = False
         self.left = palm_away()
         aim = fakes.hand_at((0.0, 1.0, 1.0), rot=mathx.q_look((0.0, 1.0, 0.0)))
         self.step(3, aim)
@@ -133,6 +135,7 @@ class PanelToolsTests(unittest.TestCase):
         self.step(7, aim)
         self.assertEqual((self.session.blade.cuts, self.session.blade.failed), (1, 1))
         self.left = palm_toward(HEAD[0])
+        self.session.menu.pinned = True
         self.step(8)
         self.click(9, "brush:Clay")
         self.assertEqual(self.session.tool_state.tool, "brush")

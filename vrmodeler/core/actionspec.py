@@ -39,16 +39,16 @@ ACTIONS = (
         **_both("/input/squeeze/value", "index", "touch"),
         **_both("/input/squeeze/click", "vive"),
     }),
-    Action("a", "FLOAT", op="vrmodeler.undo", bindings={
+    Action("a", "FLOAT", op="vrmodeler.shortcut", bindings={
         **_both("/input/a/click", "index"),
         "touch": ("/input/x/click", "/input/a/click"),
     }),
-    Action("b", "FLOAT", op="vrmodeler.redo", bindings={
+    Action("b", "FLOAT", op="vrmodeler.shortcut", bindings={
         **_both("/input/b/click", "index"),
         "touch": ("/input/y/click", "/input/b/click"),
         **_both("/input/menu/click", "vive"),
     }),
-    Action("stick_click", "FLOAT", bindings={
+    Action("stick_click", "FLOAT", op="vrmodeler.shortcut", bindings={
         **_both("/input/thumbstick/click", "index", "touch"),
         **_both("/input/trackpad/click", "vive"),
     }),

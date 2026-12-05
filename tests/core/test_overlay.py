@@ -6,8 +6,9 @@ from vrmodeler.core.perf import FrameStats
 
 
 def view(kind="sim", held=None, near=None, ray=None, errors=0, progress=None,
-         world=(), boxes=(), nav_scale=None):
+         world=(), boxes=(), nav_scale=None, outline="corners"):
     return {
+        "outline": outline,
         "frame": fakes.frame(0, right=fakes.hand_at((0.0, 0.0, 0.0))),
         "held": held or {},
         "near": near or {},
@@ -52,7 +53,11 @@ class OverlayTests(unittest.TestCase):
     def test_boxes(self):
         scene = fakes.FakeScene()
         scene.add("Cube", (0.0, 0.0, 0.0), radius=1.0)
-        out = overlay.segments(view(boxes=[("selected", scene.box("Cube"))]))
+        corners = overlay.segments(view(boxes=[("selected", scene.box("Cube"))]))[1][1]
+        self.assertEqual(len(corners), 48)
+        self.assertEqual(len(overlay.segments(view(boxes=[("selected", scene.box("Cube"))],
+                                                   outline="off"))), 1)
+        out = overlay.segments(view(boxes=[("selected", scene.box("Cube"))], outline="box"))
         color, coords, depth = out[1]
         self.assertEqual(color, overlay.COLORS["selected"])
         self.assertTrue(depth)

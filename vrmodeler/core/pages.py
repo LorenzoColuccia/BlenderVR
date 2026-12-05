@@ -1,4 +1,4 @@
-from . import imagepage, modpage
+from . import imagepage, modpage, settingspage
 from .panel import ROW, cell, radius_unit
 from .toolstate import BRUSH
 
@@ -17,7 +17,7 @@ PRIMITIVES = (("cube", "Cube"), ("uv_sphere", "UV Sphere"), ("ico_sphere", "Ico 
               ("cylinder", "Cylinder"), ("cone", "Cone"), ("torus", "Torus"), ("plane", "Plane"),
               ("monkey", "Monkey"))
 OBJECT_OPS = (("shade_smooth", "Shade Smooth"), ("shade_flat", "Shade Flat"),
-              ("duplicate", "Duplicate"), ("apply_scale", "Apply Scale"))
+              ("duplicate", "Duplicate"), ("apply_scale", "Apply Scale"), ("delete", "Delete"))
 AXES = "XYZ"
 MODE_NAMES = {"OBJECT": "Object Mode", "SCULPT": "Sculpt Mode", "EDIT": "Edit Mode"}
 
@@ -102,7 +102,8 @@ def object_page(rows, state):
 
 
 PAGES = {"Brushes": brushes_page, "Mesh": mesh_page, "Object": object_page,
-         "Modifiers": modpage.rows, "Images": imagepage.rows}
+         "Modifiers": modpage.rows, "Images": imagepage.rows,
+         "Settings": settingspage.rows}
 
 
 def page(rows, state):

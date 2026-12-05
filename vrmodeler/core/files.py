@@ -4,6 +4,7 @@ import string
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff", ".tga", ".exr",
                     ".hdr")
 PAGE = 12
+SORTS = ("name", "newest")
 MAX_ENTRIES = 5000
 PATH_CHARS = 44
 NAMED = (("Desktop", "Desktop"), ("Pictures", "Pictures"), ("Downloads", "Downloads"),
@@ -49,18 +50,31 @@ def scan(folder):
             except OSError:
                 continue
             if directory:
-                folders.append(("folder", name, entry.path))
+                folders.append(("folder", name, entry.path, 0.0))
             elif is_image(name):
-                images.append(("image", name, entry.path))
+                try:
+                    stamp = entry.stat().st_mtime
+                except OSError:
+                    stamp = 0.0
+                images.append(("image", name, entry.path, stamp))
             if len(folders) + len(images) >= MAX_ENTRIES:
                 break
-    key = lambda item: item[1].casefold()
-    return sorted(folders, key=key) + sorted(images, key=key)
+    return folders + images
+
+
+def order(entries, sort):
+    by_name = lambda item: item[1].casefold()
+    folders = sorted((e for e in entries if e[0] == "folder"), key=by_name)
+    images = sorted((e for e in entries if e[0] == "image"), key=by_name)
+    if sort == "newest":
+        return sorted(images, key=lambda item: -item[3]) + folders
+    return folders + images
 
 
 class Browser:
-    def __init__(self, start, home=None, places=None):
+    def __init__(self, start, home=None, places=None, sort="name"):
         self.home = home or os.path.expanduser("~")
+        self.sort = sort if sort in SORTS else "name"
         self.folder = start if start and os.path.isdir(start) else self.home
         self.page = 0
         self.entries = None
@@ -70,7 +84,7 @@ class Browser:
     def listing(self):
         if self.entries is None:
             try:
-                self.entries = scan(self.folder)
+                self.entries = order(scan(self.folder), self.sort)
                 self.error = None
             except OSError as error:
                 self.entries = []
@@ -94,6 +108,13 @@ class Browser:
         if parent != self.folder:
             self.open(parent)
 
+    def set_sort(self, sort):
+        if sort in SORTS and sort != self.sort:
+            self.sort = sort
+            self.page = 0
+            if self.entries is not None:
+                self.entries = order(self.entries, sort)
+
     def pages(self):
         return max(1, (len(self.listing()) + PAGE - 1) // PAGE)
 
@@ -107,5 +128,6 @@ class Browser:
     def view(self):
         visible = self.visible()
         return {"folder": short(self.folder), "entries": visible, "page": self.page,
+                "sort": self.sort,
                 "pages": self.pages(), "places": self.place_list(), "error": self.error,
                 "can_up": (os.path.dirname(self.folder.rstrip("\\/")) or self.folder) != self.folder}

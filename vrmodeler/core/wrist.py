@@ -30,3 +30,47 @@ def anchored(grip, height, scale):
     out = mathx.mul(mathx.q_rotate(rot, (0.0, 0.0, 1.0)), PANEL_OUT * scale)
     up = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), height * 0.5 * scale)
     return (mathx.add(grip[0], mathx.add(out, up)), rot, scale)
+
+
+BADGE_LIFT = 0.06
+BALL_RADIUS = 0.05
+
+
+def badge_pose(anchor, head, scale):
+    rot = billboard(anchor, head)
+    lift = mathx.mul(mathx.q_rotate(rot, (0.0, 1.0, 0.0)), BADGE_LIFT * scale)
+    return (mathx.add(anchor, lift), rot, scale)
+BALL_REACH = 3.0
+
+
+def points_at(aim, center, scale):
+    direction = mathx.pose_forward(aim)
+    along = mathx.dot(mathx.sub(center, aim[0]), direction)
+    if along <= 0.0 or along > BALL_REACH * scale:
+        return False
+    closest = mathx.add(aim[0], mathx.mul(direction, along))
+    return mathx.distance(closest, center) <= BALL_RADIUS * scale
+
+
+class BallToggle:
+    def __init__(self):
+        self.on = False
+        self.at = None
+
+    def update(self, hand, pointer, blocked, scale):
+        was = self.on
+        self.on = (hand.active and pointer.active and not blocked
+                   and points_at(pointer.aim, hand.grip[0], scale))
+        self.at = (hand.grip[0], BALL_RADIUS * scale) if self.on else None
+        return self.on and not was
+
+    def take(self, events, side):
+        if not self.on:
+            return events, False
+        rest, pressed = [], False
+        for event in events:
+            if event.hand == side and event.button == "trigger":
+                pressed = pressed or event.pressed
+                continue
+            rest.append(event)
+        return rest, pressed

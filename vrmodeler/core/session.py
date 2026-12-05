@@ -4,9 +4,10 @@ import traceback
 from .commands import Commands, register_builtin
 from .edit import EditTool
 from .grab import GrabTool
-from .history import UndoWatch
 from .inputs import Buttons, Frame
 from .blade import BladeTool
+from .calibrate import Calibration
+from . import shortcuts
 from .menu import MENU_HAND, POINTER_HAND, MenuTool
 from .toolstate import ToolState
 from .navtool import NavigationTool
@@ -30,8 +31,9 @@ class Session:
         self.undo_log = UndoLog()
         self.commands.undo_listeners.append(lambda label: self.undo_log.push("step", 1))
         self.buttons = Buttons()
+        self.calibration = Calibration()
+        self.prefs = shortcuts.Preferences(scene.load_preferences(), scene.save_preferences)
         self.grab = GrabTool(scene, self.commands, haptics, log=self.undo_log)
-        self.undo_watch = UndoWatch(self.grab)
         self.settings = {**DEFAULT_SETTINGS, **(settings or {})}
         self.navigation = NavigationTool(navigator, haptics,
                                          boost=self.settings["grab_boost"],
@@ -46,8 +48,12 @@ class Session:
         self.stats = FrameStats()
         self.menu = MenuTool(scene, self.sculpt, self.undo_log, haptics, fps=self.stats.fps,
                              tools=self.tool_state)
-        self.tools = [self.undo_watch, self.menu, self.blade, self.sculpt, self.edit,
-                      self.grab, self.navigation]
+        self.shortcuts = shortcuts.ShortcutTool(
+            self.prefs, lambda action, hand: shortcuts.execute(self, action, hand), self.grab.drop)
+        self.menu.shortcuts = self.shortcuts
+        self.menu.show_status = self.prefs.status
+        self.tools = [self.shortcuts, self.menu, self.blade, self.sculpt,
+                      self.edit, self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -59,6 +65,8 @@ class Session:
     def step(self, frame):
         start = self.clock()
         self.tool_state.sync(self.scene.current_mode())
+        raw = frame
+        frame = self.calibration.apply(raw, self.buttons.is_down)
         events = self.buttons.update(frame)
         for tool in self.tools:
             events = tool.update(frame, events)
@@ -67,7 +75,7 @@ class Session:
         self.stats.add(frame.t, work)
         self.errors_in_a_row = 0
         if self.recorder is not None:
-            self.recorder.frame(frame, work)
+            self.recorder.frame(raw, work)
         return events
 
     def history(self, kind):
@@ -110,6 +118,7 @@ class Session:
             data["blades"] = [b for b in data["blades"] if b["side"] not in hidden]
             data["edit_hover"] = [h for h in data["edit_hover"] if h["side"] not in hidden]
         data["boxes"] = self.boxes(data)
+        data["outline"] = self.prefs.outline
         data["stats"] = self.stats.summary()
         data["errors"] = self.errors
         data["last_error"] = self.last_error

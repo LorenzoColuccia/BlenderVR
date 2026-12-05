@@ -166,3 +166,7 @@ def hand_at(loc, rot=mathx.IDENTITY_Q, squeeze=0.0, trigger=0.0, aim=None, stick
 
 def frame(t, right=None, left=None):
     return Frame(t=t, right=right or Hand(), left=left or Hand())
+
+
+def open_menu(test):
+    test.session.menu.pinned = True

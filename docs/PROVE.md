@@ -1,15 +1,21 @@
-# Cosa provare (0.7.0)
+# Cosa provare (0.8.2)
 
-Prima: salva il file. Per ogni punto: funziona / non funziona / cosa hai visto. Le prove della 0.6.0 restano valide (pannello, modificatori, Edit Mode): se non le hai ancora fatte, fai anche quelle (sono nella pull request #5).
+Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto.
 
-## Immagini
-1. Menu sul polso > scheda "Images": vedi la tua cartella Pictures (o la Home), con i luoghi (Home, Desktop, Pictures, Downloads, Documents, OneDrive, dischi) e la freccia per salire?
-2. Entra in una cartella con delle immagini: compaiono le anteprime? Quanto ci mettono la prima volta? E la seconda volta che apri la stessa cartella?
-3. Mentre le anteprime si caricano, il visore scatta o resta fluido?
-4. Pagine: con piu' di 12 elementi, le frecce in basso cambiano pagina?
-5. Tocca un'immagine: compare davanti a te, girata verso di te, con i colori giusti? Sul PC c'e' come immagine di riferimento?
-6. Prendila con il grip: la sposti e la ruoti? Con due mani la scali? Con il grilletto la selezioni?
-7. In scultura (o Edit Mode): puoi prendere l'immagine con il grip vicino a lei, senza toccare l'oggetto che scolpisci?
-8. In modalita' oggetto, A dopo aver aggiunto un'immagine la toglie?
-9. Un'immagine PNG con trasparenza: le parti trasparenti si vedono trasparenti nel visore?
-10. Un disco (C:, D:) e una cartella senza permessi: cosa succede?
+## Correzioni
+1. Ridimensionare con due mani: prendi un oggetto con il grip destro, poi stringi anche il sinistro e allarga le mani. Ripeti 4-5 volte, anche iniziando con la sinistra. Funziona ogni volta?
+2. Il grip sinistro in generale (prendere oggetti, muovere il mondo): risponde subito e si rilascia quando apri la mano?
+3. Menu: non compare mai da solo. Y sinistro lo apre e lo chiude, nella stessa posizione della 0.7?
+4. Punta con il controller destro la pallina nella mano sinistra: compare un cerchio e senti una vibrazione? Premi il grilletto: il menu si apre? Si chiude con la X in alto a destra, con Y, o puntando di nuovo la pallina (di lato, se il pannello e' in mezzo)?
+5. Delete: seleziona un oggetto (o un'immagine) e premi Delete nella scheda Object: sparisce? A lo rimette?
+6. Contorno degli oggetti vicino alla mano: ora solo gli angoli. Prova Settings > Object outline: Corners / Box / Off. Quale preferisci?
+
+## Tasti (scheda Settings)
+7. Tocca l'azione accanto a "Right stick" e scegli "Delete": il click della levetta destra ora cancella l'oggetto selezionato?
+8. "Assign by pressing a button": scegli "Edit Mode", poi premi X: X ora porta in Edit Mode?
+9. Assegna Undo a un altro tasto (per esempio X): annulla davvero?
+10. Chiudi e riapri la sessione VR (o Blender): le scelte sono rimaste? "Reset" rimette quelle iniziali (A/X annulla, B ripeti, levette = vista iniziale)? Y sinistro non e' nella lista (e' sempre il menu).
+11. Quali tasti del Frame fanno cosa? Dimmi quali tasti fisici corrispondono a "Right A", "Right B", "Left X" e al menu (Y sinistro) (per esempio croce direzionale, bumper): serve per i prossimi passi.
+
+## Ordine delle immagini (0.8.1)
+12. Scheda Images, "Newest": la prima immagine e' l'ultima che hai salvato? "A-Z" rimette l'ordine per nome con le cartelle in alto? Riaprendo la sessione resta l'ordine scelto?
