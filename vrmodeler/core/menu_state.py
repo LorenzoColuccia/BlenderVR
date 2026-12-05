@@ -2,8 +2,10 @@ from . import pages, settings_actions
 from .toolstate import MODE_TABS
 
 
-def build(menu):
+def build(menu, detail=True):
     state = dict(menu.scene.panel_state())
+    if detail and state.get("voxel") is not None:
+        state["voxel_faces"] = menu.scene.voxel_faces(state["voxel"])
     mode = menu.tools.sync(state.get("mode"))
     tools = menu.tools
     state.update(mode=mode, radius=menu.sculpt.radius, fps=menu.fps(), tool=tools.tool,

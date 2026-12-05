@@ -45,7 +45,8 @@ class Session:
                                          scale_world=self.settings["scale_world"])
         note = recorder.note if recorder is not None else None
         self.tool_state = ToolState()
-        self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state)
+        self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,
+                                 busy=lambda side: self.menu.covers(side))
         self.blade = BladeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.edit = EditTool(scene, self.undo_log, self.tool_state, haptics)
         self.stats = FrameStats()
@@ -130,7 +131,7 @@ class Session:
         data["edit_target"] = self.scene.edit_target()
         data.update(self.menu.view())
         if data["panel"] is not None:
-            hidden = {MENU_HAND, POINTER_HAND} if data["panel"]["pointer"] else {MENU_HAND}
+            hidden = {side for side in (MENU_HAND, POINTER_HAND) if self.menu.covers(side)}
             data["brushes"] = [b for b in data["brushes"] if b["side"] not in hidden]
             data["blades"] = [b for b in data["blades"] if b["side"] not in hidden]
             data["edit_hover"] = [h for h in data["edit_hover"] if h["side"] not in hidden]

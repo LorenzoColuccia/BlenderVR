@@ -45,6 +45,7 @@ class BlenderScene(ModelingScene, ImageScene):
         target = mask_ops.sculpt_object()
         if target is not None:
             state["voxel"] = mask_ops.voxel_size(target)
+            state["voxel_grid"] = mask_ops.voxel_grid(target)
         return state
 
     def set_brush(self, name):
@@ -77,6 +78,7 @@ class BlenderScene(ModelingScene, ImageScene):
 
     def close(self):
         self.bridge.close()
+        mask_ops.forget()
 
     def get_pose(self, name):
         loc, rot, _ = bpy.data.objects[name].matrix_world.decompose()

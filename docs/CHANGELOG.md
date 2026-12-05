@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.12.0
+Puntamento della scultura che vede subito le sporgenze, voxel del Remesh che si capiscono e si vedono, colori dei tre pulsanti di modalita'.
+
+- Puntamento: se in scultura facevi crescere una sporgenza, il bordo del pennello (e il punto da cui parte il tratto) non la colpiva finche' non facevi un Remesh. Causa (letta nel sorgente di Blender e ricostruita con prove senza visore, non ancora vista nel visore): mentre scolpisci Blender scrive le posizioni nuove nella mesh dell'oggetto ma non rifa' la copia "valutata" che usa il raggio `ray_cast` che usavamo; un Remesh la rifa'. Ora il puntamento non usa piu' quella copia: tiene un indice proprio dei triangoli (`aim_tree.py`), costruito sulla mesh dell'oggetto e aggiornato a fine tratto (e comunque ogni 5 secondi, per le modifiche fatte senza passare dal pennello).
+- Prestazioni del nuovo puntamento (ico-sfera da 163.842 vertici, Blender 5.2.5 come modulo, senza visore): costruzione 55 ms (solo quando cambia la topologia, per esempio dopo un Remesh), aggiornamento a fine tratto 12 ms, 0,6 ms per raggio; a 10.242 vertici 3,3 ms, 0,7 ms e 0,4 ms. Stessi colpi e stessa normale del raggio di Blender su 300 raggi casuali (differenza massima 0,7 micron).
+- Gli oggetti con modificatori attivi nella vista, con chiavi di forma o con piu' di 1.000.000 di vertici restano sul metodo di prima, che puo' ancora vedere la mesh in ritardo.
+- Voxel del Remesh: l'etichetta e' ora "Voxel 5.0 mm  ~48k faces": la misura e' in millimetri sotto il centimetro (prima mezzo millimetro era "0.05 cm") e c'e' il numero di facce che il Remesh fara'. La stima e' corretta: prima contava l'area divisa per il voxel al quadrato, fino a 1,6 volte meno facce del vero su forme curve; ora e' entro il 4% su sfera, scimmia, toro e cubo (confronto con il Remesh vero di Blender). Lo stesso numero decide il rifiuto sopra i 2 milioni di facce.
+- Reticolo dei voxel: mentre punti il cursore Voxel o lo trascini compare nella scena un reticolo di 5x5x5 celle grandi come i voxel veri, con una cella in giallo, attaccato all'ultimo punto che hai scolpito (al centro dell'oggetto se non hai ancora scolpito) e orientato come gli assi dell'oggetto (segue rotazione e scala). Cambia mentre muovi il cursore. E' un metro di misura: i vertici del Remesh non cadono sulle sue linee.
+- Le lunghezze del pannello (voxel in mm e cm, raggio in cm) presuppongono che 1 unita' di Blender sia 1 metro, cioe' la scala delle unita' 1,0 predefinita: non la leggo dalla scena. Se la tua e' diversa dimmelo.
+- Pannello: i tre pulsanti di modalita' hanno ognuno il suo colore: Object arancione, Sculpt blu, Edit verde. Acceso, pieno e luminoso; spento, lo stesso colore scuro. Non ho toccato altro nel pannello e la sua posizione e' rimasta com'era (la regoli tu da Settings).
+
 ## 0.11.0
 Bordo del pennello sulla mesh e pannello con una sezione a parte.
 

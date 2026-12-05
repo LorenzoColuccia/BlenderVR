@@ -40,6 +40,10 @@ class ModelingScene:
     def set_voxel(self, world):
         mask_ops.set_voxel(world)
 
+    def voxel_faces(self, world):
+        target = mask_ops.sculpt_object()
+        return None if target is None else mask_ops.estimate(target, world)
+
     def current_mode(self):
         obj = bpy.context.view_layer.objects.active
         return obj.mode if obj is not None else "OBJECT"

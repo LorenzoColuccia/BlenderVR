@@ -7,6 +7,10 @@ STYLE = {"button": "wcol_regular", "toggle": "wcol_toggle", "slider": "wcol_nums
 GLYPH_TINT = {"wrench": (0.36, 0.6, 1.0, 1.0), "object": (0.95, 0.58, 0.22, 1.0),
               "mesh": (0.35, 0.85, 0.6, 1.0), "mask": (0.75, 0.75, 0.8, 1.0),
               "picture": (0.85, 0.45, 0.45, 1.0), "gear": (0.8, 0.8, 0.8, 1.0)}
+MODE_COLORS = {"mode:OBJECT": (0.95, 0.58, 0.22), "mode:SCULPT": (0.36, 0.6, 1.0),
+               "mode:EDIT": (0.35, 0.85, 0.6)}
+MODE_ACTIVE = 0.7
+MODE_IDLE = 0.38
 CORNER_STEPS = 4
 HOVER_LIFT = 0.06
 DISABLED_FADE = 0.45
@@ -46,6 +50,11 @@ def embossed(item):
     return item.kind != "glyph" or item.key.startswith("smode:")
 
 
+def mode_inner(item):
+    scale = MODE_ACTIVE if item.on else MODE_IDLE
+    return tuple(c * scale for c in MODE_COLORS[item.key]) + (1.0,)
+
+
 def widget(item, hover, palette):
     if item.kind in ("label", "heading"):
         return [], None
@@ -54,6 +63,8 @@ def widget(item, hover, palette):
     radius = style["roundness"] * height * 0.5
     if item.kind == "panelhead":
         inner = palette["regions"]["panelhead"]
+    elif item.kind == "mode" and item.key in MODE_COLORS:
+        inner = mode_inner(item)
     elif item.on and item.kind != "slider" and embossed(item):
         inner = style["inner_sel"]
     else:

@@ -7,7 +7,7 @@ from gpu_extras.batch import batch_for_shader
 
 from ..core import overlay
 from ..core.blade import plane as cut_plane
-from . import surface_shader
+from . import meshdata, surface_shader
 
 MASK_NAME = ".sculpt_mask"
 MIN_REBUILD = 0.25
@@ -58,16 +58,8 @@ def read_mask(obj):
 
 
 def mesh_arrays(obj, triangles=None):
-    mesh = obj.data
-    positions = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
-    mesh.vertices.foreach_get("co", positions)
-    mask = read_mask(obj)
-    if triangles is None:
-        mesh.calc_loop_triangles()
-        triangles = np.empty(len(mesh.loop_triangles) * 3, dtype=np.int32)
-        mesh.loop_triangles.foreach_get("vertices", triangles)
-        triangles = triangles.reshape(-1, 3)
-    return positions.reshape(-1, 3), mask, triangles
+    positions, triangles = meshdata.geometry(obj, triangles)
+    return positions, read_mask(obj), triangles
 
 
 def rebuild(obj, cache, now):

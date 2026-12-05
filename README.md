@@ -61,6 +61,11 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
+### Puntamento, voxel e colori (0.12.0)
+- In scultura il puntamento vede subito le sporgenze che fai crescere (prima serviva un Remesh): ha un proprio indice dei triangoli, aggiornato a fine tratto.
+- Il cursore Voxel dice la misura in millimetri o centimetri e quante facce fara' il Remesh (es. "Voxel 5.0 mm  ~48k faces"). Punta o trascina il cursore: nella scena compare un reticolo di 5x5x5 celle grandi come i voxel, con una cella gialla, attaccato all'ultimo punto scolpito.
+- I pulsanti di modalita' hanno i loro colori: Object arancione, Sculpt blu, Edit verde.
+
 ### Sezione a parte: Images, Modifiers, Settings (0.11.0)
 - Nell'intestazione, accanto alla X e separate da Object, Sculpt, Edit, ci sono tre pulsanti: Images (immagine), Modifiers (chiave inglese), Settings (ingranaggio). Premi un'icona: la sua pagina prende tutto il posto dell'area di lavoro. Premila di nuovo, oppure premi una modalita', per tornare a lavorare.
 - Edit Mode: vertici, spigoli e facce sono nella riga sotto l'intestazione, con Extend, All, None, Invert.
@@ -96,7 +101,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.11.0.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.12.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

@@ -21,7 +21,7 @@ def badge(menu, frame):
     if menu.scene.sculpt_target() is None and menu.scene.edit_target() is None:
         return None
     pose = badge_pose(frame.hand(MENU_HAND).grip[0], frame.head, frame.scale())
-    return {"pose": pose, "text": pages.status(menu.state())}
+    return {"pose": pose, "text": pages.status(menu.state(False))}
 
 
 class MenuTool:
@@ -103,8 +103,8 @@ class MenuTool:
             self.files = Browser(self.scene.image_folder(), sort=sort)
         return self.files
 
-    def state(self):
-        return menu_state.build(self)
+    def state(self, detail=True):
+        return menu_state.build(self, detail)
 
     def place(self, frame):
         prefs = self.shortcuts.prefs if self.shortcuts is not None else None
@@ -174,10 +174,23 @@ class MenuTool:
         self.badge = None
         self.close()
 
+    def covers(self, side):
+        if self.pose is None:
+            return False
+        return side == MENU_HAND or (side == POINTER_HAND and self.pointer is not None)
+
+    def voxel_view(self):
+        grid = self.last_state.get("voxel_grid")
+        if grid is None or "voxel" not in (self.hover, self.drag):
+            return None
+        return {"center": self.sculpt.anchor or grid["center"], "origin": grid["origin"],
+                "cell": grid["cell"]}
+
     def view(self):
         if self.pose is None:
-            return {"panel": None, "badge": self.badge, "ball": self.ball.at}
-        return {"badge": None, "ball": self.ball.at, "panel": {"pose": self.pose, "height": self.height,
-                                         "items": self.items, "regions": self.regions,
-                                         "hover": self.hover, "pointer": self.pointer,
-                                         "drag": self.drag, "back": not self.front}}
+            return {"panel": None, "badge": self.badge, "ball": self.ball.at, "voxel": None}
+        return {"badge": None, "ball": self.ball.at, "voxel": self.voxel_view(),
+                "panel": {"pose": self.pose, "height": self.height,
+                          "items": self.items, "regions": self.regions,
+                          "hover": self.hover, "pointer": self.pointer,
+                          "drag": self.drag, "back": not self.front}}

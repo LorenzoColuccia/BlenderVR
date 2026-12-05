@@ -107,10 +107,20 @@ class FakeScene(FakeEditMixin):
         if self.edit_object is not None:
             state.update(self.edit_state())
         if self.sculpt_object is not None:
-            state.update(voxel=self.voxel, brush=self.brush["name"],
+            state.update(voxel=self.voxel, voxel_grid=self.voxel_grid(), brush=self.brush["name"],
                          strength=self.brush["strength"],
                          direction=self.brush["direction"], mirror=tuple(self.brush["mirror"]))
         return state
+
+    def voxel_faces(self, world):
+        self.faces_asked = getattr(self, "faces_asked", 0) + 1
+        return 1000.0 / (world * 100.0) ** 2
+
+    def voxel_grid(self):
+        size = self.voxel
+        center = self.objects.get(self.sculpt_object, {"pose": ((0.0, 0.0, 0.0),)})["pose"][0]
+        return {"cell": ((size, 0.0, 0.0), (0.0, size, 0.0), (0.0, 0.0, size)),
+                "origin": (0.0, 0.0, 0.0), "center": center}
 
     def brush_catalog(self):
         return self.catalog

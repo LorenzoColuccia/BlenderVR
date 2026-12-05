@@ -163,6 +163,25 @@ class ThemeTests(unittest.TestCase):
         self.assertTrue(np.allclose(edit_shapes.colors(np.array([True, False]), (1, 0, 0, 1),
                                                        (0, 0, 0, 1))[0], (1, 0, 0, 1)))
 
+    def test_each_work_mode_has_its_own_color_lit_when_it_is_the_current_one(self):
+        palette = theme.colors()
+        rect = (0.0, 0.0, 0.05, 0.024)
+        fills = {}
+        for key in widgets.MODE_COLORS:
+            for lit in (True, False):
+                shapes, _ = widgets.widget(Item(key, "Mode", rect, "mode", on=lit), None, palette)
+                fills[key, lit] = shapes[1][1]
+        self.assertEqual(len({fills[key, True] for key in widgets.MODE_COLORS}), 3)
+        self.assertEqual(len({fills[key, False] for key in widgets.MODE_COLORS}), 3)
+        for key in widgets.MODE_COLORS:
+            self.assertTrue(all(a > b for a, b in zip(fills[key, True][:3], fills[key, False][:3])))
+            self.assertNotEqual(fills[key, False], palette["widgets"]["wcol_radio"]["inner"])
+        shapes, _ = widgets.widget(Item("mode:EDIT", "Edit", rect, "mode", on=False), "mode:EDIT",
+                                   palette)
+        self.assertGreater(shapes[1][1][0], fills["mode:EDIT", False][0])
+        other = Item("mode:SCULPT", "Sculpt", rect, "mode", on=True, enabled=False)
+        self.assertLess(widgets.widget(other, None, palette)[0][1][1][3], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-from . import imagepage, modpage, settingspage
+from . import imagepage, modpage, settingspage, voxel
 from .sculpt_actions import voxel_unit
 from .panel import ROW, cell, glyph, radius_unit
 from .toolstate import BRUSH
@@ -55,10 +55,10 @@ def sculpt_settings(rows, state):
                        "slider", value=strength or 0.0, enabled=strength is not None)])
     else:
         rows.row([cell("hint", dict(SCULPT_TOOLS)[tool] + ": aim and pull the trigger", "label")])
-    voxel = state.get("voxel")
-    if voxel is not None:
-        rows.row([cell("voxel", f"Voxel {voxel * 100.0:.2f} cm", "slider", value=voxel_unit(voxel),
-                       weight=2.5),
+    size = state.get("voxel")
+    if size is not None:
+        text = voxel.label(size, state.get("voxel_faces"))
+        rows.row([cell("voxel", text, "slider", value=voxel_unit(size), weight=2.5),
                   cell("remesh", "Remesh", weight=1.5)])
         if state.get("note"):
             rows.row([cell("note", state["note"], "label")])

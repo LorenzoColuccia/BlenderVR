@@ -1,8 +1,9 @@
 import unittest
+from unittest import mock
 
 import bl
 from bl import bpy
-from vrmodeler.blender import runtime
+from vrmodeler.blender import runtime, sculpt_bridge
 from vrmodeler.blender.scene import BlenderScene
 from vrmodeler.blender.sculpt_bridge import UNDO_STEPS
 from vrmodeler.blender.sources import SimSource
@@ -34,6 +35,51 @@ class SculptBridgeTests(unittest.TestCase):
         self.assertAlmostEqual(distance, 2.5, places=5)
         self.assertAlmostEqual(normal[1], -1.0, places=5)
         self.assertIsNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, -1.0, 0.0)))
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    def grow_front(self):
+        for vertex in self.cube.data.vertices:
+            if vertex.co.y < 0.0:
+                vertex.co.y = -1.5
+
+    def test_hit_finds_a_protrusion_when_the_evaluated_mesh_is_stale(self):
+        bpy.ops.object.mode_set(mode="SCULPT")
+        scene = BlenderScene()
+        stale = mock.Mock(return_value=None)
+        with mock.patch.object(sculpt_bridge, "evaluated_cast", stale):
+            self.assertAlmostEqual(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))[0], 2.5,
+                                   places=5)
+            self.grow_front()
+            scene.sculpt_dab([(0.0, 1.5, 0.0)], 1.0, 0.05, (0.0, 0.0, 0.0))
+            distance, normal = scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+        self.assertAlmostEqual(distance, 1.5, places=5)
+        self.assertAlmostEqual(normal[1], -1.0, places=5)
+        stale.assert_not_called()
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    def test_the_aim_follows_the_mesh_only_when_the_stroke_is_over(self):
+        bpy.ops.object.mode_set(mode="SCULPT")
+        scene = BlenderScene()
+        scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+        scene.sculpt_begin()
+        self.grow_front()
+        scene.sculpt_dab([(0.0, 1.5, 0.0)], 1.0, 0.05, (0.0, 0.0, 0.0))
+        self.assertAlmostEqual(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))[0], 2.5,
+                               places=5)
+        scene.sculpt_end()
+        self.assertAlmostEqual(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))[0], 1.5,
+                               places=5)
+        scene.close()
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    def test_objects_with_viewport_modifiers_keep_using_the_evaluated_mesh(self):
+        self.cube.modifiers.new("Smooth", "SUBSURF")
+        bpy.ops.object.mode_set(mode="SCULPT")
+        scene = BlenderScene()
+        with mock.patch.object(sculpt_bridge, "evaluated_cast",
+                               wraps=sculpt_bridge.evaluated_cast) as cast:
+            self.assertIsNotNone(scene.sculpt_hit((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)))
+        cast.assert_called_once()
         bpy.ops.object.mode_set(mode="OBJECT")
 
     def test_scene_reports_the_undo_capacity_blender_has_now(self):

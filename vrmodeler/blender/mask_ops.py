@@ -1,7 +1,9 @@
-import bpy
-import numpy as np
+import time
 
-from . import surface
+import bpy
+from mathutils import Vector
+
+from . import meshdata, surface
 
 OPS = {
     "clear": ("paint", "mask_flood_fill", {"mode": "VALUE", "value": 0.0}),
@@ -17,6 +19,8 @@ OPS = {
     "slice": ("sculpt", "paint_mask_slice", {}),
 }
 MAX_FACES = 2_000_000
+MEASURE_PAUSE = 1.0
+MEASURE = {"key": None, "value": 0.0, "triangles": None, "time": 0.0}
 
 
 def sculpt_object():
@@ -64,11 +68,39 @@ def set_voxel(world):
         obj.data.remesh_voxel_size = max(1e-5, float(world) / scale_of(obj))
 
 
-def estimate(obj, world_voxel):
+def surface_measure(obj):
     mesh = obj.data
-    areas = np.empty(len(mesh.polygons), dtype=np.float32)
-    mesh.polygons.foreach_get("area", areas)
-    return float(areas.sum()) * scale_of(obj) ** 2 / max(world_voxel, 1e-9) ** 2
+    shape = (obj.name, len(mesh.vertices), len(mesh.polygons))
+    key = shape + (surface.STATE["version"],)
+    if MEASURE["key"] == key:
+        return MEASURE["value"]
+    now = time.monotonic()
+    same = MEASURE["key"] is not None and MEASURE["key"][:3] == shape
+    if same and now - MEASURE["time"] < MEASURE_PAUSE:
+        return MEASURE["value"]
+    positions, triangles = meshdata.geometry(obj, MEASURE["triangles"] if same else None)
+    MEASURE.update(key=key, value=meshdata.projected_area(positions, triangles),
+                   triangles=triangles, time=now)
+    return MEASURE["value"]
+
+
+def forget():
+    MEASURE.update(key=None, triangles=None, value=0.0)
+
+
+def estimate(obj, world_voxel):
+    return surface_measure(obj) * scale_of(obj) ** 2 / max(world_voxel, 1e-9) ** 2
+
+
+def voxel_grid(obj):
+    matrix = obj.matrix_world
+    rotation = matrix.to_3x3()
+    cell = obj.data.remesh_voxel_size
+    edges = tuple(tuple(rotation @ Vector(axis) * cell)
+                  for axis in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+    corners = [matrix @ Vector(corner) for corner in obj.bound_box]
+    center = sum(corners, Vector()) / len(corners)
+    return {"cell": edges, "origin": tuple(matrix.translation), "center": tuple(center)}
 
 
 def voxel_remesh():

@@ -58,6 +58,28 @@ class SculptToolTests(unittest.TestCase):
         self.step(5, pen(0.0))
         self.assertTrue(mathx.distance(self.session.view()["brushes"][0]["center"], (0.0, 0.0, -4.0)) < 1e-9)
 
+    def test_the_anchor_is_the_last_surface_point_aimed_at_and_survives_a_miss(self):
+        self.assertIsNone(self.session.sculpt.anchor)
+        self.step(0, pen(0.3))
+        self.assertTrue(mathx.distance(self.session.sculpt.anchor, (0.3, 0.0, 0.5)) < 1e-9)
+        self.scene.hit_distance = None
+        self.step(1, pen(0.6))
+        self.assertTrue(mathx.distance(self.session.sculpt.anchor, (0.3, 0.0, 0.5)) < 1e-9)
+
+    def test_the_anchor_follows_the_stroke_and_ignores_a_hand_busy_with_the_panel(self):
+        self.step(0, pen(0.0))
+        self.step(1, pen(0.0, trigger=0.8))
+        self.scene.hit_distance = 5.0
+        spacing = sculpt.SPACING * self.session.sculpt.radius
+        self.step(2, pen(spacing * 2.0, trigger=0.8))
+        self.assertTrue(mathx.distance(self.session.sculpt.anchor,
+                                       (spacing * 2.0, 0.0, 0.5)) < 1e-9)
+        self.step(3, pen(spacing * 2.0))
+        kept = self.session.sculpt.anchor
+        self.session.sculpt.busy = lambda side: True
+        self.step(4, pen(0.9))
+        self.assertEqual(self.session.sculpt.anchor, kept)
+
     def test_direction_brush_gets_previous_point(self):
         self.scene.brush_kind = "CLAY_STRIPS"
         spacing = sculpt.SPACING * self.session.sculpt.radius
