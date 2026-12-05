@@ -11,7 +11,7 @@ AA2. Prova Inflate/Deflate, Clay Strips, Crease Sharp e Layer: verde quando aggi
 AA3. Con Smooth, Grab, Pinch/Magnify e un pennello Mask l'anello e' bianco (azzurro tenendo Invert)? O ti aspettavi un colore anche per quelli?
 AA4. Al centro dell'anello c'e' un alone morbido dello stesso colore? Con forza alta (1,0) e' luminoso e con forza bassa (0,1) quasi spento? Si vede bene sulla mesh senza coprire cio' che scolpisci? E' troppo forte o troppo debole?
 AA5. Durante il tratto (grilletto premuto) l'anello diventa piu' vivo ma resta verde o rosso come prima del tratto? Non diventa piu' rosso quando scolpisci aggiungendo?
-AA6. IMPORTANTE: l'anello si vede ancora? Il suo disegno e' in un programma grafico nuovo che non ho potuto compilare qui. Se l'anello non compare piu', o compare tutto di un colore pieno o a macchie, dimmelo. Se manca solo l'anello (maschera e piano di taglio si vedono) e' quel programma.
+AA6. L'anello si vede nel visore (verde o rosso, non tutto di un colore pieno o a macchie)? Il programma grafico nuovo si compila e disegna sul programma grafico software di Mesa (le immagini sono giuste), ma non e' stato provato sulla GPU del PC ne' con Vulkan: se l'anello manca del tutto mentre maschera e piano di taglio si vedono, e' quel programma.
 AA7. Con la maschera visibile e con il piano di taglio armato: anello, maschera e piano si vedono insieme senza sparire a vicenda? Con la simmetria acceso: i due anelli (se ci sono) hanno lo stesso colore?
 
 I1. Pagina Brushes: sotto Remesh c'e' la scheda "Dyntopo (experimental)" con Dynamic topology, Constant, Brush, uno slider e un testo? Sta nel pannello con le altre tre schede (Colore, Remesh, Multires)?

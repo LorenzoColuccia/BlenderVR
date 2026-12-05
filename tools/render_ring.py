@@ -23,6 +23,16 @@ CASES = {
     "active": {"center": (0.0, -0.27, 0.0), "radius": 0.12, "state": "active"},
     "wide": {"center": (0.1, -0.28, 0.05), "radius": 0.2, "state": "ready"},
     "small": {"center": (-0.12, -0.27, -0.08), "radius": 0.03, "state": "ready"},
+    "add": {"center": (0.0, -0.3, 0.0), "radius": 0.12, "state": "ready", "sign": "add",
+            "strength": 1.0},
+    "add_weak": {"center": (0.0, -0.3, 0.0), "radius": 0.12, "state": "ready", "sign": "add",
+                 "strength": 0.15},
+    "subtract": {"center": (0.0, -0.3, 0.0), "radius": 0.12, "state": "ready", "sign": "subtract",
+                 "strength": 0.6},
+    "subtract_active": {"center": (0.0, -0.27, 0.0), "radius": 0.12, "state": "active",
+                        "sign": "subtract", "strength": 1.0},
+    "add_wide": {"center": (0.1, -0.28, 0.05), "radius": 0.2, "state": "ready", "sign": "add",
+                 "strength": 0.5},
 }
 
 
@@ -71,7 +81,7 @@ def blade(state):
             "scale": 1.0}
 
 
-def render(obj, name, folder, brush, cut=None):
+def pixels(obj, brush, cut=None):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
     view = {"sculpt_target": obj.name, "blades": [blade(cut)] if cut else [],
             "brushes": [dict(brush, side="right", normal=(0.0, -1.0, 0.0))] if brush else []}
@@ -87,8 +97,12 @@ def render(obj, name, folder, brush, cut=None):
         buffer = fb.read_color(0, 0, WIDTH, HEIGHT, 4, 0, "UBYTE")
     offscreen.free()
     buffer.dimensions = WIDTH * HEIGHT * 4
+    return buffer
+
+
+def render(obj, name, folder, brush, cut=None):
     path = os.path.join(folder, f"ring_{name}.png")
-    write_png(path, WIDTH, HEIGHT, list(buffer))
+    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut)))
     return path
 
 
@@ -101,7 +115,7 @@ def main():
         print(render(obj, name, folder, brush))
     print(render(obj, "cut_ready", folder, None, "ready"))
     print(render(obj, "cut_armed", folder, CASES["ready"], "armed"))
-    print("failed:", surface.STATE["failed"] or "none")
+    print("failed:", surface.STATE["failed"] or "none", "| ring:", surface.RING["failed"] or "none")
 
 
 if __name__ == "__main__":
