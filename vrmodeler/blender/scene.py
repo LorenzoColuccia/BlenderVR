@@ -1,7 +1,7 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import icons, line_tools, mask_ops, panel_extras, shape_ops, steps, surface
+from . import brush_look, icons, line_tools, mask_ops, panel_extras, shape_ops, steps, surface
 from .brush_settings import BrushSettings
 from .index import INDEX
 from .scene_collections import CollectionScene
@@ -38,6 +38,9 @@ class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileSc
 
     def sculpt_brush(self):
         return self.bridge.brush_kind()
+
+    def brush_look(self):
+        return brush_look.look(self.settings)
 
     def brush_catalog(self):
         return icons.load()

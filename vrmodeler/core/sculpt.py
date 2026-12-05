@@ -191,8 +191,9 @@ class SculptTool:
     def view(self):
         if not self.tips:
             return {"brushes": [], "sculpt": None}
+        look = self.scene.brush_look()
         return {
-            "brushes": [self.brush_view(side, tip) for side, tip in self.tips.items()],
+            "brushes": [dict(self.brush_view(side, tip), **look) for side, tip in self.tips.items()],
             "sculpt": {"radius_cm": self.radius * 100.0, "strokes": self.stroke_count,
                        "dabs": self.total_dabs, "failed": self.total_failed},
         }
