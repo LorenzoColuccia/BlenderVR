@@ -6,6 +6,7 @@ from . import (
     mathx,
     metro_lines,
     mirror_planes,
+    mirror_rings,
     ring_spec,
     shape_lines,
 )
@@ -95,9 +96,11 @@ def tangent_axes(normal):
 
 
 def brush_rings(view):
-    return [{"center": brush["center"], "radius": brush["radius"], "state": brush["state"],
-             "color": ring_spec.color(brush)}
-            for brush in view.get("brushes", ()) if brush["state"] in ring_spec.STATES]
+    found = [{"center": brush["center"], "radius": brush["radius"], "state": brush["state"],
+              "color": ring_spec.color(brush)}
+             for brush in view.get("brushes", ()) if brush["state"] in ring_spec.STATES]
+    frame = view.get("mirror")
+    return found + mirror_rings.rings(found, frame) if frame else found
 
 
 def segments(view):

@@ -24,3 +24,7 @@ def glow(strength):
 
 def color(brush):
     return PALETTES[kind(brush)][brush["state"]] + (glow(brush.get("strength")),)
+
+
+def mirrored(rgba):
+    return tuple(rgba[:3]) + (-abs(rgba[3]),)

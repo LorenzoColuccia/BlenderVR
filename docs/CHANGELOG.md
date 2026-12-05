@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.35.0
+Terza delle sette cose chieste il 2026-12-05: vedere dove agisce il pennello sul lato specchiato.
+
+- Con la simmetria accesa (X, Y o Z dal pannello) l'anello del pennello compare **anche sul lato specchiato**: una copia per ogni combinazione di assi accesi (1 asse = 1 copia, 2 = 3, 3 = 7). Ha lo stesso colore (verde, rosso, bianco), lo stesso raggio e la stessa posizione rispetto al piano, riflessa; e' piu' tenue dell'originale (linea al 60%, alone al 50%), cosi' si capisce quale e' sotto la penna.
+- Non serve l'interruttore dei piani: i due sono indipendenti.
+- Il punto e' **riflesso rispetto all'origine e agli assi dell'oggetto** (gli stessi dei piani), non proiettato sulla superficie: l'anello e' la sfera del pennello che taglia la mesh, quindi se la mesh non e' simmetrica la copia si vede dove la sfera riflessa la taglia davvero (e l'alone al centro non c'e' se la superficie non passa li').
+- Una copia sul piano (a meno di 1 mm dall'originale) non si disegna.
+- Limiti per non pesare sul visore: al massimo **8 anelli** in tutto (gli originali hanno la precedenza), e le copie **solo sotto i 300.000 vertici** (ogni anello e' un passaggio sulla mesh: sopra quella soglia resta solo l'anello vero).
+- Sotto il cofano: `core/mirror_rings.py` (riflessione e copie), `ring_spec.mirrored` (la copia e' segnata con il segno meno nell'alfa del colore, dove viaggia la forza: il programma dell'anello lo legge e la fa piu' tenue; nessuna uniforme nuova), `Session.mirror_view` (calcola la simmetria una volta per immagine, solo se serve), `surface.draw` (limiti).
+- Non provato nel visore. Provato senza visore: nucleo (`test_mirror_rings.py`: 12: riflessione sui tre assi e con assi ruotati e origine spostata, due volte = punto di partenza, 1/3/7 posti, copia con stesso raggio, stato e tinta, niente copia sul piano, due assi e due mani, copie dopo gli originali, la simmetria nel `view` anche con l'interruttore dei piani spento) e con Blender 5.2.5 (`test_surface_ring.py`: +3: copie disegnate dopo l'originale con l'alfa segnato, mesh pesante solo l'originale, tetto di 8 anelli) e sullo schermo con il programma grafico software di Mesa (`test_ring_gpu.py`: +1: la copia compare dall'altra parte, l'originale no, ed e' piu' tenue; due immagini di `tools/render_ring.py` guardate). Non provato: il visore, la GPU e il Vulkan del PC, **e che Blender scolpisca davvero dove disegno la copia** (il tratto vero non gira in background).
+
 ## 0.34.0
 Seconda delle sette cose chieste il 2026-12-05: vedere i piani usati dalla simmetria.
 

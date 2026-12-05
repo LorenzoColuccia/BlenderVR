@@ -161,6 +161,9 @@ L'anello del pennello sulla mesh e' **verde** se il pennello aggiunge materiale 
 ### Piani della simmetria (0.34.0)
 In Settings > Display l'interruttore **Mirror planes (X red, Y green, Z blue)** mostra, sull'origine dell'oggetto in Sculpt Mode o in Edit Mode, i tre piani e i tre assi della simmetria nei colori degli assi del tema di Blender; con la simmetria accesa su un asse il suo piano e' piu' evidente. Non provato nel visore.
 
+### Il pennello sul lato specchiato (0.35.0)
+Con la simmetria accesa (X, Y, Z dal pannello) l'anello del pennello compare anche sul lato specchiato: una copia piu' tenue, dello stesso colore e raggio, per ogni combinazione di assi accesi. Al massimo 8 anelli, e le copie solo sotto 300.000 vertici. Non serve l'interruttore dei piani. Non provato nel visore.
+
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
 
