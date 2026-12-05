@@ -128,6 +128,16 @@ class RuntimeTests(unittest.TestCase):
         low, high = XrSource().navigator.limits()
         self.assertLess(low, high)
 
+    def test_stopping_gives_the_blender_base_pose_back(self):
+        settings = bpy.context.window_manager.xr_session_settings
+        settings.base_scale = 2.5
+        source = XrSource()
+        source.navigator.set_base((0.0, -0.8, 0.5), 0.0)
+        self.assertEqual(settings.base_scale, 1.0)
+        runtime.start(source, record=False)
+        runtime.stop()
+        self.assertEqual(settings.base_scale, 2.5)
+
     def test_unregister_clears_handlers(self):
         bl.unregister()
         self.assertEqual(draw.HANDLES, [])

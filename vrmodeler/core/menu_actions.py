@@ -12,6 +12,7 @@ from . import (
     metro_actions,
     modifier_actions,
     multires_actions,
+    origin_actions,
     sculpt_actions,
     settings_actions,
 )
@@ -81,6 +82,7 @@ HANDLERS.update(dyntopo_actions.HANDLERS)
 HANDLERS.update(deform_actions.HANDLERS)
 HANDLERS.update(file_actions.HANDLERS)
 HANDLERS.update(modifier_actions.HANDLERS)
+HANDLERS.update(origin_actions.HANDLERS)
 HANDLERS.update(image_actions.HANDLERS)
 HANDLERS.update(lens_actions.HANDLERS)
 HANDLERS.update(look_actions.HANDLERS)

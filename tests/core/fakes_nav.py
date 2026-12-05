@@ -8,6 +8,10 @@ class FakeNavigator:
         self.low_high = limits
         self.enabled = enabled
         self.sets = 0
+        self.bases = []
+
+    def set_base(self, location, angle):
+        self.bases.append((location, angle))
 
     def get(self):
         return self.sim if self.enabled else None
