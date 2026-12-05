@@ -26,6 +26,9 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
     def mirror_frame(self):
         return self.mirror
 
+    def axis_colors(self):
+        return None
+
     def brush_look(self):
         return dict(self.brush_ring)
 

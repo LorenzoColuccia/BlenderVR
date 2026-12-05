@@ -104,6 +104,10 @@ class NavigationTool:
             self.home = current
             if self.start is not None:
                 self.start.apply()
+        if self.start is not None and self.anchors:
+            self.start.stop()
+        elif self.start is not None:
+            self.start.update(frame)
         rest = self.handle(frame, events)
         current = self.navigator.get()
         delta = self.grab_delta(frame, current, dt)

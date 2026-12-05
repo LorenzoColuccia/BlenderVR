@@ -112,7 +112,7 @@ class NavigationToolTests(unittest.TestCase):
     def test_stick_click_resets(self):
         self.step(0, right=self.rig.hand((0, 0, 1), squeeze=1.0))
         self.step(1, right=self.rig.hand((2, 0, 1), squeeze=1.0))
-        self.step(2, right=self.rig.hand((2, 0, 1), squeeze=1.0, stick_click=1.0))
+        self.step(2, left=self.rig.hand((0, 0, 1), stick_click=1.0), right=self.rig.hand((2, 0, 1), squeeze=1.0))
         self.assertEqual(self.nav.sim, navigation.IDENTITY)
         self.assertEqual(self.session.navigation.anchors, {})
 

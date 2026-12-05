@@ -7,6 +7,7 @@ from .calibrate import Calibration
 from .commands import Commands, register_builtin
 from .deform_tool import DeformTool
 from .edit import EditTool
+from .gizmo_tool import GizmoTool
 from .grab import GrabTool
 from .inputs import POINTERS, Buttons, Frame
 from .knife_tool import KnifeTool
@@ -61,6 +62,7 @@ class Session:
         self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.place = PlaceTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.xform = XformTool(scene, self.commands, self.tool_state, haptics, note)
+        self.gizmo = GizmoTool(scene, self.commands, self.tool_state, haptics, note)
         self.knife = KnifeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.deform = DeformTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.metro = MetroTool(scene, self.tool_state, haptics, note)
@@ -75,8 +77,8 @@ class Session:
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
         self.tools = [self.shortcuts, self.quick, self.menu, self.blade, self.sculpt, self.shape,
-                      self.knife, self.deform, self.metro, self.edit, self.place, self.xform,
-                      self.grab, self.navigation]
+                      self.knife, self.deform, self.metro, self.edit, self.place, self.gizmo,
+                      self.xform, self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -105,7 +107,7 @@ class Session:
         return events
 
     def history(self, kind):
-        if self.grab.interrupt() or self.edit.interrupt() or self.xform.interrupt():
+        if self.grab.interrupt() or self.edit.interrupt() or self.xform.interrupt() or self.gizmo.interrupt():
             return ("none", None)
         return self.undo_log.plan(kind)
 
@@ -149,16 +151,9 @@ class Session:
 
     def view(self):
         data = self.grab.view()
-        data.update(self.navigation.view())
-        data.update(self.sculpt.view())
-        data.update(self.blade.view())
-        data.update(self.shape.view())
-        data.update(self.place.view())
-        data.update(self.xform.view())
-        data.update(self.knife.view())
-        data.update(self.deform.view())
-        data.update(self.metro.view())
-        data.update(self.edit.view())
+        for tool in (self.navigation, self.sculpt, self.blade, self.shape, self.place, self.xform,
+                     self.gizmo, self.knife, self.deform, self.metro, self.edit):
+            data.update(tool.view())
         data["sculpt_target"] = self.scene.sculpt_target()
         data["edit_target"] = self.scene.edit_target()
         data.update(self.menu.view())
