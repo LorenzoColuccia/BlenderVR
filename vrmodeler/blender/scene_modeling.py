@@ -1,6 +1,16 @@
 import bpy
 
-from . import edit_overlay, knife_ops, mask_ops, object_ops, paths, shape_ops, steps, surface
+from . import (
+    boolean_ops,
+    edit_overlay,
+    knife_ops,
+    mask_ops,
+    object_ops,
+    paths,
+    shape_ops,
+    steps,
+    surface,
+)
 from .edit_bridge import EditBridge, edit_object
 from .modifier_bridge import ModifierBridge
 
@@ -46,6 +56,11 @@ class ModelingScene:
 
     def shape_apply(self, shape, sign):
         result = shape_ops.apply(shape, sign)
+        changed()
+        return result
+
+    def boolean(self, operation):
+        result = boolean_ops.apply(operation)
         changed()
         return result
 

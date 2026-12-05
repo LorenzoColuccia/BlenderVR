@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.22.0
+Le booleane fra oggetti: nella pagina Object tre pulsanti, Bool + (unione), Bool - (sottrazione) e Intersect, che fanno la booleana dell'oggetto selezionato con un altro.
+
+- Nella pagina Object, sotto "Object", c'e' la card "Boolean" con Bool +, Bool - e Intersect. L'oggetto selezionato (attivo) e' quello che resta; l'altro e' un secondo oggetto selezionato oppure, se non ce n'e', quello piu' vicino (che si tocca o sta entro 10 cm, o un quarto della dimensione dell'oggetto se e' piu' grande). Con piu' oggetti selezionati si usano tutti, in ordine.
+- Mettili vicini, seleziona uno, premi Bool + per unirli in un solo oggetto, Bool - per scavare il secondo dal primo, Intersect per tenere solo la parte in comune. Il secondo oggetto sparisce (A annulla e lo riporta). L'oggetto tiene nome, collection, materiali e modificatori; la mesh e' quella calcolata dalla booleana (Manifold).
+- Bool - e Intersect vogliono che i due oggetti si tocchino (si sovrappongano i loro riquadri); Bool + funziona anche se sono solo vicini (diventano due parti nello stesso oggetto).
+- Sotto i pulsanti un testo dice cosa e' successo ("Bool -: Cube with Cube.001") o perche' non e' successo niente: nessun oggetto vicino, oggetti che non si sovrappongono, risultato vuoto, mesh non chiusa, con shape key o condivisa, troppo pesante, non in Object Mode.
+- In Settings le azioni per i tasti dei controller hanno due voci nuove, Bool + e Bool -, per assegnarle a un tasto (per esempio al Left Y).
+- Un solo passo di annulla (A e B destro).
+- Non provato nel visore: come si usa con la selezione fatta con i controller, quanto e' chiaro quale oggetto sceglie "il piu' vicino" (il pannello non lo mostra prima di premere: lo dice dopo), il tempo su mesh pesanti. Provato con Blender vero (senza visore): unione, sottrazione e intersezione di due cubi (volumi esatti), piu' oggetti, il piu' vicino contro il selezionato, i rifiuti, modificatori e nome della mesh (`tests/blender/test_boolean.py`); la pagina fuori schermo (`tools/render_panel.py`).
+
 ## 0.21.0
 Lo strumento Coltello: disegni una curva in aria, dalla curva parte un fascio luminoso perpendicolare e l'oggetto si divide in due pezzi.
 

@@ -1,3 +1,4 @@
+from .boolean_actions import OPERATIONS
 from .panel import ROW, TILE, cell, glyph
 
 EDIT_TOOLS = (("select", "Select"), ("move", "Move"), ("extrude", "Extrude Region"),
@@ -48,3 +49,13 @@ def object_page(rows, state):
     rows.card("Object")
     rows.grid([cell("obj:" + key, label, enabled=bool(state.get("can_edit")))
                for key, label in OBJECT_OPS], ROW, 2)
+    boolean_card(rows, state)
+
+
+def boolean_card(rows, state):
+    rows.card("Boolean")
+    ready = bool(state.get("can_edit"))
+    rows.row([cell("bool:" + key, label, enabled=ready) for key, label in OPERATIONS])
+    rows.row([cell("hint", "Keeps the selected object: uses a second selected one or the nearest", "label")])
+    if state.get("bool_note"):
+        rows.row([cell("note", state["bool_note"], "label")])

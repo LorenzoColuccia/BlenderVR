@@ -1,4 +1,4 @@
-from . import lens, placement, stabilizer
+from . import boolean_actions, lens, placement, stabilizer
 from .files import SORTS
 from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
 
@@ -11,7 +11,8 @@ ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Re
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
            ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
            ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
-           ("lens", "Topology lens"), ("panel", "Pin panel"))
+           ("lens", "Topology lens"), ("bool_add", "Bool +"), ("bool_sub", "Bool -"),
+           ("panel", "Pin panel"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "panel",
             "right:stick_click": "home", "left:stick_click": "home"}
@@ -103,6 +104,9 @@ def execute(session, action, hand):
         next_tool(session.tool_state)
     elif action in SHAPE_ACTIONS:
         shape_action(session.tool_state, action)
+    elif action in boolean_actions.SHORTCUTS:
+        boolean_actions.run(scene, session.undo_log, session.tool_state,
+                            boolean_actions.SHORTCUTS[action])
     elif action in ("delete", "duplicate"):
         change(session, action, action.title())
     elif action == "flip_direction":

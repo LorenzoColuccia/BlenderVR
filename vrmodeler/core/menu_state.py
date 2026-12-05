@@ -19,7 +19,7 @@ def build(menu, detail=True):
     state.update(mode=mode, radius=menu.sculpt.radius, fps=menu.fps(), tool=tools.tool,
                  expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
-                 adding=tools.adding, open_mod=tools.open_mod, note=tools.note,
+                 adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
                  shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize)
     state.update(collections=menu.scene.collection_list(), collection=tools.collection,
                  window=tools.window)
