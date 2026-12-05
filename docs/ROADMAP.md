@@ -46,6 +46,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.27.0 (in prova): Deform+: scelta della curva (Smooth, Linear, Sharp, Round, Flat), presa continua come lo Snake Hook (la sfera raccoglie geometria mentre si muove) e vincolo lungo la normale.
 - 0.28.0 (in prova): Salva, Salva nuova versione ed Esporta STL/GLB/OBJ dalla pagina Settings (e Salva come azione per un tasto), senza togliere il visore.
 - 0.29.0 (in prova): Metro: nuovo strumento di scultura, un righello fra due punti (sulla superficie o in aria) con la distanza in cm scritta a mezza via.
+- 0.30.0 (in prova): Colore: con un pennello Paint la pagina Brushes mostra la scheda Color (tavolozza di 12, cursori Hue/Sat/Val, Fill all, Show colors) e un'azione 'Pick color' assegnabile che prende il colore dal modello.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

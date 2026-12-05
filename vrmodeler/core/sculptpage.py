@@ -1,4 +1,4 @@
-from . import deform_spec, metro_actions, metro_spec, stabilizer, voxel
+from . import color_actions, deform_spec, metro_actions, metro_spec, stabilizer, voxel
 from .panel import ROW, TILE, TILE1, cell, radius_unit
 from .sculpt_actions import voxel_unit
 from .toolstate import BRUSH, DEFORM, KNIFE, METRO, SHAPE
@@ -146,6 +146,7 @@ def brushes_card(rows, state):
 def brushes_page(rows, state):
     tool_card(rows, state)
     brushes_card(rows, state)
+    color_actions.card(rows, state)
     remesh_card(rows, state)
 
 

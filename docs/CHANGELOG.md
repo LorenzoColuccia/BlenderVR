@@ -1,5 +1,17 @@
 # Novita'
 
+## 0.30.0
+Quinta idea della ricerca sui software simili: dipingere in VR senza dover uscire a Blender per scegliere il colore.
+
+- Scegliendo un pennello **Paint** (Paint Soft, Paint Hard, Paint Blend...) nella pagina Brushes compare la scheda **Color**: il colore attuale (campione + codice, "Color #D93636"), tre cursori **Hue / Sat / Val** (con il valore scritto: "Hue 210", "Sat 45%", "Val 80%"), una **tavolozza di 12 colori** (bianco, grigio, nero, rosso, arancio, giallo, verde, ciano, blu, viola, pelle chiara, pelle scura) con un anello bianco su quello in uso, e due pulsanti: **Fill all** e **Show colors**. Con gli altri pennelli la scheda non compare.
+- Il colore e' quello del pennello di Blender (quello unificato se e' acceso, altrimenti quello del pennello): cambiarlo qui lo cambia anche in Blender e viceversa. I cursori ricordano la tinta: se porti la saturazione a zero e poi la rialzi la tinta torna quella di prima.
+- **Fill all** riempie tutta la mesh con il colore scelto. Rispetta la **maschera** (dove la maschera e' piena non cambia niente, a meta' maschera mescola) e i vertici **nascosti**. Un solo passo di annulla ("Fill color"). Se l'oggetto non ha ancora uno strato colore ne crea uno bianco chiamato "Color" (per vertice, float); se ne ha gia' uno attivo usa quello. Se e' tutto mascherato o nascosto lo dice e non cambia niente.
+- **Show colors** passa la vista del visore da "Material" a "Vertex" (e viceversa): e' lo stesso interruttore della pagina Look (Color). Senza di questo in VR si vedrebbe il grigio del materiale e non quello che dipingi.
+- Nuova azione assegnabile **Pick color** (contagocce, pagina Settings > Controller shortcuts, nessun pulsante di default): lancia il raggio dalla mano destra sull'oggetto in scultura, prende il colore del vertice piu' vicino al punto colpito e lo mette come colore del pennello (la nota dice "Picked #336699", oppure "Aim at the object to pick a color"). E' un'azione e non un pulsante del pannello perche' il pannello lo si usa con la mano destra, la stessa che deve puntare.
+- Nuovo tipo di elemento del pannello, il **campione** (`swatch`): un rettangolo pieno del colore, con l'anello bianco se e' scelto.
+- Sotto il cofano: `core/color_spec.py` (tavolozza, conversioni HSV/hex, "stesso colore"), `core/color_actions.py` (scheda, pulsanti, cursori, Pick color), `blender/color_ops.py` (colore del pennello, Fill, Pick), `blender/scene_color.py`; il pannello ha il nuovo `widgets.swatch`.
+- Non provato nel visore. Provato senza visore: nucleo (`test_color_spec.py` 6, `test_color_panel.py` 14) e con Blender 5.2.5 (`test_color_ops.py` 10, `test_color_pick.py` 7: Fill su strato per vertice e per angolo, float e byte, maschera piena e a meta', nascosti, nessuno strato, Pick su oggetto ruotato e scalato, campione disegnato). Non provato: la pittura vera con il pennello (in background Blender non esegue i tratti), il costo del Fill su mesh grandi, come appaiono i campioni nel visore.
+
 ## 0.29.0
 Quarta idea della ricerca sui software simili: misurare quello che scolpisci senza uscire dal visore.
 

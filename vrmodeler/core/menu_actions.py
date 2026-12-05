@@ -2,6 +2,7 @@ from . import (
     array_actions,
     boolean_actions,
     collection_actions,
+    color_actions,
     deform_actions,
     file_actions,
     image_actions,
@@ -73,6 +74,7 @@ HANDLERS = {
 HANDLERS["close"] = lambda menu, name, item: menu.dismiss()
 HANDLERS.update(array_actions.HANDLERS)
 HANDLERS.update(collection_actions.HANDLERS)
+HANDLERS.update(color_actions.HANDLERS)
 HANDLERS.update(deform_actions.HANDLERS)
 HANDLERS.update(file_actions.HANDLERS)
 HANDLERS.update(modifier_actions.HANDLERS)
@@ -99,7 +101,7 @@ def begin_slide(menu, key):
 
 def slide(menu, key, unit):
     if (sculpt_actions.slide(menu, key, unit) or array_actions.slide(menu, key, unit)
-            or deform_actions.slide(menu, key, unit)):
+            or deform_actions.slide(menu, key, unit) or color_actions.slide(menu, key, unit)):
         return
     if key == "radius":
         menu.sculpt.radius = unit_radius(unit)

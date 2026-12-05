@@ -61,7 +61,7 @@ def prepare(data, palette):
                 glyph_shapes.append((fit(rect, glyphs.triangles(name)), tint))
             else:
                 found.append((kind, name, rect, color))
-        if item.kind not in ("glyph", "bigtab") and item.label:
+        if item.kind not in ("glyph", "bigtab", "swatch") and item.label:
             texts += panel_text.texts(item, color, widgets.align(item))
     tip = next((i for i in data["items"] if i.key == data["hover"]
                 and i.kind in TOOLTIP_KINDS), None)

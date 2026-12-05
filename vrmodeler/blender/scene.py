@@ -1,10 +1,11 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import icons, line_tools, mask_ops, shape_ops, steps, surface
+from . import color_ops, icons, line_tools, mask_ops, shape_ops, steps, surface
 from .brush_settings import BrushSettings
 from .index import INDEX
 from .scene_collections import CollectionScene
+from .scene_color import ColorScene
 from .scene_files import FileScene
 from .scene_images import ImageScene
 from .scene_look import LookScene
@@ -22,7 +23,7 @@ def box_distance(obj, point):
     return (world @ clamped - point).length
 
 
-class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileScene):
+class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileScene, ColorScene):
     def __init__(self):
         self.bridge = SculptBridge()
         self.settings = BrushSettings()
@@ -50,6 +51,9 @@ class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileSc
         if target is not None:
             state["voxel"] = mask_ops.voxel_size(target)
             state["voxel_grid"] = mask_ops.voxel_grid(target)
+        paint = color_ops.state()
+        if paint is not None:
+            state["paint"] = paint
         return state
 
     def set_brush(self, name):

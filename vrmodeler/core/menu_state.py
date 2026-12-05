@@ -25,7 +25,8 @@ def build(menu, detail=True):
                  deform_distance=tools.deform_distance, deform_strength=tools.deform_strength,
                  deform_rotate=tools.deform_rotate, deform_continuous=tools.deform_continuous,
                  deform_normal=tools.deform_normal, deform_falloff=tools.deform_falloff,
-                 rulers=len(tools.rulers), ruler_list=tools.rulers)
+                 rulers=len(tools.rulers), ruler_list=tools.rulers, color_hsv=tools.color_hsv,
+                 color_note=tools.color_note)
     state.update(collections=menu.scene.collection_list(), collection=tools.collection,
                  window=tools.window)
     if state["page"] == COLLECTION:
