@@ -133,7 +133,7 @@ Pagina "Images" del menu sul polso (icona immagine nell'intestazione): luoghi in
 | A / B | Annulla / ripeti un'operazione alla volta |
 
 ### Strumenti a lama (Line Project, Line Trim, Line Mask)
-Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Sull'oggetto vedi una linea gialla dove la lama incontra la superficie e la parte che cambiera' colorata di rosso. Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Cambia il lato a destra del controller, indicato dalle tacche sul piano: ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.
+Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Il piano si vede come una lastra traslucida con il bordo sfumato (arancione pronta, rossa armata): il piano di taglio e' infinito e non ha un bordo. Sull'oggetto vedi una banda gialla con un alone dove la lama lo attraversa (arancione acceso con il grilletto premuto) e la parte da un lato del piano appena rossa. Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Il lato che cambia e' quello a destra del controller (la parte appena rossa): ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.
 
 La maschera si vede anche nel visore (parti mascherate piu' scure).
 

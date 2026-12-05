@@ -4,10 +4,9 @@ import blf
 import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
-from mathutils import Matrix
 
 from ..core import overlay, voxel
-from . import edit_overlay, gpu_draw, image_overlay, lens, panel_draw, surface
+from . import blade_draw, edit_overlay, image_overlay, lens, panel_draw, surface
 
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
@@ -48,27 +47,6 @@ def draw_voxels(view):
     gpu.state.depth_mask_set(False)
     for color, coords, depth, width in voxel.segments(view["voxel"]):
         stroke(shader, viewport, color, coords, depth, width)
-
-
-BLADE_FILL = {"ready": (1.0, 0.65, 0.25, 0.1), "armed": (1.0, 0.3, 0.2, 0.22)}
-
-
-def blade_matrix(shape):
-    matrix = Matrix.Identity(4)
-    for row in range(3):
-        matrix[row][0] = shape["forward"][row]
-        matrix[row][1] = shape["up"][row]
-        matrix[row][2] = shape["normal"][row]
-        matrix[row][3] = shape["origin"][row]
-    return matrix
-
-
-def draw_blades(view):
-    gpu.state.depth_mask_set(False)
-    for shape in view.get("blades", ()):
-        gpu.state.depth_test_set("LESS_EQUAL")
-        rect = (0.0, -shape["half_height"], shape["length"], shape["half_height"])
-        gpu_draw.fill(blade_matrix(shape), [(rect, BLADE_FILL[shape["state"]], 0.0)])
 
 
 def draw_panel(view):
@@ -114,7 +92,7 @@ def draw_scene(region):
         guarded("surface", surface.draw, view, region)
         guarded("lens", lens.draw, view, region)
         guarded("edit", edit_overlay.draw, view, region)
-        guarded("blades", draw_blades, view)
+        guarded("blades", blade_draw.draw, view)
         guarded("lines", draw_lines, view)
         guarded("voxels", draw_voxels, view)
         guarded("badge", draw_badge, view)

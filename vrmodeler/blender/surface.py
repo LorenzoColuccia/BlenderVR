@@ -16,7 +16,7 @@ XR_MASK_STRENGTH = 0.75
 DEPTH_BIAS = 0.00015
 ACTIVE_BIAS = 4.0
 RING_MAX_VERTICES = 1000000
-LINE_WIDTH = 0.003
+LINE_WIDTH = 0.004
 NO_RING = {"center": (0.0, 0.0, 0.0), "radius": 1.0, "color": (0.0, 0.0, 0.0, 0.0),
            "state": "ready"}
 STATE = {"version": 0, "shader": None, "failed": "", "cache": None}
