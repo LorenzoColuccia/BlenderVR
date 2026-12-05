@@ -1,6 +1,6 @@
 from . import placement
 from .files import SORTS
-from .toolstate import MODE_TOOLS
+from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
 
 BUTTONS = ("a", "b", "stick_click")
 INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
@@ -8,7 +8,10 @@ INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
 ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Reset view"), ("mode_object", "Object Mode"),
            ("mode_sculpt", "Sculpt Mode"), ("mode_edit", "Edit Mode"),
            ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
-           ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"))
+           ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
+           ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
+           ("shape_kind", "Sphere / Cube"))
+SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo",
             "right:stick_click": "home", "left:stick_click": "home"}
 HISTORY = ("undo", "redo")
@@ -63,6 +66,17 @@ def next_tool(tools):
                      if tools.tool in names else names[0])
 
 
+def shape_action(tools, action):
+    if tools.mode != "SCULPT":
+        return
+    if action == "shape_tool":
+        tools.choose(BRUSH if tools.tool == SHAPE else SHAPE)
+    elif action == "shape_sign":
+        tools.sign = SHAPE_SIGNS[1 - SHAPE_SIGNS.index(tools.sign)]
+    else:
+        tools.shape = SHAPE_KINDS[1 - SHAPE_KINDS.index(tools.shape)]
+
+
 def change(session, action, label):
     scene, log = session.scene, session.undo_log
     mode = scene.current_mode()
@@ -83,6 +97,8 @@ def execute(session, action, hand):
             session.tool_state.sync(mode)
     elif action == "next_tool":
         next_tool(session.tool_state)
+    elif action in SHAPE_ACTIONS:
+        shape_action(session.tool_state, action)
     elif action in ("delete", "duplicate"):
         change(session, action, action.title())
     elif action == "flip_direction":

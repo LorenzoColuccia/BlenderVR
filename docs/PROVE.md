@@ -1,6 +1,20 @@
-# Cosa provare (0.12.0, include 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
+# Cosa provare (0.13.0, include 0.12.0, 0.11.0, 0.10.0, 0.9.1 e 0.9.0)
 
-Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), nuovi della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+Prima: salva il file. Per ogni punto: numero e "ok" oppure cosa hai visto. Prima i punti F (strumento Shape: palla e cubo da piazzare o trascinare), nuovi della 0.13.0; poi i punti A (puntamento sulle sporgenze), V (voxel e Remesh) e C (colori delle modalita'), della 0.12.0; poi i punti B (bordo del pennello) e S (sezione a parte del pannello) della 0.11.0, i punti P (pannello fissato al controller, 0.10.0) e quelli ancora aperti delle versioni precedenti.
+
+F1. In scultura premi la seconda icona della barra degli strumenti (Shape). Compare davanti al controller destro una palla fatta di tre cerchi verdi? Sta a 30 cm dalla punta: e' una distanza comoda o la vorresti piu' vicina o piu' lontana (e come la cambieresti, dato che lo stick e' gia' preso da rotazione e raggio)?
+F2. Stick destro su e giu': la palla si ingrandisce e si rimpicciolisce come il raggio del pennello? Il raggio in cm del pannello corrisponde a quello che vedi?
+F3. Grilletto premuto e rilasciato subito con Add: la palla resta dove si trova (unita alla mesh se la tocca, isola se e' lontana)? Senti la vibrazione (breve quando premi, piu' forte quando la forma entra)?
+F4. Grilletto tenuto premuto muovendo la mano per 30-50 cm: durante il tratto vedi il percorso e gli anelli? Al rilascio resta un tubo con le estremita' rotonde? Quanto aspetti al rilascio (scatto, blocco)? Dimmi quanti vertici ha l'oggetto (Statistics di Blender).
+F5. Premi Cube nel pannello (l'icona dello strumento diventa un cubo): il cubo ha l'orientamento del controller quando premi il grilletto e non gira mentre muovi la mano? Il tratto e' una trave quadrata con le teste piatte? Si capisce da dove viene l'orientamento?
+F6. Premi Subtract: la forma diventa rossa. La palla fa una buca, il tratto una scanalatura? Si capisce dove taglia? Fuori dall'oggetto compare la nota "Nothing to subtract here" sotto il cursore Voxel e non cambia niente?
+F7. Annulla e ripeti: dopo una forma A la toglie tutta con un solo colpo e B la rimette? Dopo piu' forme di fila A le toglie una alla volta? Dopo annulla e ripeti restano oggetti strani in scena (nomi che iniziano con vrm_shape: guarda Outliner > Blender File)?
+F8. Simmetria (casella Mirror X della mesh): una palla o un tratto da un lato compare anche dall'altro? Un tratto che attraversa il piano di simmetria viene pulito, senza ingrossarsi nel mezzo? La copia speculare non e' nell'anteprima: ti serve vederla?
+F9. Settings: assegna a tre tasti Shape tool, Add / Subtract e Sphere / Cube e usali (solo in scultura). Alternano come dice il pannello? "Next tool" passa anche da Shape?
+F10. Rifiuti: su un piano (mesh aperta) compare "Mesh is not closed" e non cambia niente? Con una mesh con chiavi di forma "Shape keys are not supported"?
+F11. Mesh densa (100.000 vertici o piu'): quanto aspetti al rilascio? (Senza visore: 200-250 ms a 41.000 vertici, il doppio con la simmetria quando le copie si sovrappongono.) Le facce nuove sono piu' grossolane del resto: dopo un Remesh sono uniformi?
+F12. Tratto che si incrocia (un cappio o una spirale stretta): il risultato si vede bene? Scolpire sopra si comporta come sul resto? Dopo un Remesh la mesh e' pulita?
+F13. Dopo aver usato Shape torni a Brush: i pennelli, il bordo del pennello e il raggio funzionano come prima?
 
 A1. In scultura fai crescere una sporgenza (per esempio Clay o Draw tirando fuori un bernoccolo o un corno da una sfera) senza fare il Remesh. Poi punta la sporgenza senza premere il grilletto: il bordo bianco compare sulla sporgenza, come sul resto dell'oggetto? Prima non compariva finche' non facevi il Remesh.
 A2. Scolpisci sulla sporgenza e continua ad allungarla: il bordo e il tratto la seguono? Dopo ogni tratto il bordo si riallinea alla forma nuova subito, o con un ritardo (di quanto)?

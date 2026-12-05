@@ -1,6 +1,6 @@
 import bpy
 
-from . import edit_overlay, mask_ops, object_ops, paths, steps, surface
+from . import edit_overlay, mask_ops, object_ops, paths, shape_ops, steps, surface
 from .edit_bridge import EditBridge, edit_object
 from .modifier_bridge import ModifierBridge
 
@@ -43,6 +43,11 @@ class ModelingScene:
     def voxel_faces(self, world):
         target = mask_ops.sculpt_object()
         return None if target is None else mask_ops.estimate(target, world)
+
+    def shape_apply(self, shape, sign):
+        result = shape_ops.apply(shape, sign)
+        changed()
+        return result
 
     def current_mode(self):
         obj = bpy.context.view_layer.objects.active

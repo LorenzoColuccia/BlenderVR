@@ -1,6 +1,9 @@
 BRUSH = "brush"
+SHAPE = "shape"
+SHAPE_KINDS = ("sphere", "cube")
+SHAPE_SIGNS = ("add", "subtract")
 LINE_TOOLS = ("line_project", "line_trim", "line_mask")
-SCULPT_TOOLS = (BRUSH,) + LINE_TOOLS
+SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
 UTILITIES = ("Images", "Modifiers", "Settings")
@@ -23,6 +26,8 @@ class ToolState:
         self.choosing = None
         self.placing = False
         self.note = None
+        self.shape = SHAPE_KINDS[0]
+        self.sign = SHAPE_SIGNS[0]
 
     def sync(self, mode):
         mode = mode if mode in MODE_TOOLS else "OBJECT"

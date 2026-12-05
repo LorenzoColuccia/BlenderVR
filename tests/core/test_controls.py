@@ -85,6 +85,8 @@ class ShortcutTests(UiSession):
         self.step()
         self.session.prefs.assign("left:a", "next_tool")
         self.press("left", "a")
+        self.assertEqual(self.session.tool_state.tool, "shape")
+        self.press("left", "a")
         self.assertEqual(self.session.tool_state.tool, "line_project")
 
 

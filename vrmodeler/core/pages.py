@@ -1,12 +1,12 @@
 from . import imagepage, modpage, settingspage, voxel
 from .sculpt_actions import voxel_unit
 from .panel import ROW, cell, glyph, radius_unit
-from .toolstate import BRUSH
+from .toolstate import BRUSH, SHAPE
 
 FAVORITES = ("Draw", "Clay", "Clay Strips", "Clay Thumb", "Smooth", "Grab", "Snake Hook",
              "Flatten/Contrast", "Pinch/Magnify", "Inflate/Deflate", "Crease Polish", "Mask")
-SCULPT_TOOLS = (("brush", "Brush"), ("line_project", "Line Project"), ("line_trim", "Line Trim"),
-                ("line_mask", "Line Mask"))
+SCULPT_TOOLS = (("brush", "Brush"), ("shape", "Shape"), ("line_project", "Line Project"),
+                ("line_trim", "Line Trim"), ("line_mask", "Line Mask"))
 EDIT_TOOLS = (("select", "Select"), ("move", "Move"), ("extrude", "Extrude Region"),
               ("inset", "Inset Faces"), ("bevel", "Bevel"))
 EDIT_OPS = (("subdivide", "Subdivide"), ("fill", "Fill"), ("bridge", "Bridge Loops"),
@@ -34,14 +34,31 @@ def tab_icon(name, state):
     return ("glyph", TAB_GLYPHS.get(name, "grid"))
 
 
+def tool_icon(key, state):
+    if key == BRUSH:
+        return ("brush", state.get("brush"))
+    return ("tool", "shape_cube" if key == SHAPE and state.get("shape") == "cube" else key)
+
+
 def toolbar(state):
     mode = state.get("mode")
     if mode == "SCULPT":
-        return [(key, label, ("brush", state.get("brush")) if key == BRUSH else ("tool", key))
-                for key, label in SCULPT_TOOLS]
+        return [(key, label, tool_icon(key, state)) for key, label in SCULPT_TOOLS]
     if mode == "EDIT":
         return [(key, label, ("tool", key)) for key, label in EDIT_TOOLS]
     return []
+
+
+def shape_settings(rows, state):
+    radius = state.get("radius", 0.05)
+    cube = state.get("shape") == "cube"
+    subtract = state.get("sign") == "subtract"
+    rows.row([cell("radius", f"Radius {radius * 100.0:.1f} cm", "slider",
+                   value=radius_unit(radius), weight=2.0),
+              cell("shape:sphere", "Sphere", "toggle", on=not cube),
+              cell("shape:cube", "Cube", "toggle", on=cube)])
+    rows.row([cell("sign:add", "Add", "toggle", on=not subtract),
+              cell("sign:subtract", "Subtract", "toggle", on=subtract)])
 
 
 def sculpt_settings(rows, state):
@@ -53,6 +70,8 @@ def sculpt_settings(rows, state):
                        value=radius_unit(radius)),
                   cell("strength", "Strength" if strength is None else f"Strength {strength:.2f}",
                        "slider", value=strength or 0.0, enabled=strength is not None)])
+    elif tool == SHAPE:
+        shape_settings(rows, state)
     else:
         rows.row([cell("hint", dict(SCULPT_TOOLS)[tool] + ": aim and pull the trigger", "label")])
     size = state.get("voxel")
@@ -158,6 +177,10 @@ def status(state):
     if mode == "SCULPT" and state.get("tool", BRUSH) == BRUSH:
         parts.append("{} {:.1f} cm".format(state.get("brush") or "-",
                                           state.get("radius", 0.0) * 100.0))
+    elif mode == "SCULPT" and state.get("tool") == SHAPE:
+        parts.append("Shape {} {} {:.1f} cm".format(
+            "Cube" if state.get("shape") == "cube" else "Sphere",
+            "Sub" if state.get("sign") == "subtract" else "Add", state.get("radius", 0.0) * 100.0))
     elif mode == "SCULPT":
         parts.append(dict(SCULPT_TOOLS).get(state.get("tool"), ""))
     if mode == "EDIT" and state.get("counts"):
