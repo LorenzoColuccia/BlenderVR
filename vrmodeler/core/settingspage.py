@@ -17,7 +17,7 @@ def rows(rows_, state):
     if not settings:
         return
     if settings["capture"]:
-        rows_.row([cell("heading", "Press A, B, X or a stick for: "
+        rows_.row([cell("heading", "Press A, B, X, Y or a stick for: "
                         + LABELS[settings["capture"]], "heading")], ROW)
         rows_.row([cell("sccancel", "Cancel")])
         return

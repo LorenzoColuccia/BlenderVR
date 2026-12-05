@@ -58,39 +58,18 @@ class MenuTests(unittest.TestCase):
         self.step(t, left, pointer_at(target, trigger=1.0))
         self.step(t + 1, left, pointer_at(target))
 
-    def test_left_b_toggles_panel_and_is_not_undo(self):
-        self.session.menu.pinned = False
-        hand = palm_away()
-        self.step(0, hand)
-        self.assertIsNone(self.session.view()["panel"])
-        hand.b = 1.0
-        self.step(1, hand)
-        self.assertIsNotNone(self.session.view()["panel"])
-        self.assertEqual(self.session.shortcuts.seen, 0)
-        hand.b = 0.0
-        self.step(2, hand)
-        hand.b = 1.0
-        self.step(3, hand)
-        self.assertIsNone(self.session.view()["panel"])
-
-    def test_pointing_at_the_left_hand_opens_the_panel_and_then_the_panel_is_what_you_point_at(self):
-        self.session.menu.pinned = False
+    def test_what_you_point_at_on_the_open_panel_is_the_panel_and_x_closes_it(self):
         left = palm_toward(HEAD[0])
         self.step(0, left, pointer_at((0.5, 0.5, 1.2)))
-        self.assertIsNone(self.session.view()["ball"])
-        self.step(1, left, pointer_at(WRIST))
-        self.assertEqual(self.session.view()["ball"][0], WRIST)
-        self.step(2, left, pointer_at(WRIST, trigger=1.0))
         data = self.session.view()["panel"]
         self.assertIsNotNone(data)
         self.assertFalse(data["back"])
         normal = mathx.q_rotate(data["pose"][1], (0.0, 0.0, 1.0))
         self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], WRIST))), 0.999)
-        self.step(3, left, pointer_at(WRIST))
-        self.assertIsNone(self.session.view()["ball"])
+        self.step(1, left, pointer_at(WRIST))
         self.assertIsNotNone(self.session.view()["panel"]["pointer"])
-        self.step(4, left, pointer_at(WRIST, trigger=1.0))
-        self.step(5, left, pointer_at(WRIST))
+        self.step(2, left, pointer_at(WRIST, trigger=1.0))
+        self.step(3, left, pointer_at(WRIST))
         self.assertTrue(self.session.menu.pinned)
         self.assertEqual(self.scene.dabs, [])
         self.click(8, "close", left)

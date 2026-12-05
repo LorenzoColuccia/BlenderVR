@@ -4,16 +4,16 @@ from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
 
 BUTTONS = ("a", "b", "stick_click")
 INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
-          ("right:stick_click", "Right stick"), ("left:stick_click", "Left stick"))
+          ("left:b", "Left Y"), ("right:stick_click", "Right stick"), ("left:stick_click", "Left stick"))
 ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Reset view"), ("mode_object", "Object Mode"),
            ("mode_sculpt", "Sculpt Mode"), ("mode_edit", "Edit Mode"),
            ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
            ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
            ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
-           ("lens", "Topology lens"))
+           ("lens", "Topology lens"), ("panel", "Pin panel"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
-DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo",
+DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "panel",
             "right:stick_click": "home", "left:stick_click": "home"}
 HISTORY = ("undo", "redo")
 OUTLINES = ("corners", "box", "off")
@@ -114,6 +114,8 @@ def execute(session, action, hand):
     elif action == "stabilizer" and scene.current_mode() == "SCULPT":
         session.prefs.stabilizer = session.sculpt.toggle_stabilize()
         session.prefs.save()
+    elif action == "panel":
+        session.menu.toggle_pin()
     elif action == "lens" and scene.current_mode() == "SCULPT":
         session.prefs.lens = lens.next_size(session.prefs.lens)
         session.prefs.save()

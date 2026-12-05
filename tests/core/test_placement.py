@@ -61,6 +61,29 @@ class PlacementMath(unittest.TestCase):
         self.assertEqual(placement.text("tilt", -15.0), "-15 deg")
         self.assertEqual(placement.text("tilt", 0.0), "0 deg")
         self.assertEqual(placement.text("size", 1.05), "105%")
+        self.assertEqual(placement.text("gaze", 30.0), "30 deg")
+        self.assertEqual(placement.text("gaze", 0.0), "off")
+
+    def test_gaze_angle_starts_at_thirty_degrees_and_can_be_turned_off(self):
+        self.assertEqual(placement.DEFAULTS["gaze"], 30.0)
+        self.assertEqual(placement.LIMITS["gaze"], (0.0, 60.0, 5.0))
+        values = dict(placement.DEFAULTS)
+        for _ in range(8):
+            placement.nudge(values, "gaze", -1)
+        self.assertEqual(values["gaze"], 0.0)
+        placement.nudge(values, "gaze", 1)
+        self.assertEqual(values["gaze"], 5.0)
+        self.assertEqual(placement.clean({"depth": 0.1})["gaze"], 30.0)
+
+    def test_centre_is_the_point_facing_looks_from(self):
+        pose = placement.mount(GRIPS[1], placement.DEFAULTS, 1.0)
+        height = placement.REFERENCE_HEIGHT
+        middle = placement.centre(pose, height)
+        normal = mathx.q_rotate(pose[1], (0.0, 0.0, 1.0))
+        eye = mathx.add(middle, mathx.mul(normal, 0.5))
+        self.assertAlmostEqual(placement.facing(pose, height, eye), 1.0)
+        self.assertLess(mathx.distance(middle, mathx.sub(pose[0], mathx.mul(
+            mathx.q_rotate(pose[1], (0.0, 1.0, 0.0)), height / 2.0))), 1e-9)
 
     def test_mount_is_rigid_whatever_the_controller_does(self):
         values = {**placement.DEFAULTS, "side": 0.03, "height": -0.02, "tilt": 15.0}

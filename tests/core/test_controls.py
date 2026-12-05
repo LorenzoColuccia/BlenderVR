@@ -40,8 +40,12 @@ class ShortcutTests(UiSession):
         tool = self.session.shortcuts
         self.assertEqual(tool.resolve("right", "a"), "undo")
         self.assertIsNone(tool.resolve("left", "b"))
+        self.session.prefs.assign("left:b", "none")
         left_b = [ButtonEvent("left", "b", True)]
-        self.assertEqual(tool.update(None, left_b), left_b)
+        self.assertEqual(tool.update(None, left_b), [])
+        self.assertEqual(tool.seen, 0)
+        self.assertEqual(self.scene.edit_calls, [])
+        self.assertTrue(self.session.menu.pinned)
         self.step()
         self.click("ptab:Settings")
         self.click("scset:*")
@@ -54,6 +58,32 @@ class ShortcutTests(UiSession):
         self.press("right", "stick_click")
         self.assertEqual(self.scene.edit_calls[-1], ("object", "delete"))
         self.assertEqual(self.scene.undo_steps, ["Delete"])
+
+    def test_left_y_is_in_the_settings_list_and_can_take_any_action(self):
+        self.step()
+        self.click("ptab:Settings")
+        self.assertEqual(self.items()["in:left:b"].label, "Left Y")
+        self.assertEqual(self.items()["scset:left:b"].label, "Pin panel")
+        self.click("scset:left:b")
+        self.click("scpick:redo")
+        self.assertEqual(self.scene.preferences["shortcuts"]["left:b"], "redo")
+        self.step()
+        self.assertEqual(self.items()["scset:left:b"].label, "Redo")
+        self.click("scset:*")
+        self.click("scpick:delete")
+        self.press("left", "b")
+        self.assertEqual(self.scene.preferences["shortcuts"]["left:b"], "delete")
+        self.step()
+        self.assertEqual(self.items()["scset:left:b"].label, "Delete")
+        self.click("screset")
+        self.assertEqual(self.session.prefs.shortcuts["left:b"], "panel")
+
+    def test_saved_shortcuts_from_before_left_y_still_load(self):
+        old = {"right:a": "redo", "left:a": "undo", "right:b": "undo",
+               "right:stick_click": "home", "left:stick_click": "none"}
+        prefs = shortcuts.Preferences({"shortcuts": old})
+        self.assertEqual(prefs.shortcuts["left:b"], "panel")
+        self.assertEqual(prefs.shortcuts["right:a"], "redo")
 
     def test_assign_from_list_outline_and_reset(self):
         self.step()

@@ -33,6 +33,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.14.0 (in prova): stabilizzatore del tratto: una corda lega la punta del pennello alla mano e smorza il tremito (cursore nel pannello e azione per un tasto).
 - 0.15.0 (in prova): pagina Look nel pannello: luce, MatCap, colore, cavita', contorno, raggi X e pavimento della vista nel visore (non tocca la vista 3D del desktop).
 - 0.16.0 (in prova): lente topologica: gli spigoli veri della mesh (quad come quad) intorno alla punta del pennello, in tre grandezze (Look o tasto), per decidere dove serve piu' risoluzione.
+- 0.17.0 (in prova): il pannello compare guardando il polso sinistro (angolo regolabile da Settings, 0 = spento); Left Y diventa un tasto assegnabile e di serie fa "Pin panel"; la pallina e' tolta.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale
