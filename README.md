@@ -19,7 +19,7 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Grilletto su un oggetto | Lo selezioni; tenendo premuto lo trascini a distanza |
 | Stick su/giu' mentre trascini | Allontani o avvicini l'oggetto (stick della mano che trascina) |
 | Grilletto nel vuoto | Deselezioni tutto |
-| Click dello stick | Torni al punto di partenza e alla scala normale |
+| Click dello stick | Torni alla vista di partenza (davanti all'origine del mondo, scala 1:1) |
 | A / B destro | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
 | B sinistro, o palmo sinistro girato verso di te | Apre il menu sul polso (vedi sotto) |
 
@@ -67,7 +67,7 @@ Sul lato destro del pannello, fra Modifiers e Look, c'e' una scheda per ogni col
 - Oltre 8 oggetti si sfoglia con le frecce; oltre 4 collection l'ultima scheda ("More collections") fa scorrere l'elenco. Il pannello cresce fino a circa 40 cm per far stare le schede.
 
 ### Pannello nello stile dello schizzo (0.18.0)
-Il pannello ha tre schede grandi a sinistra (Object, Edit, Sculpt) e quattro a destra (Images e Modifiers in alto, Look e Settings in basso); la scheda aperta si fonde con il corpo e il bordo la segue, con il colore della modalita' (arancio Object, blu Sculpt, verde Edit). Ogni pagina e' fatta di card con il titolo: in scultura "Tool" (strumenti, raggio, forza, stabilizzatore, direzione, Mirror X/Y/Z), "Brushes" (Favorites e All Brushes, sei tessere per riga) e "Remesh" (solo nella pagina Brushes); la pagina Mask ha le sue card; Edit ha Select, Tools e Operations; Object ha Add Mesh, Object e Boolean.
+Il pannello ha tre schede grandi a sinistra (Object, Edit, Sculpt) e quattro a destra (Images e Modifiers in alto, Look e Settings in basso); la scheda aperta si fonde con il corpo e il bordo la segue, con il colore della modalita' (arancio Object, blu Sculpt, verde Edit). Ogni pagina e' fatta di card con il titolo: in scultura "Tool" (strumenti, raggio, forza, stabilizzatore, direzione, Mirror X/Y/Z), "Brushes" (Favorites e All Brushes, sei tessere per riga) e "Remesh" (solo nella pagina Brushes); la pagina Mask ha le sue card; Edit ha Select, Tools e Operations; Object ha Add Mesh, Transform, Origin, Object, Boolean e Array.
 - E' piu' largo di prima (41 cm con le schede): Settings > Panel position > Size lo riduce. In basso restano riga di stato, fps e la X.
 - Gli angoli vuoti accanto alle schede non catturano il grilletto: sculpisce e seleziona come senza pannello.
 - Sostituisce la disposizione descritta nelle sezioni 0.6.0 e 0.9.0 (intestazione in alto, barra degli strumenti a sinistra, schede verticali a destra); le funzioni sono le stesse.
@@ -173,6 +173,9 @@ Translate: nella pagina Object la scheda Transform ha Move, Rotate e Scale (icon
 
 ### Navigazione con il Grab, analogici liberi (0.39.0)
 Navigazione con il Grab: gli analogici non muovono piu' la scena. Il grip nel vuoto afferra la scena; con la destra la rotazione del controller (attorno alla verticale) la gira attorno all'oggetto selezionato o all'origine del mondo, come se tenessi l'oggetto in mano (controller antiorario visto dall'alto = camera oraria). Una croce gialla segna il centro. Non provato nel visore.
+
+### Partenza dall'origine del mondo e origini degli oggetti (0.40.0)
+La sessione parte sempre davanti all'origine del mondo in scala 1:1 (occhi a 80 cm dall'origine e 50 cm sopra: Settings > Start view regola i due numeri e "Go to the world origin" ci riporta, come il click dello stick). Nella pagina Object il modo Origin del Transform mette l'origine degli oggetti selezionati dove tieni la mano (grilletto), e la scheda Origin ha To Geometry (centro del riquadro) e To World Origin (sposta la selezione come gruppo sull'origine del mondo). Non provato nel visore.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.

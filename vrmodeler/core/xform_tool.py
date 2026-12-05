@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 
 from . import mathx, xform_math
+from .commands import parents_first
 from .holds import Hold, commit
 from .inputs import POINTERS
 
 POINTER = POINTERS[0]
 GIZMO = 0.15
+MARKERS = 8
 CLOSE = 1e-5
 
 
@@ -71,12 +73,21 @@ class XformTool:
         if not selection:
             self.tools.xform_note = "Select an object first"
             return self.pulse(0.1)
+        if self.tools.xform == "origin":
+            return self.put_origin(hand.aim[0], selection)
         items = [(n, self.scene.get_pose(n), self.scene.get_scale(n)) for n in selection]
         pivot = xform_math.center([pose[0] for _, pose, _ in items])
         self.drag = Drag(self.tools.xform, xform_math.axis_vector(self.tools.xform_axis), items,
                          pivot, hand.aim[0], hand.aim[1])
         self.tools.xform_note = None
         self.pulse(0.3)
+
+    def put_origin(self, point, selection):
+        done = self.scene.set_origins([(n, point) for n in selection])
+        if done:
+            self.scene.undo_push("VR Origin")
+        self.tools.xform_note = None if done else "Only single-user meshes in Object Mode"
+        self.pulse(0.2 if done else 0.05)
 
     def follow(self, hand):
         drag = self.drag
@@ -91,7 +102,7 @@ class XformTool:
             factor = xform_math.scale_factor(drag.pivot, drag.start, hand.aim[0], drag.axis)
             found = xform_math.scaled(drag.items, drag.pivot, factor, drag.axis)
             label = xform_math.text("scale", factor=factor)
-        for name, loc, rot, scale in found:
+        for name, loc, rot, scale in parents_first(self.scene, found):
             self.scene.set_transform(name, loc, rot, scale)
         self.tools.xform_note = label
 
@@ -124,15 +135,26 @@ class XformTool:
         self.pivot = None
         self.hand = None
         if drag is not None:
-            for name, pose, scale in drag.items:
+            for name, pose, scale in parents_first(self.scene, drag.items):
                 self.scene.set_transform(name, pose[0], pose[1], scale)
 
     def pulse(self, amplitude):
         if self.haptics is not None:
             self.haptics(POINTER, amplitude, 0.03)
 
+    def origin_items(self):
+        points = [self.scene.get_pose(n)[0] for n in self.scene.selected()[:MARKERS]]
+        if self.hand is not None:
+            points.append(self.hand)
+        return [{"mode": "origin", "axis": "free", "pivot": point, "length": self.length * 0.4,
+                 "hand": None, "active": False} for point in points]
+
     def view(self):
-        if self.pivot is None or not self.active():
+        if not self.active():
+            return {"xforms": []}
+        if self.tools.xform == "origin":
+            return {"xforms": self.origin_items()}
+        if self.pivot is None:
             return {"xforms": []}
         return {"xforms": [{"mode": self.tools.xform, "axis": self.tools.xform_axis,
                             "pivot": self.pivot, "length": self.length, "hand": self.hand,

@@ -1,7 +1,7 @@
 import time
 import traceback
 
-from . import pivot, shortcuts
+from . import pivot, shortcuts, start_view
 from .blade import BladeTool
 from .calibrate import Calibration
 from .commands import Commands, register_builtin
@@ -48,7 +48,9 @@ class Session:
         self.navigation = NavigationTool(navigator, haptics,
                                          boost=self.settings["grab_boost"],
                                          scale_world=self.settings["scale_world"],
-                                         center=lambda: pivot.view_pivot(scene))
+                                         center=lambda: pivot.view_pivot(scene),
+                                         start=None if navigator is None else start_view.StartView(
+                                             navigator, lambda: self.prefs.start))
         note = recorder.note if recorder is not None else None
         self.tool_state = ToolState()
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,

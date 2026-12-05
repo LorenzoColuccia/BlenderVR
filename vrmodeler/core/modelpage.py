@@ -16,10 +16,11 @@ OBJECT_OPS = (("shade_smooth", "Shade Smooth"), ("shade_flat", "Shade Flat"),
               ("duplicate", "Duplicate"), ("apply_scale", "Apply Scale"), ("delete", "Delete"))
 SELECT_MODES = ("vert", "edge", "face")
 SIGNS = (("add", "Add"), ("subtract", "Subtract"))
-XFORMS = (("move", "Move"), ("rotate", "Rotate"), ("scale", "Scale"))
+XFORMS = (("move", "Move"), ("rotate", "Rotate"), ("scale", "Scale"), ("origin", "Origin"))
 XAXES = (("free", "Free"), ("x", "X"), ("y", "Y"), ("z", "Z"))
 XHINTS = {"move": "Hold the trigger and move the hand", "rotate": "Hold the trigger and turn the hand",
-          "scale": "Hold the trigger: hand away = bigger"}
+          "scale": "Hold the trigger: hand away = bigger",
+          "origin": "Trigger: the origin of the selection goes to the hand"}
 PRIM_TILE = 0.034
 
 
@@ -69,8 +70,9 @@ def xform_card(rows, state):
     rows.row([cell("xf:" + key, label, "tile", on=key == chosen, icon=("tool", key), lines=2)
               for key, label in XFORMS], TILE)
     if chosen:
-        rows.row([cell("xfaxis:" + key, label, "toggle", on=state.get("xform_axis") == key)
-                  for key, label in XAXES])
+        if chosen != "origin":
+            rows.row([cell("xfaxis:" + key, label, "toggle", on=state.get("xform_axis") == key)
+                      for key, label in XAXES])
         rows.row([cell("xhint", XHINTS[chosen], "label")])
         if state.get("xform_note"):
             rows.row([cell("xnote", state["xform_note"], "label")])
@@ -79,11 +81,20 @@ def xform_card(rows, state):
 def object_page(rows, state):
     add_card(rows, state)
     xform_card(rows, state)
+    origin_card(rows, state)
     rows.card("Object")
     rows.grid([cell("obj:" + key, label, enabled=bool(state.get("can_edit")))
                for key, label in OBJECT_OPS], ROW, 2)
     boolean_card(rows, state)
     array_card(rows, state)
+
+
+def origin_card(rows, state):
+    rows.card("Origin")
+    ready = bool(state.get("can_edit"))
+    rows.row([cell("org:geometry", "To Geometry", enabled=ready),
+              cell("org:world", "To World Origin", enabled=ready)])
+    rows.row([cell("hint", "To World Origin moves the selected objects as a group", "label")])
 
 
 def boolean_card(rows, state):

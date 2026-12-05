@@ -76,6 +76,8 @@ class Runtime:
         self.active = False
         self.status = reason
         self.session.close(commit=commit)
+        if self.source.navigator is not None:
+            self.source.navigator.restore()
         self.scene.close()
         draw.tag_redraw(force=True)
 
