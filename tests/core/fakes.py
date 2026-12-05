@@ -28,6 +28,7 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
         self.selection = []
         self.sculpt_object = None
         self.dabs = []
+        self.dab_modes = []
         self.sculpt_calls = []
         self.dab_ok = True
         self.hit_distance = None
@@ -175,8 +176,9 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
     def sculpt_begin(self):
         self.sculpt_calls.append("begin")
 
-    def sculpt_dab(self, points, pressure, radius, eye):
+    def sculpt_dab(self, points, pressure, radius, eye, mode="NORMAL"):
         self.dabs.append((list(points), pressure, radius, eye))
+        self.dab_modes.append(mode)
         return self.dab_ok
 
     def sculpt_end(self):

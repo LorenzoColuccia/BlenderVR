@@ -1,5 +1,6 @@
 from . import boolean_actions, lens, placement, stabilizer
 from .files import SORTS
+from .quickmode import HOLD_ACTIONS, INVERT, SMOOTH
 from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
 
 BUTTONS = ("a", "b", "stick_click")
@@ -12,7 +13,7 @@ ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Re
            ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
            ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
            ("lens", "Topology lens"), ("bool_add", "Bool +"), ("bool_sub", "Bool -"),
-           ("panel", "Pin panel"))
+           ("panel", "Pin panel"), (SMOOTH, "Smooth (hold)"), (INVERT, "Invert (hold)"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "panel",
             "right:stick_click": "home", "left:stick_click": "home"}
@@ -126,10 +127,12 @@ def execute(session, action, hand):
 
 
 class ShortcutTool:
-    def __init__(self, prefs, run, on_history=None):
+    def __init__(self, prefs, run, on_history=None, on_hold=None):
         self.prefs = prefs
         self.run = run
         self.on_history = on_history
+        self.on_hold = on_hold
+        self.holding = {}
         self.capture = None
         self.assigned = None
         self.seen = 0
@@ -149,15 +152,21 @@ class ShortcutTool:
             if event.button not in BUTTONS or f"{event.hand}:{event.button}" not in INPUT_KEYS:
                 rest.append(event)
                 continue
-            if not event.pressed:
-                continue
             key = f"{event.hand}:{event.button}"
+            if not event.pressed:
+                if key in self.holding and self.on_hold is not None:
+                    self.on_hold(key, self.holding.pop(key), False)
+                continue
             if self.capture is not None:
                 self.prefs.assign(key, self.capture)
                 self.capture, self.assigned = None, key
                 continue
             action = self.binding(event.hand, event.button)
-            if action in HISTORY:
+            if action in HOLD_ACTIONS:
+                self.holding[key] = action
+                if self.on_hold is not None:
+                    self.on_hold(key, action, True)
+            elif action in HISTORY:
                 self.seen += 1
                 if self.on_history is not None:
                     self.on_history()
@@ -167,6 +176,7 @@ class ShortcutTool:
 
     def cancel(self):
         self.capture = None
+        self.holding.clear()
 
     def view(self):
         return {}

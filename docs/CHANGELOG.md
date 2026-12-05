@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.26.0
+Idea presa da Substance 3D Modeler (tasto compagno e Smooth dalla mano di supporto): due nuove azioni da assegnare ai tasti, che valgono solo mentre li tieni premuti.
+
+- In Settings > Controller shortcuts la lista delle azioni ha ora "Smooth (hold)" e "Invert (hold)" (assegnabili a A, B, X, Y e ai click delle levette, anche con "Assign by pressing a button").
+- **Smooth (hold):** finche' tieni il tasto il pennello e' Smooth (nel testo del pannello compare "Smooth"); quando lo lasci torna quello di prima. Se nel frattempo scegli un altro pennello dal pannello, questo resta.
+- **Invert (hold):** finche' tieni il tasto ogni colpo e' invertito, come il Ctrl di Blender: Draw scava invece di alzare, Inflate sgonfia, ecc. L'anello del pennello diventa azzurro mentre l'inversione e' attiva. Non cambia il pennello e non tocca la "Brush direction" (quella resta com'e': un'azione che alterna).
+- Se premi il tasto con il tratto gia' in corso il pennello non cambia a meta' tratto: lo Smooth parte al tratto dopo; l'inversione invece vale dal colpo successivo.
+- Sotto il cofano: il tratto di Blender 5.2 accetta solo i modi NORMAL e INVERT (SMOOTH non c'e' piu'), quindi Invert e' il modo del colpo e Smooth cambia pennello per la durata della pressione. `sculpt_dab` ha un parametro `mode`.
+- Non provato nel visore. Provato senza visore: test del nucleo (`tests/core/test_quickmode.py`: 12) e con Blender (`tests/blender/test_quick_mode.py`: i due modi accettati dal tratto, il modo che arriva al ponte, Smooth che va e torna). Non si puo' provare in background che il colpo scavi o levighi davvero: serve una finestra (punto M2 e M5). Misurato in background: il primo passaggio a Smooth costa 20-50 ms (carica il pennello), poi 0,1-0,3 ms.
+
 ## 0.25.1
 Tolta la camera di render dalle collection, su richiesta ("il simbolo di canera (render) toglilo dalle collections, non serve").
 

@@ -40,7 +40,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 ### Menu sul polso (0.5.0)
 Compare quando guardi il polso sinistro con il palmo verso di te (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
-- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask, Knife, Deform), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello, simmetria X/Y/Z.
+- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask, Knife, Deform), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello (anche tenuta con un tasto: Smooth e Invert), simmetria X/Y/Z.
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
 
@@ -133,6 +133,9 @@ Pagina "Images" del menu sul polso (icona immagine nell'intestazione): luoghi in
 | Inset Faces / Bevel + grilletto | Allontana la mano per aumentare lo spessore; Bevel usa "Segments" |
 | Scheda Mesh | Subdivide, Fill, Bridge Loops, Merge, Dissolve, Delete, Duplicate, Smooth, normali, Shade |
 | A / B | Annulla / ripeti un'operazione alla volta |
+
+### Smooth e Invert tenuti con un tasto (0.26.0)
+In Settings > Controller shortcuts ci sono due azioni da assegnare a un tasto, che valgono solo finche' lo tieni premuto: "Smooth (hold)" (il pennello e' Smooth, al rilascio torna quello di prima; se c'e' un tratto in corso cambia al tratto dopo) e "Invert (hold)" (ogni colpo e' invertito, come con Ctrl in Blender: Draw scava, Inflate sgonfia; l'anello del pennello diventa azzurro). Di serie non hanno nessun tasto. "Brush direction" resta l'azione che alterna e lascia il cambiamento.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
