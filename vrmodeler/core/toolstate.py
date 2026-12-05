@@ -33,6 +33,7 @@ class ToolState:
         self.placing = False
         self.note = None
         self.bool_note = None
+        self.array_note = None
         self.shape = SHAPE_KINDS[0]
         self.sign = SHAPE_SIGNS[0]
 

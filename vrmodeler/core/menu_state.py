@@ -20,6 +20,7 @@ def build(menu, detail=True):
                  expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
+                 array_note=tools.array_note,
                  shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize)
     state.update(collections=menu.scene.collection_list(), collection=tools.collection,
                  window=tools.window)
@@ -35,6 +36,8 @@ def build(menu, detail=True):
     if state["page"] == "Look":
         state["look"] = menu.scene.look_state()
         state["lens"] = menu.shortcuts.prefs.lens if menu.shortcuts is not None else "off"
+    if state["page"] == "Object" and state.get("can_edit"):
+        state["array"] = menu.scene.array_state()
     if state["page"] == "Modifiers" and state.get("can_edit"):
         state["modifiers"] = menu.scene.modifier_state()
     state["status"] = pages.status(state)
