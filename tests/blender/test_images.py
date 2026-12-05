@@ -98,3 +98,17 @@ class PreferencesAndDeleteTests(unittest.TestCase):
         name = cube.name
         self.assertTrue(scene.object_op("delete"))
         self.assertNotIn(name, bpy.data.objects)
+
+
+class MaskOpsTests(unittest.TestCase):
+    def test_operators_exist_and_voxel_estimate(self):
+        from vrmodeler.blender import mask_ops
+        for group, name, _ in mask_ops.OPS.values():
+            self.assertIsNotNone(mask_ops.operator(group, name), name)
+        cube = bl.reset_scene()
+        cube.scale = (2.0, 2.0, 2.0)
+        bpy.context.view_layer.update()
+        self.assertAlmostEqual(mask_ops.estimate(cube, 0.1), 6.0 * 4.0 / 0.01, places=0)
+        self.assertIsNone(mask_ops.sculpt_object())
+        self.assertEqual(mask_ops.voxel_remesh(), (False, None))
+        self.assertFalse(mask_ops.mask_op("clear"))

@@ -50,6 +50,12 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Object: aggiunge primitive davanti a te (20 cm), Shade Smooth/Flat, Duplicate, Apply Scale.
 - Modifiers: occhio, triangolo per aprire i parametri, su/giu', applica, elimina; "Add Modifier" per Subdivision, Mirror, Solidify, Bevel, Array, Remesh, Decimate, Smooth, Weld, Wireframe, Displace, Triangulate.
 
+### Pannello (0.9.0)
+- Schede a destra come nelle Proprieta' di Blender: Brushes e Mask (scultura), Mesh (Edit Mode), Object, poi Images, Modifiers, Settings.
+- In scultura, sempre in alto: raggio, forza, Voxel e Remesh, direzione e simmetria.
+- Scheda Mask: Mask Brush, Line Mask, Clear, Invert, Fill, Smooth, Sharpen, Grow, Shrink, Contrast, Extract, Slice.
+- Solo la mano destra ha il raggio e usa il grilletto.
+
 ### Menu e tasti (0.8.0)
 - Il menu si apre e si chiude con Y sinistro, oppure puntando con il controller destro la pallina nella mano sinistra e premendo il grilletto. La X in alto a destra lo chiude.
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).

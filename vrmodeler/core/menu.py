@@ -1,7 +1,7 @@
 from . import frame_layout, mathx, menu_actions, pages, panel, settings_actions
 from .files import Browser
 from .toolstate import MODE_TABS, ToolState
-from .wrist import BallToggle, anchored, badge_pose
+from .wrist import BallToggle, badge_pose, beside
 
 MENU_HAND = "left"
 POINTER_HAND = "right"
@@ -53,7 +53,7 @@ class MenuTool:
             rest.append(event)
         if self.pose is not None:
             self.aim(frame)
-        if self.ball.update(hand, pointer, self.local is not None, frame.scale()):
+        if self.ball.update(hand, pointer, self.pointer if self.local else None, frame.scale()):
             self.pulse(0.15)
         rest, pressed = self.ball.take(rest, POINTER_HAND)
         if pressed:
@@ -100,7 +100,7 @@ class MenuTool:
         state.update(mode=mode, radius=self.sculpt.radius, fps=self.fps(), tool=tools.tool,
                      expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
                      tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
-                     adding=tools.adding, open_mod=tools.open_mod)
+                     adding=tools.adding, open_mod=tools.open_mod, note=tools.note)
         if mode == "SCULPT" and state["page"] == "Brushes":
             state["catalog"] = self.scene.brush_catalog()
         if state["page"] == "Settings" and self.shortcuts is not None:
@@ -113,7 +113,8 @@ class MenuTool:
         return state
 
     def place(self, frame):
-        self.pose = anchored(frame.hand(MENU_HAND).grip, self.height, frame.scale())
+        self.pose = beside(frame.hand(MENU_HAND).grip, frame.head, self.height, panel.WIDTH,
+                           frame.scale())
 
     def aim(self, frame):
         origin, rot, scale = self.pose

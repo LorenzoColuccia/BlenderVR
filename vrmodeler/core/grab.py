@@ -2,7 +2,7 @@ import math
 
 from . import holds, mathx, twohand
 from .holds import Hold, hand_pose
-from .inputs import HANDS
+from .inputs import HANDS, POINTERS
 
 PUSH_DEADZONE = 0.2
 PUSH_RATE = 1.5
@@ -145,8 +145,9 @@ class GrabTool:
                 self.ray.pop(side, None)
                 continue
             near = self.reachable(frame, side, target)
-            ray = None if target is not None else self.scene.pick(hand.aim[0],
-                                                                    mathx.pose_forward(hand.aim))
+            ray = None
+            if target is None and side in POINTERS:
+                ray = self.scene.pick(hand.aim[0], mathx.pose_forward(hand.aim))
             for store, name in ((self.near, near), (self.ray, ray)):
                 if name is None:
                     store.pop(side, None)

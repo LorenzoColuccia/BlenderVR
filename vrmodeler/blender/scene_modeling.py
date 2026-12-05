@@ -1,6 +1,6 @@
 import bpy
 
-from . import edit_overlay, object_ops, paths, steps, surface
+from . import edit_overlay, mask_ops, object_ops, paths, steps, surface
 from .edit_bridge import EditBridge, edit_object
 from .modifier_bridge import ModifierBridge
 
@@ -27,6 +27,15 @@ class ModelingScene:
             paths.save_json(PREFERENCES, data)
         except OSError:
             pass
+
+    def mask_op(self, name):
+        return mask_ops.mask_op(name)
+
+    def voxel_remesh(self):
+        return mask_ops.voxel_remesh()
+
+    def set_voxel(self, world):
+        mask_ops.set_voxel(world)
 
     def current_mode(self):
         obj = bpy.context.view_layer.objects.active

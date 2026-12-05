@@ -1,5 +1,6 @@
 from . import pages
 from .panel import FOOTER, GAP, HEADER, PAD, TOOL, WIDTH, Item, Layout, Rows, cell, glyph
+from .toolstate import GLOBAL_TABS
 
 MODES = (("OBJECT", "Object"), ("SCULPT", "Sculpt"), ("EDIT", "Edit"))
 SELECT_MODES = ("vert", "edge", "face")
@@ -35,11 +36,18 @@ def toolbar(tools, state, top):
     return items, y
 
 
-def tabs(rows, state):
-    names = state.get("tabs") or ()
-    page = state.get("page")
-    if names:
-        rows.row([cell("ptab:" + name, name, "tab", on=name == page) for name in names], 0.02)
+def tab_strip(state, top):
+    x1 = WIDTH / 2.0 - GAP
+    y = top - PAD
+    items = []
+    for name in state.get("tabs") or ():
+        if name == GLOBAL_TABS[0] and items:
+            y -= TOOL * 0.4
+        rect = (x1 - TOOL, y - TOOL, x1, y)
+        items.append(Item("ptab:" + name, name, rect, "ptab", on=name == state.get("page"),
+                          icon=pages.tab_icon(name, state)))
+        y -= TOOL + GAP
+    return items, y
 
 
 def footer(state, y):
@@ -69,14 +77,17 @@ def layout(state):
         bar, tool_bottom = toolbar(tools, state, y)
         items += bar
         left += TOOL + 2.0 * GAP
-    body = Rows(left + PAD, WIDTH / 2.0 - PAD, y - PAD)
-    tabs(body, state)
+    strip, strip_bottom = tab_strip(state, y)
+    items += strip
+    right = WIDTH / 2.0 - TOOL - 2.0 * GAP
+    body = Rows(left + PAD, right - PAD, y - PAD)
     pages.page(body, state)
     items += body.items
-    bottom = min(body.bottom(), tool_bottom) - PAD
+    bottom = min(body.bottom(), tool_bottom, strip_bottom) - PAD
     if tools:
         regions.append(("toolbar", (-WIDTH / 2.0, bottom, left, y)))
-    regions.append(("body", (left, bottom, WIDTH / 2.0, y)))
+    regions.append(("body", (left, bottom, right, y)))
+    regions.append(("tabs", (right, bottom, WIDTH / 2.0, y)))
     foot, end = footer(state, bottom)
     items += foot
     regions.append(("footer", (-WIDTH / 2.0, end, WIDTH / 2.0, bottom)))

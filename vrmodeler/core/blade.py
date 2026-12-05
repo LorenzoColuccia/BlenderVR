@@ -1,5 +1,5 @@
 from . import mathx
-from .inputs import HANDS
+from .inputs import POINTERS
 from .toolstate import LINE_TOOLS, ToolState
 
 LENGTH = 1.2
@@ -52,7 +52,7 @@ class BladeTool:
                 self.armed.discard(event.hand)
                 self.cut(frame, event.hand)
         self.blades = {side: blade(frame.hand(side), frame.scale())
-                       for side in HANDS if frame.hand(side).active}
+                       for side in POINTERS if frame.hand(side).active}
         return rest
 
     def cut(self, frame, side):

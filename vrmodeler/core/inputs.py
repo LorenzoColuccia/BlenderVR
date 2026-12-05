@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from . import mathx
 
 HANDS = ("left", "right")
+POINTERS = ("right",)
 BUTTONS = ("trigger", "squeeze", "a", "b", "stick_click")
 
 

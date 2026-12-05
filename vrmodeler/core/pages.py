@@ -1,4 +1,5 @@
 from . import imagepage, modpage, settingspage
+from .sculpt_actions import voxel_unit
 from .panel import ROW, cell, radius_unit
 from .toolstate import BRUSH
 
@@ -22,6 +23,16 @@ AXES = "XYZ"
 MODE_NAMES = {"OBJECT": "Object Mode", "SCULPT": "Sculpt Mode", "EDIT": "Edit Mode"}
 
 
+TAB_GLYPHS = {"Mask": "mask", "Mesh": "mesh", "Object": "object", "Images": "picture",
+              "Modifiers": "wrench", "Settings": "gear"}
+
+
+def tab_icon(name, state):
+    if name == "Brushes":
+        return ("brush", state.get("brush") or "Draw")
+    return ("glyph", TAB_GLYPHS.get(name, "grid"))
+
+
 def toolbar(state):
     mode = state.get("mode")
     if mode == "SCULPT":
@@ -43,6 +54,13 @@ def sculpt_settings(rows, state):
                        "slider", value=strength or 0.0, enabled=strength is not None)])
     else:
         rows.row([cell("hint", dict(SCULPT_TOOLS)[tool] + ": aim and pull the trigger", "label")])
+    voxel = state.get("voxel")
+    if voxel is not None:
+        rows.row([cell("voxel", f"Voxel {voxel * 100.0:.2f} cm", "slider", value=voxel_unit(voxel),
+                       weight=2.5),
+                  cell("remesh", "Remesh", weight=1.5)])
+        if state.get("note"):
+            rows.row([cell("note", state["note"], "label")])
     direction = state.get("direction")
     mirror = state.get("mirror")
     toggles = [cell("direction", (direction or "-").replace("_", " ").title(),
@@ -89,6 +107,22 @@ def brushes_page(rows, state):
         rows.grid(brush_tiles(FAVORITES, brush, tool))
 
 
+MASK_OPS = (("clear", "Clear"), ("invert", "Invert"), ("fill", "Fill"), ("smooth", "Smooth"),
+            ("sharpen", "Sharpen"), ("grow", "Grow"), ("shrink", "Shrink"),
+            ("contrast_up", "Contrast +"), ("contrast_down", "Contrast -"))
+
+
+def mask_page(rows, state):
+    tool, brush = state.get("tool"), state.get("brush")
+    rows.row([cell("heading", "Paint mask", "heading")], ROW * 0.8)
+    rows.row([cell("maskbrush", "Mask Brush", "toggle", on=tool == BRUSH and brush == "Mask"),
+              cell("tool:line_mask", "Line Mask", "toggle", on=tool == "line_mask")])
+    rows.row([cell("heading2", "Change mask", "heading")], ROW * 0.8)
+    rows.grid([cell("maskop:" + key, label) for key, label in MASK_OPS], ROW, 3)
+    rows.row([cell("heading3", "Use mask", "heading")], ROW * 0.8)
+    rows.row([cell("maskop:extract", "Extract"), cell("maskop:slice", "Slice")])
+
+
 def mesh_page(rows, state):
     rows.grid([cell("op:" + key, label) for key, label in EDIT_OPS], ROW, 3)
 
@@ -101,7 +135,7 @@ def object_page(rows, state):
                for key, label in OBJECT_OPS], ROW, 2)
 
 
-PAGES = {"Brushes": brushes_page, "Mesh": mesh_page, "Object": object_page,
+PAGES = {"Brushes": brushes_page, "Mask": mask_page, "Mesh": mesh_page, "Object": object_page,
          "Modifiers": modpage.rows, "Images": imagepage.rows,
          "Settings": settingspage.rows}
 

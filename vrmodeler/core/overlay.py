@@ -1,7 +1,7 @@
 import math
 
 from . import mathx
-from .inputs import HANDS
+from .inputs import HANDS, POINTERS
 
 RAY_LENGTH = 4.0
 AXIS = 0.04
@@ -38,10 +38,12 @@ def hand_state(view, side):
     return "idle"
 
 
-def hand_lines(hand, scale=1.0):
-    start = hand.aim[0]
-    end = mathx.add(start, mathx.mul(mathx.pose_forward(hand.aim), RAY_LENGTH * scale))
-    coords = [start, end]
+def hand_lines(hand, scale=1.0, ray=True):
+    coords = []
+    if ray:
+        start = hand.aim[0]
+        coords += [start, mathx.add(start, mathx.mul(mathx.pose_forward(hand.aim),
+                                                     RAY_LENGTH * scale))]
     size = AXIS * scale
     for axis in ((size, 0.0, 0.0), (0.0, size, 0.0), (0.0, 0.0, size)):
         tip = mathx.add(hand.grip[0], mathx.q_rotate(hand.grip[1], axis))
@@ -116,7 +118,8 @@ def segments(view):
     for side in HANDS:
         hand = frame.hand(side)
         if hand.active:
-            out.append((COLORS[hand_state(view, side)], hand_lines(hand, frame.scale()), True))
+            lines = hand_lines(hand, frame.scale(), side in POINTERS)
+            out.append((COLORS[hand_state(view, side)], lines, True))
     outline = view.get("outline", "corners")
     for state, corners in view.get("boxes", ()):
         if corners and outline != "off":

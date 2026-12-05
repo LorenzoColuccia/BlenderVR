@@ -57,8 +57,10 @@ class BallToggle:
         self.on = False
         self.at = None
 
-    def update(self, hand, pointer, blocked, scale):
+    def update(self, hand, pointer, panel_point, scale):
         was = self.on
+        blocked = panel_point is not None and (mathx.distance(pointer.aim[0], panel_point)
+                                               < mathx.distance(pointer.aim[0], hand.grip[0]))
         self.on = (hand.active and pointer.active and not blocked
                    and points_at(pointer.aim, hand.grip[0], scale))
         self.at = (hand.grip[0], BALL_RADIUS * scale) if self.on else None
@@ -74,3 +76,19 @@ class BallToggle:
                 continue
             rest.append(event)
         return rest, pressed
+
+
+SIDE_GAP = 0.04
+MIN_DISTANCE = 0.5
+
+
+def beside(grip, head, height, width, scale):
+    rot = billboard(grip[0], head)
+    right = mathx.q_rotate(rot, (1.0, 0.0, 0.0))
+    center = mathx.add(grip[0], mathx.mul(right, (width / 2.0 + SIDE_GAP) * scale))
+    offset = mathx.sub(center, head[0])
+    if mathx.length(offset) < MIN_DISTANCE * scale:
+        center = mathx.add(head[0], mathx.mul(mathx.normalize(offset), MIN_DISTANCE * scale))
+    rot = billboard(center, head)
+    up = mathx.q_rotate(rot, (0.0, 1.0, 0.0))
+    return (mathx.add(center, mathx.mul(up, height * 0.5 * scale)), rot, scale)

@@ -24,21 +24,31 @@ def flat(rect):
     return [(x, y) for x, y, _ in quad(rect, 0.0)]
 
 
-def colored(matrix, shapes):
+def colored_batch(shapes):
     pos, col = [], []
     for tris, color in shapes:
         pos += [(x, y, 0.0) for x, y in tris]
         col += [color] * len(tris)
     if not pos:
+        return None
+    return batch_for_shader(gpu.shader.from_builtin("SMOOTH_COLOR"), "TRIS",
+                            {"pos": pos, "color": col})
+
+
+def draw_batch(matrix, batch):
+    if batch is None:
         return
     gpu.state.blend_set("ALPHA")
     shader = gpu.shader.from_builtin("SMOOTH_COLOR")
-    batch = batch_for_shader(shader, "TRIS", {"pos": pos, "color": col})
     gpu.matrix.push()
     gpu.matrix.multiply_matrix(matrix)
     shader.bind()
     batch.draw(shader)
     gpu.matrix.pop()
+
+
+def colored(matrix, shapes):
+    draw_batch(matrix, colored_batch(shapes))
 
 
 def fill(matrix, rects):
@@ -97,16 +107,3 @@ def square(rect, factor):
     size = min(x1 - x0, y1 - y0) * factor
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     return (cx - size / 2.0, cy - size / 2.0, cx + size / 2.0, cy + size / 2.0)
-
-
-def draw_tool(matrix, rect, shape):
-    points, colors = shape
-    pos = [(x, y, 0.0) for x, y in fit(rect, points)]
-    gpu.state.blend_set("ALPHA")
-    shader = gpu.shader.from_builtin("SMOOTH_COLOR")
-    batch = batch_for_shader(shader, "TRIS", {"pos": pos, "color": colors})
-    gpu.matrix.push()
-    gpu.matrix.multiply_matrix(matrix)
-    shader.bind()
-    batch.draw(shader)
-    gpu.matrix.pop()

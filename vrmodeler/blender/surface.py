@@ -111,9 +111,11 @@ def rebuild(obj, cache, now):
             "version": STATE["version"], "time": now}
 
 
-def current(obj, want_cut):
+def current(obj, want_cut, painting=False):
     cache = STATE["cache"]
     now = time.perf_counter()
+    if painting and cache is not None and cache["key"][0] == obj.name:
+        return cache
     stale = (cache is None or cache["key"][0] != obj.name
              or (cache["version"] != STATE["version"] and now - cache["time"] > MIN_REBUILD)
              or now - cache["time"] > REFRESH)
@@ -142,7 +144,8 @@ def draw(view, region):
     cut = pick_cut(view)
     if cut is None and region != "XR":
         return
-    cache = current(obj, cut is not None)
+    painting = any(b.get("state") == "active" for b in view.get("brushes", ()))
+    cache = current(obj, cut is not None, painting)
     strength = XR_MASK_STRENGTH if region == "XR" and cache["has_mask"] else 0.0
     if cache["batch"] is None or (cut is None and strength == 0.0):
         return

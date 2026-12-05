@@ -3,9 +3,9 @@ LINE_TOOLS = ("line_project", "line_trim", "line_mask")
 SCULPT_TOOLS = (BRUSH,) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
-MODE_TABS = {"SCULPT": ("Brushes", "Images", "Modifiers", "Settings"),
-             "EDIT": ("Mesh", "Images", "Modifiers", "Settings"),
-             "OBJECT": ("Object", "Images", "Modifiers", "Settings")}
+GLOBAL_TABS = ("Images", "Modifiers", "Settings")
+MODE_TABS = {"SCULPT": ("Brushes", "Mask") + GLOBAL_TABS, "EDIT": ("Mesh",) + GLOBAL_TABS,
+             "OBJECT": ("Object",) + GLOBAL_TABS}
 
 
 class ToolState:
@@ -21,6 +21,7 @@ class ToolState:
         self.extend = False
         self.segments = 1
         self.choosing = None
+        self.note = None
 
     def sync(self, mode):
         mode = mode if mode in MODE_TOOLS else "OBJECT"
