@@ -61,6 +61,11 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
+### Collection nel pannello (0.19.0)
+Sul lato destro del pannello, fra Modifiers e Look, c'e' una scheda per ogni collection della scena e sotto il "+" per crearne una nuova. Toccando una scheda si apre l'elenco degli oggetti: icona del tipo, nome (lo seleziona, in Object Mode), occhio (visibile nella vista) e fotocamera (visibile nel render); l'occhio in cima alla card nasconde l'intera collection.
+- "Move selection here" sposta gli oggetti selezionati nella collection; "New objects here" la rende attiva, cosi' le primitive aggiunte dal pannello finiscono li'.
+- Oltre 8 oggetti si sfoglia con le frecce; oltre 4 collection l'ultima scheda ("More collections") fa scorrere l'elenco. Il pannello cresce fino a circa 40 cm per far stare le schede.
+
 ### Pannello nello stile dello schizzo (0.18.0)
 Il pannello ha tre schede grandi a sinistra (Object, Edit, Sculpt) e quattro a destra (Images e Modifiers in alto, Look e Settings in basso); la scheda aperta si fonde con il corpo e il bordo la segue, con il colore della modalita' (arancio Object, blu Sculpt, verde Edit). Ogni pagina e' fatta di card con il titolo: in scultura "Tool" (strumenti, raggio, forza, stabilizzatore, direzione, Mirror X/Y/Z), "Brushes" (Favorites e All Brushes, sei tessere per riga) e "Remesh" (solo nella pagina Brushes); la pagina Mask ha le sue card; Edit ha Select, Tools e Operations; Object ha Add Mesh e Object.
 - E' piu' largo di prima (41 cm con le schede): Settings > Panel position > Size lo riduce. In basso restano riga di stato, fps e la X.

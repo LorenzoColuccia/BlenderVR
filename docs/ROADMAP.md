@@ -35,7 +35,8 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.16.0 (in prova): lente topologica: gli spigoli veri della mesh (quad come quad) intorno alla punta del pennello, in tre grandezze (Look o tasto), per decidere dove serve piu' risoluzione.
 - 0.17.0 (in prova): il pannello compare guardando il polso sinistro (angolo regolabile da Settings, 0 = spento); Left Y diventa un tasto assegnabile e di serie fa "Pin panel"; la pallina e' tolta.
 - 0.18.0 (in prova): il pannello nello stile dello schizzo: schede grandi ai lati, colore per modalita', card con il titolo, bordo che segue la scheda aperta.
-- Poi (annunciato): outliner nella pagina Object (Scene Collection, selezione, occhio = vista, fotocamera = render, barra di scorrimento).
+- 0.19.0 (in prova): le collection nel pannello: una scheda per collection a destra con il "+" per crearne, pagina con gli oggetti (selezione, occhio, fotocamera, sposta).
+- Poi (richiesti dall'utente il 2026-12-03 sera): piano di taglio senza bordo con la parte tagliata evidenziata (0.20.0), strumento Coltello con una curva e un fascio perpendicolare (0.21.0), booleane bool+ e bool- (0.22.0).
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

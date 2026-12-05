@@ -1,5 +1,13 @@
 from . import pages, settings_actions
-from .toolstate import MODE_TABS
+from .collectionpage import PAGE_ROWS
+from .toolstate import COLLECTION, MODE_TABS
+
+
+def outliner(menu, tools):
+    info = menu.scene.collection_view(tools.collection, tools.rows_from, PAGE_ROWS)
+    if info is not None:
+        tools.rows_from = info["start"]
+    return info
 
 
 def build(menu, detail=True):
@@ -13,6 +21,11 @@ def build(menu, detail=True):
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note,
                  shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize)
+    state.update(collections=menu.scene.collection_list(), collection=tools.collection,
+                 window=tools.window)
+    if state["page"] == COLLECTION:
+        state["selected_count"] = len(menu.scene.selected())
+        state["outliner"] = outliner(menu, tools)
     if mode == "SCULPT" and state["page"] == "Brushes":
         state["catalog"] = menu.scene.brush_catalog()
     if state["page"] == "Settings" and menu.shortcuts is not None:

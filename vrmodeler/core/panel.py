@@ -47,6 +47,7 @@ class Layout:
     height: float
     border: tuple = ()
     accent: str = "OBJECT"
+    shown: int = 0
 
 
 def cell(key, label, kind="button", on=False, value=0.0, enabled=True, icon=None, weight=1.0,

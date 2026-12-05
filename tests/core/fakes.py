@@ -3,6 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
+from fakes_collections import FakeCollectionMixin
 from fakes_edit import FakeEditMixin
 from fakes_look import FakeLookMixin
 from fakes_nav import FakeNavigator, Rig
@@ -13,10 +14,11 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
            (1, -1, -1), (1, -1, 1), (1, 1, 1), (1, 1, -1))
 
 
-class FakeScene(FakeEditMixin, FakeLookMixin):
+class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin):
     def __init__(self):
         self.setup_edit()
         self.setup_look()
+        self.setup_collections()
         self.objects = {}
         self.undo_steps = []
         self.selection = []

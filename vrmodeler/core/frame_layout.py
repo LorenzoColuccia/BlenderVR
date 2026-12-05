@@ -34,8 +34,11 @@ def layout(state):
     rows = Rows(-BODY / 2.0 + PAD, BODY / 2.0 - PAD, -PAD)
     page_switch(rows, state)
     pages.page(rows, state)
-    height = max(MIN_HEIGHT, CARD_GAP + FOOTER + FOOT_MARGIN - rows.bottom())
-    items = tuple(rows.items) + tuple(footer(state, height)) + tuple(tabs.items(state, height))
+    base = max(MIN_HEIGHT, CARD_GAP + FOOTER + FOOT_MARGIN - rows.bottom())
+    rail = tabs.plan(state, base)
+    height = max(base, tabs.need(len(rail.entries)))
+    items = (tuple(rows.items) + tuple(footer(state, height))
+             + tuple(tabs.items(state, height, rail)))
     body = ("panel", (-BODY / 2.0, -height, BODY / 2.0, 0.0))
-    return Layout(items, (body,) + tuple(rows.regions), height, tabs.border(state, height),
-                  state.get("mode") or "OBJECT")
+    return Layout(items, (body,) + tuple(rows.regions), height, tabs.border(state, height, rail),
+                  state.get("mode") or "OBJECT", rail.shown)
