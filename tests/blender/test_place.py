@@ -59,6 +59,13 @@ class PlaceAddTests(unittest.TestCase):
         self.assertAlmostEqual(obj.dimensions[0], 0.4, places=4)
         self.assertAlmostEqual(obj.dimensions[2], 0.4, places=4)
 
+    def test_add_at_the_world_origin_with_the_world_axes_leaves_it_straight_at_zero(self):
+        done, text, _ = self.scene.place_shape("cone", "add", (0.0, 0.0, 0.0), LEVEL, 0.3)
+        self.assertTrue(done, text)
+        obj = bpy.context.view_layer.objects.active
+        self.assertEqual(tuple(round(v, 6) for v in obj.location), (0.0, 0.0, 0.0))
+        self.assertEqual(tuple(round(v, 6) for v in obj.rotation_euler), (0.0, 0.0, 0.0))
+
     def test_add_follows_the_turn_of_the_hand(self):
         self.scene.place_shape("cube", "add", (0.0, 0.0, 0.0), TURNED, 0.2)
         obj = bpy.context.view_layer.objects.active

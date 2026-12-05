@@ -19,7 +19,8 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Grilletto su un oggetto | Lo selezioni; tenendo premuto lo trascini a distanza |
 | Stick su/giu' mentre trascini | Allontani o avvicini l'oggetto (stick della mano che trascina) |
 | Grilletto nel vuoto | Deselezioni tutto |
-| Click dello stick | Torni alla vista di partenza (davanti all'origine del mondo, scala 1:1) |
+| Click dello stick destro | Mostra o nasconde il gizmo di trasformazione sull'oggetto selezionato (Object Mode) |
+| Click dello stick sinistro | Torni alla vista di partenza (davanti all'origine del mondo, rivolto verso il centro, scala 1:1) |
 | A / B destro | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
 | B sinistro, o palmo sinistro girato verso di te | Apre il menu sul polso (vedi sotto) |
 
@@ -56,7 +57,7 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 
 ### Menu e tasti (0.8.0)
 - Il menu compare guardando il polso sinistro (dalla 0.17.0): vedi "Pannello a sguardo" qui sotto. Si nasconde con la X in alto a destra (finche' continui a guardare la mano) o guardando altrove.
-- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
+- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, click sinistro vista iniziale, click destro gizmo di trasformazione (chi aveva ancora l'assegnazione di serie sul destro la trova cambiata una volta). Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
 ### Collection nel pannello (0.19.0)
@@ -176,6 +177,9 @@ Navigazione con il Grab: gli analogici non muovono piu' la scena. Il grip nel vu
 
 ### Partenza dall'origine del mondo e origini degli oggetti (0.40.0)
 La sessione parte sempre davanti all'origine del mondo in scala 1:1 (occhi a 80 cm dall'origine e 50 cm sopra: Settings > Start view regola i due numeri e "Go to the world origin" ci riporta, come il click dello stick). Nella pagina Object il modo Origin del Transform mette l'origine degli oggetti selezionati dove tieni la mano (grilletto), e la scheda Origin ha To Geometry (centro del riquadro) e To World Origin (sposta la selezione come gruppo sull'origine del mondo). Non provato nel visore.
+
+### Add at world origin, partenza rivolta al centro, gizmo di trasformazione (0.41.0)
+Add Mesh ha un pulsante **Add at world origin** (la forma scelta in 0, 0, 0). La sessione, oltre a partire davanti all'origine, gira la vista verso il centro del mondo misurando dove guardi (e la annulla se peggiora). Il **click dello stick destro** mostra il gizmo di trasformazione al centro dell'oggetto selezionato: frecce (sposta), anelli (ruota), cubetti (scala, quello centrale scala tutto), nei colori degli assi di Blender; l'interruttore e' anche nella scheda Transform. Non provato nel visore.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.

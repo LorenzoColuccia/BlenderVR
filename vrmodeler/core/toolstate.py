@@ -50,6 +50,7 @@ class ToolState:
         self.place_sign = SHAPE_SIGNS[0]
         self.place_note = None
         self.xform = None
+        self.gizmo = False
         self.xform_axis = "free"
         self.xform_note = None
         self.deform_distance = DEFORM_DISTANCE
@@ -67,6 +68,7 @@ class ToolState:
             self.adding = False
             self.place = None
             self.xform = None
+            self.gizmo = False
             tools = MODE_TOOLS[mode]
             if tools:
                 remembered = self.last.get(mode)

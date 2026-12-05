@@ -73,7 +73,7 @@ class StartViewTests(unittest.TestCase):
         self.make()
         self.step(0)
         self.nav.sim = ((3.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 2.0)
-        self.step(1, right=self.rig.hand((0.0, 0.0, 1.0), stick_click=1.0))
+        self.step(1, left=self.rig.hand((0.0, 0.0, 1.0), stick_click=1.0))
         self.assertEqual(self.nav.sim, navigation.IDENTITY)
         self.assertEqual(len(self.nav.bases), 2)
 
@@ -82,7 +82,7 @@ class StartViewTests(unittest.TestCase):
         session.step(fakes.frame(0))
         self.assertIsNone(session.navigation.start)
 
-    def test_the_base_angle_is_always_straight_ahead(self):
+    def test_the_first_base_angle_is_straight_ahead(self):
         self.make()
         self.step(0)
         self.assertTrue(math.isclose(self.nav.bases[0][1], 0.0))

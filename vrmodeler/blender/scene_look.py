@@ -1,6 +1,7 @@
 import bpy
 
 from ..core import look
+from . import theme
 
 SHADING = {"world": "use_world_space_lighting", "cavity": "show_cavity",
            "outline": "show_object_outline"}
@@ -145,3 +146,6 @@ class LookScene:
 
     def look_forget(self):
         STATE.update(first=None, chosen=set(), refreshed=False)
+
+    def axis_colors(self):
+        return theme.axis_colors()

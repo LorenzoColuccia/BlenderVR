@@ -2,6 +2,7 @@ from . import (
     boolean_actions,
     color_actions,
     file_actions,
+    gizmo_tool,
     lens,
     mirror_planes,
     multires_actions,
@@ -18,7 +19,7 @@ INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
           ("left:b", "Left Y"), ("right:stick_click", "Right stick"), ("left:stick_click", "Left stick"))
 ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Reset view"), ("mode_object", "Object Mode"),
            ("mode_sculpt", "Sculpt Mode"), ("mode_edit", "Edit Mode"),
-           ("next_tool", "Next tool"), ("delete", "Delete"), ("duplicate", "Duplicate"),
+           ("next_tool", "Next tool"), ("gizmo", "Transform gizmo"), ("delete", "Delete"), ("duplicate", "Duplicate"),
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
            ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
            ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
@@ -28,7 +29,7 @@ ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Re
            ("mres_up", "Multires level +"), ("mres_down", "Multires level -"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "panel",
-            "right:stick_click": "home", "left:stick_click": "home"}
+            "right:stick_click": "gizmo", "left:stick_click": "home"}
 HISTORY = ("undo", "redo")
 OUTLINES = ("corners", "box", "off")
 INPUT_KEYS = tuple(key for key, _ in INPUTS)
@@ -41,6 +42,8 @@ class Preferences:
         stored = data.get("shortcuts") if isinstance(data.get("shortcuts"), dict) else {}
         valid = {k: v for k, v in stored.items() if k in INPUT_KEYS and v in ACTION_KEYS}
         self.shortcuts = {**DEFAULTS, **valid}
+        if not data.get("gizmo_key") and valid.get("right:stick_click") == "home":
+            self.shortcuts["right:stick_click"] = DEFAULTS["right:stick_click"]
         self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
         self.status = bool(data.get("status", False))
         self.mirror_axes, self.mirror_halo = mirror_planes.stored(data)
@@ -55,7 +58,7 @@ class Preferences:
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
                 "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
                 "image_sort": self.image_sort, "placement": dict(self.placement), "start_view": dict(self.start),
-                "stabilizer": self.stabilizer, "lens": self.lens}
+                "stabilizer": self.stabilizer, "lens": self.lens, "gizmo_key": True}
 
     def save(self):
         if self.saver is not None:
@@ -103,6 +106,8 @@ def execute(session, action, hand):
             session.tool_state.sync(mode)
     elif action == "next_tool":
         next_tool(session.tool_state)
+    elif action == "gizmo":
+        session.navigation.pulse(hand, 0.3 if gizmo_tool.toggle(scene, session.tool_state) else 0.05)
     elif action in SHAPE_ACTIONS:
         shape_action(session.tool_state, action)
     elif action in boolean_actions.SHORTCUTS:
