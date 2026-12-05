@@ -3,8 +3,8 @@ LINE_TOOLS = ("line_project", "line_trim", "line_mask")
 SCULPT_TOOLS = (BRUSH,) + LINE_TOOLS
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
-MODE_TABS = {"SCULPT": ("Brushes", "Modifiers"), "EDIT": ("Mesh", "Modifiers"),
-             "OBJECT": ("Object", "Modifiers")}
+MODE_TABS = {"SCULPT": ("Brushes", "Images", "Modifiers"), "EDIT": ("Mesh", "Images", "Modifiers"),
+             "OBJECT": ("Object", "Images", "Modifiers")}
 
 
 class ToolState:

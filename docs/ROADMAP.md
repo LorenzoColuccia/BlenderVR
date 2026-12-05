@@ -22,7 +22,8 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 
 ## Fase 3: interfaccia VR
 - 0.6.0 (in prova): pannello in stile Blender (intestazione con le modalita', barra degli strumenti, schede, barra di stato, colori del tema), scheda dei modificatori.
-- Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto).
+- 0.7.0 (in prova): scheda "Images" con le cartelle del PC e le anteprime; immagini di riferimento messe davanti a te e prese con le mani.
+- Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale
 - 0.6.0 (in prova): primitive, Edit Mode con selezione vertici/spigoli/facce, Move, Extrude Region, Inset, Bevel, operazioni della scheda Mesh.

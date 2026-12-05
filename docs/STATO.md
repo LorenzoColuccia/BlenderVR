@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, sopra `menu-polso`).
+Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, pull request #5, sopra `menu-polso`) e 0.7.0, immagini di riferimento dal visore (ramo `immagini`, sopra `interfaccia-modifica`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -54,7 +54,11 @@ Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - 0.6.0, verifica nel Blender dell'utente (con permesso, 2026-12-02, Blender 5.2.0, RTX 4070 SUPER con OpenGL, codice del commit fa80f74 scaricato da GitHub in una cartella temporanea, scena temporanea, poi tutto rimosso): cubo da 20 cm creato davanti, Subdivision/Mirror aggiunti, spostati, rimossi e applicati, voxel del Remesh 5,6 mm su un oggetto di 40 cm; passaggio a Edit Mode con passo di annulla; puntamento per faccia e spigolo, selezione, Extrude, Inset, Bevel a 3 segmenti (3 ms), Smooth, deseleziona tutto: ogni operazione ha registrato il suo passo (`ed.undo_push` accettato). Pannello della Edit Mode e sovrimpressione disegnati nella vista 3D senza errori, uguali alle immagini fuori schermo; shader della sovrimpressione compilato. Ctrl+Z non provato (l'utente non poteva in quel momento): da verificare nel visore.
 - 0.6.0 [fuori schermo]: pannello di ogni modalita' e sovrimpressione della Edit Mode disegnati con la GPU software (llvmpipe) e guardati come immagini: aspetto corretto, shader compilato. Non e' il visore.
 
+- 0.7.0 [test]: 133 test del nucleo (Python 3.11 e 3.13) e 42 con Blender 5.2 come modulo: cartelle (ordine, pagine, salita, errori, dischi), aggiunta di un'immagine dal pannello, presa di un'immagine in scultura, immagine girata verso l'utente e scelta con il raggio e con il grip, anteprima fatta da Blender, salvata e poi riletta dalla cache.
+- 0.7.0 [fuori schermo]: pagina "Images" disegnata e guardata come immagine; colori dell'immagine nel disegno misurati (0,5 resta 128/255 con lo shader scelto).
+
 ## Non ancora provato
+- 0.7.0 nel visore e su Windows: tutto (`docs/PROVE.md`), in particolare luoghi e dischi veri, tempo delle anteprime, immagini nel visore.
 - 0.6.0 nel visore e nel Blender dell'utente: tutto (`docs/PROVE.md`). In particolare: passi di annulla dopo cambio di modalita' e nelle operazioni della Edit Mode (in background Blender non ha la cronologia), sovrimpressione della Edit Mode nel visore, prestazioni.
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.

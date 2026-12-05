@@ -6,7 +6,7 @@ from bpy.app.handlers import persistent
 
 from ..core.recording import Recorder
 from ..core.session import Session
-from . import actionmap, draw, edit_overlay, paths
+from . import actionmap, draw, edit_overlay, paths, thumbs
 from .scene import BlenderScene
 from .sources import XrSource
 
@@ -57,6 +57,7 @@ class Runtime:
                     self.note(note)
             self.session.step(frame)
             edit_overlay.prepare(self.session.scene.edit_target())
+            thumbs.pump()
             self.cached_view = None
         except Exception:
             text = traceback.format_exc()
@@ -147,6 +148,7 @@ def register():
 
 def unregister():
     stop("add-on disabled")
+    thumbs.stop()
     for handlers, fn in ((bpy.app.handlers.xr_session_start_pre, on_xr_start),
                          (bpy.app.handlers.load_pre, on_load_pre)):
         if fn in handlers:

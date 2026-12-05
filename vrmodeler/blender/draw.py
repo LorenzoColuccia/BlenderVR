@@ -7,7 +7,7 @@ from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
 
 from ..core import overlay
-from . import edit_overlay, gpu_draw, panel_draw, surface
+from . import edit_overlay, gpu_draw, image_overlay, panel_draw, surface
 
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
@@ -89,6 +89,7 @@ def draw_scene(region):
     gpu.state.blend_set("ALPHA")
     try:
         guarded("panel", draw_panel, view)
+        guarded("images", image_overlay.draw, view, region)
         guarded("surface", surface.draw, view, region)
         guarded("edit", edit_overlay.draw, view, region)
         guarded("blades", draw_blades, view)
