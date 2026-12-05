@@ -12,7 +12,7 @@ TOOL_ICONS = {"shape": "ops.mesh.primitive_sphere_add_gizmo",
               "shape_cube": "ops.mesh.primitive_cube_add_gizmo",
               "line_project": "ops.sculpt.line_project", "line_trim": "ops.sculpt.line_trim",
               "line_mask": "ops.sculpt.line_mask", "knife": "ops.mesh.knife_tool",
-              "deform": "ops.transform.tosphere",
+              "deform": "ops.transform.tosphere", "metro": "ops.view3d.ruler",
               "select": "ops.generic.select",
               "move": "ops.transform.translate", "extrude": "ops.mesh.extrude_region_move",
               "inset": "ops.mesh.inset", "bevel": "ops.mesh.bevel"}

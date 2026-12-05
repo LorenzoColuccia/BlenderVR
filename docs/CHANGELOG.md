@@ -1,5 +1,17 @@
 # Novita'
 
+## 0.29.0
+Quarta idea della ricerca sui software simili: misurare quello che scolpisci senza uscire dal visore.
+
+- Nuovo strumento **Metro** nella pagina Sculpt (dopo Deform; l'icona e' quella del righello di Blender). Con il Metro scelto, la mano destra mostra una piccola croce: azzurra sulla superficie dell'oggetto in scultura dove punta il raggio, grigia (a 30 cm dalla mano, in scala con il mondo) se il raggio non colpisce niente.
+- **Tieni premuto il grilletto** su un punto, **trascina** e **rilascia** sull'altro: compare una linea (gialla mentre trascini, bianca quando hai finito) con una piccola croce a ogni estremita' e, a meta' strada, un'etichetta che guarda verso di te con la distanza: "12.3 cm", e in metri ("1.25 m") da 100 cm in su. Mentre trascini il numero cambia.
+- La misura e' la distanza in linea retta nella scena (non cambia se ingrandisci o rimpicciolisci il mondo con la navigazione).
+- Fino a **8 righelli** restano visibili (anche con un altro strumento di scultura, finche' sei in Sculpt Mode; spariscono in Object ed Edit Mode e tornano). Il nono fa sparire il piu' vecchio. Un tocco involontario (meno di 2 mm della mano) non lascia niente.
+- Sulla pagina del Metro: "Last: 12.3 cm" (l'ultima misura), **Remove last** e **Clear all (n)**.
+- I righelli non sono nel file .blend e non sono un passo di annulla (non cambiano la scena); si perdono chiudendo il visore o l'add-on, e restano dov'erano se sposti o scolpisci l'oggetto.
+- Sotto il cofano: `core/metro_tool.py` (gesto e righelli), `metro_spec.py`, `metro_lines.py` (le linee), `metro_actions.py` (i due pulsanti); il disegno dell'etichetta riusa il distintivo del polso (`panel_draw.draw_badge`) e le linee passano da `overlay.segments`. I righelli stanno in `ToolState.rulers`.
+- Non provato nel visore. Provato senza visore: test del nucleo (`tests/core/test_metro_tool.py`: 14, `test_metro_panel.py`: 6) e con Blender 5.2.5 (`test_metro_session.py`: gesto completo con il simulatore su un'icosfera di raggio 0,5: i punti cadono sulla superficie (a 1 cm), la corda fra x = -0,2 e 0,2 misura 40 cm +- 1, in aria il punto e' alla distanza giusta; `test_metro_draw.py`: icona e disegno delle etichette). Come appaiano la croce, la linea e l'etichetta nel visore non si puo' provare qui: punti X1-X7.
+
 ## 0.28.0
 Terza idea della ricerca sui software simili: salvare ed esportare senza togliere il visore.
 

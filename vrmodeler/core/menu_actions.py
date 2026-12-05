@@ -8,6 +8,7 @@ from . import (
     lens_actions,
     look_actions,
     mathx,
+    metro_actions,
     modifier_actions,
     sculpt_actions,
     settings_actions,
@@ -78,6 +79,7 @@ HANDLERS.update(modifier_actions.HANDLERS)
 HANDLERS.update(image_actions.HANDLERS)
 HANDLERS.update(lens_actions.HANDLERS)
 HANDLERS.update(look_actions.HANDLERS)
+HANDLERS.update(metro_actions.HANDLERS)
 HANDLERS.update(settings_actions.HANDLERS)
 HANDLERS.update(sculpt_actions.HANDLERS)
 

@@ -1,6 +1,6 @@
 import math
 
-from . import deform_lines, knife_lines, mathx, shape_lines
+from . import deform_lines, knife_lines, mathx, metro_lines, shape_lines
 from .inputs import HANDS, POINTERS
 
 RAY_LENGTH = 4.0
@@ -116,6 +116,10 @@ def segments(view):
         out.append((knife_lines.COLORS[item["state"]], knife_lines.lines(item), False))
     for item in view.get("spheres", ()):
         out.append((deform_lines.COLORS[item["state"]], deform_lines.lines(item), False))
+    for item in view.get("rulers", ()):
+        out.append((metro_lines.COLORS[item["state"]], metro_lines.lines(item), False))
+    for item in view.get("tips", ()):
+        out.append((metro_lines.COLORS[item["state"]], metro_lines.tip_lines(item), False))
     return out
 
 
