@@ -2,7 +2,7 @@ import unittest
 
 import fakes
 from test_menu import HEAD, WRIST, palm_away, palm_toward, pointer_at
-from vrmodeler.core import blade, mathx, overlay, panel
+from vrmodeler.core import blade, frame_layout, mathx, overlay, pages, panel
 from vrmodeler.core.inputs import Frame
 from vrmodeler.core.session import Session
 from vrmodeler.core.undolog import Entry
@@ -10,17 +10,26 @@ from vrmodeler.core.undolog import Entry
 
 class PanelLayoutTests(unittest.TestCase):
     def test_object_mode_layout(self):
-        items, height = panel.layout({"mode": "OBJECT", "can_sculpt": False, "fps": 72.0})
-        mode = next(i for i in items if i.key == "mode")
-        self.assertFalse(mode.enabled)
+        built = frame_layout.layout({"mode": "OBJECT", "can_edit": False, "fps": 72.0,
+                                     "tabs": ("Object", "Modifiers"), "page": "Object"})
+        items, height = built.items, built.height
+        self.assertFalse(next(i for i in items if i.key == "mode:SCULPT").enabled)
+        self.assertTrue(next(i for i in items if i.key == "mode:OBJECT").on)
         self.assertEqual(items[-1].label, "72 fps")
         self.assertTrue(all(-height <= i.rect[1] < i.rect[3] <= 0.0 for i in items))
+        self.assertNotIn("toolbar", dict(built.regions))
 
     def test_sculpt_layout_fits_and_rows_do_not_overlap(self):
         state = {"mode": "SCULPT", "brush": "Clay", "radius": 0.05, "strength": None,
-                 "direction": None, "mirror": None}
-        items, height = panel.layout(state)
-        self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(panel.FAVORITES))
+                 "direction": None, "mirror": None, "can_edit": True, "tool": "brush",
+                 "tabs": ("Brushes", "Modifiers"), "page": "Brushes"}
+        built = frame_layout.layout(state)
+        items, height = built.items, built.height
+        self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(pages.FAVORITES))
+        self.assertEqual([i.key for i in items if i.kind == "tool"],
+                         ["tool:brush", "tool:line_project", "tool:line_trim", "tool:line_mask"])
+        toolbar = dict(built.regions)["toolbar"]
+        self.assertTrue(all(i.rect[2] <= toolbar[2] for i in items if i.kind == "tool"))
         for item in items:
             self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
             self.assertTrue(-height <= item.rect[1])
@@ -78,12 +87,12 @@ class PanelToolsTests(unittest.TestCase):
     def test_expand_shows_catalog_tabs_and_brush_icons(self):
         self.step(0)
         self.assertIn("brush:Mask", self.keys())
-        self.click(1, "expand")
+        self.click(1, "brushes:all")
         keys = self.keys()
-        self.assertIn("tab:Transform", keys)
+        self.assertIn("cat:Transform", keys)
         self.assertIn("brush:Clay", keys)
         self.assertNotIn("brush:Mask", keys)
-        self.click(3, "tab:Transform")
+        self.click(3, "cat:Transform")
         self.assertIn("brush:Snake Hook", self.keys())
         tile = next(i for i in self.session.view()["panel"]["items"] if i.key == "brush:Grab")
         self.assertEqual(tile.icon, ("brush", "Grab"))

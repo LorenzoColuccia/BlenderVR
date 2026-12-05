@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronta da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3, provata nel visore). In prova: 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, sopra `scultura-vr`, pull request #4).
+Aggiornato: 2026-12-02. Versione stabile: 0.2.3 (pull request #1 unita in `main`). Esperimento di scultura fatto (E1). Pronte da unire: 0.3.2, scultura in VR (ramo `scultura-vr`, pull request #3) e 0.5.3, menu sul polso con icone e strumenti a lama (ramo `menu-polso`, pull request #4), entrambe provate nel visore. In prova: 0.6.0, pannello in stile Blender, modificatori ed Edit Mode (ramo `interfaccia-modifica`, sopra `menu-polso`).
 
 ## Cosa c'e'
 - 0.2.0: navigazione (presa del mondo a una e due mani, rotazione a scatti, ritorno), selezione e trascinamento con il grilletto, presa da vicino con il grip, spostamento della selezione, annulla/ripeti dai controller, riquadri colorati, presa e raggio in scala con il mondo, navigazione nelle registrazioni.
@@ -49,8 +49,13 @@ Aggiornato: 2026-12-01. Versione stabile: 0.2.3 (pull request #1 unita in `main`
 - 0.5.2, verifica nella vista 3D del PC dell'utente (con permesso, disegno temporaneo sul suo oggetto, nulla modificato, vista e impostazioni rimesse): linea di taglio e lato rosso giusti, maschera scurita dal componente.
 - 0.5.2 [visore]: ancora niente linea di taglio ne' maschera. Causa trovata leggendo lo stato della sessione dell'utente: la normale della lama sovrascritta dal nome della mano, disegno fallito e componente della superficie spento ("can't multiply sequence by non-int of type 'float'"). Corretto in 0.5.3; verificato con le pose reali dei controller nella vista 3D del PC.
 
+- 0.5.3 [visore]: "i test di ieri funzionavano tutti" (2026-12-02): pannello sul polso, icone e schede, raggio sugli oggetti scalati, Line Project/Trim/Mask con linea di taglio e maschera nel visore, annulla.
+- 0.6.0 [test]: 128 test del nucleo (Python 3.11 e 3.13) e 40 con Blender 5.2 come modulo, tra cui pila dei modificatori, primitive in grandezza reale, Edit Mode (puntamento per vertice/faccia, Move, Extrude annullato, Inset, Bevel, Subdivide) e dati della sovrimpressione.
+- 0.6.0, verifica nel Blender dell'utente (con permesso, 2026-12-02, Blender 5.2.0, RTX 4070 SUPER con OpenGL, codice del commit fa80f74 scaricato da GitHub in una cartella temporanea, scena temporanea, poi tutto rimosso): cubo da 20 cm creato davanti, Subdivision/Mirror aggiunti, spostati, rimossi e applicati, voxel del Remesh 5,6 mm su un oggetto di 40 cm; passaggio a Edit Mode con passo di annulla; puntamento per faccia e spigolo, selezione, Extrude, Inset, Bevel a 3 segmenti (3 ms), Smooth, deseleziona tutto: ogni operazione ha registrato il suo passo (`ed.undo_push` accettato). Pannello della Edit Mode e sovrimpressione disegnati nella vista 3D senza errori, uguali alle immagini fuori schermo; shader della sovrimpressione compilato. Ctrl+Z non provato (l'utente non poteva in quel momento): da verificare nel visore.
+- 0.6.0 [fuori schermo]: pannello di ogni modalita' e sovrimpressione della Edit Mode disegnati con la GPU software (llvmpipe) e guardati come immagini: aspetto corretto, shader compilato. Non e' il visore.
+
 ## Non ancora provato
-- 0.5.3 nel visore: pannello attaccato al polso, icone e schede, raggio sugli oggetti scalati, strumenti a lama (`docs/PROVE.md`).
+- 0.6.0 nel visore e nel Blender dell'utente: tutto (`docs/PROVE.md`). In particolare: passi di annulla dopo cambio di modalita' e nelle operazioni della Edit Mode (in background Blender non ha la cronologia), sovrimpressione della Edit Mode nel visore, prestazioni.
 - 0.2.0 nel visore: tutta la navigazione, selezione, trascinamento, annulla/ripeti dai controller (`docs/PROVE.md`).
 - Scene pesanti.
 

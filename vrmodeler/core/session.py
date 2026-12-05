@@ -2,6 +2,7 @@ import time
 import traceback
 
 from .commands import Commands, register_builtin
+from .edit import EditTool
 from .grab import GrabTool
 from .history import UndoWatch
 from .inputs import Buttons, Frame
@@ -41,11 +42,12 @@ class Session:
         self.tool_state = ToolState()
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state)
         self.blade = BladeTool(scene, self.undo_log, self.tool_state, haptics, note)
+        self.edit = EditTool(scene, self.undo_log, self.tool_state, haptics)
         self.stats = FrameStats()
         self.menu = MenuTool(scene, self.sculpt, self.undo_log, haptics, fps=self.stats.fps,
                              tools=self.tool_state)
-        self.tools = [self.undo_watch, self.menu, self.blade, self.sculpt, self.grab,
-                      self.navigation]
+        self.tools = [self.undo_watch, self.menu, self.blade, self.sculpt, self.edit,
+                      self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -56,6 +58,7 @@ class Session:
 
     def step(self, frame):
         start = self.clock()
+        self.tool_state.sync(self.scene.current_mode())
         events = self.buttons.update(frame)
         for tool in self.tools:
             events = tool.update(frame, events)
@@ -68,7 +71,7 @@ class Session:
         return events
 
     def history(self, kind):
-        if self.grab.interrupt():
+        if self.grab.interrupt() or self.edit.interrupt():
             return ("none", None)
         return self.undo_log.plan(kind)
 
@@ -97,12 +100,15 @@ class Session:
         data.update(self.navigation.view())
         data.update(self.sculpt.view())
         data.update(self.blade.view())
+        data.update(self.edit.view())
         data["sculpt_target"] = self.scene.sculpt_target()
+        data["edit_target"] = self.scene.edit_target()
         data.update(self.menu.view())
         if data["panel"] is not None:
             hidden = {MENU_HAND, POINTER_HAND} if data["panel"]["pointer"] else {MENU_HAND}
             data["brushes"] = [b for b in data["brushes"] if b["side"] not in hidden]
             data["blades"] = [b for b in data["blades"] if b["side"] not in hidden]
+            data["edit_hover"] = [h for h in data["edit_hover"] if h["side"] not in hidden]
         data["boxes"] = self.boxes(data)
         data["stats"] = self.stats.summary()
         data["errors"] = self.errors

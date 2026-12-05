@@ -34,6 +34,9 @@ class UndoLog:
     def push_transforms(self, before, after):
         self.add(Entry("transforms", 0, freeze(before), freeze(after)))
 
+    def push_values(self, before, after):
+        self.add(Entry("values", 0, tuple(tuple(i) for i in before), tuple(tuple(i) for i in after)))
+
     def undo(self):
         if not self.done:
             return None
@@ -53,7 +56,7 @@ class UndoLog:
         if entry is None:
             return ("blender", 1)
         if entry.before:
-            return ("transforms", entry.before if kind == "undo" else entry.after)
+            return (entry.kind, entry.before if kind == "undo" else entry.after)
         return ("blender", entry.steps)
 
     def last(self):

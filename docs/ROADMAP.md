@@ -21,10 +21,12 @@ Esito: si'. Un tratto per frame costa circa 0,3 ms anche su 160.000 vertici; il 
 Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito atteso: si' o no, con misure. Se no: pennelli propri per la bozza (numpy) o patch in C++. Dal sorgente di Blender: in modalita' scultura i passi del tratto usano direttamente la posizione 3D che passiamo; il raggio in unita' di scena ("locked size" = SCENE) non dipende dalla vista; solo l'inizio del tratto controlla con il mouse 2D che si sia sopra la mesh.
 
 ## Fase 3: interfaccia VR
-Pannelli e menu radiali, testo, suggerimenti, inserimento numeri.
+- 0.6.0 (in prova): pannello in stile Blender (intestazione con le modalita', barra degli strumenti, schede, barra di stato, colori del tema), scheda dei modificatori.
+- Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto).
 
 ## Fase 4: modellazione poligonale
-Primitive, modifica di vertici, spigoli e facce, estrusione, tagli ad anello, bevel, simmetria, aggancio, misure.
+- 0.6.0 (in prova): primitive, Edit Mode con selezione vertici/spigoli/facce, Move, Extrude Region, Inset, Bevel, operazioni della scheda Mesh.
+- Poi: Loop Cut e selezione ad anello, Knife, rotazione e scala della selezione con il controller, simmetria e proporzionale, aggancio, misure.
 
 ## Decisioni prese
 - 2026-12-01: la scultura ha la priorita' sulla modellazione poligonale; numpy ammesso.

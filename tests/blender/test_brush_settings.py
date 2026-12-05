@@ -18,11 +18,13 @@ class BrushSettingsTests(unittest.TestCase):
             bpy.ops.object.mode_set(mode="OBJECT")
 
     def test_object_mode_state(self):
-        self.assertEqual(self.scene.panel_state(), {"mode": "OBJECT", "can_sculpt": True})
+        self.assertEqual(self.scene.panel_state(),
+                         {"mode": "OBJECT", "can_edit": True, "object": "Box"})
         self.assertFalse(self.scene.set_mode("OBJECT"))
 
     def test_sculpt_settings_round_trip(self):
-        self.assertTrue(self.scene.set_mode("SCULPT"))
+        self.assertEqual(self.scene.set_mode("SCULPT"), 0)
+        self.assertEqual(self.scene.current_mode(), "SCULPT")
         state = self.scene.panel_state()
         self.assertEqual(state["mode"], "SCULPT")
         self.assertEqual(state["mirror"], (False, False, False))
@@ -38,7 +40,8 @@ class BrushSettingsTests(unittest.TestCase):
         self.assertEqual(self.scene.panel_state()["brush"], "Clay Strips")
         self.assertEqual(self.scene.sculpt_brush(), "CLAY_STRIPS")
         self.assertFalse(self.scene.set_brush("No Such Brush"))
-        self.assertTrue(self.scene.set_mode("OBJECT"))
+        self.scene.set_mode("OBJECT")
+        self.assertEqual(self.scene.current_mode(), "OBJECT")
         self.assertEqual(self.cube.mode, "OBJECT")
 
     def test_opposite_directions(self):

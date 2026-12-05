@@ -1,0 +1,100 @@
+import os
+import struct
+import sys
+import zlib
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+import bpy
+import gpu
+from mathutils import Matrix
+
+from vrmodeler.blender import edit_overlay, icons, panel_draw
+from vrmodeler.core import frame_layout, panel
+from vrmodeler.core.toolstate import MODE_TABS
+
+PIXELS_PER_METER = 3200
+MODS = [{"name": "Mirror", "type": "MIRROR", "show": True,
+         "values": {"use_axis:0": True, "use_axis:1": False, "use_axis:2": False}},
+        {"name": "Bevel", "type": "BEVEL", "show": True, "values": {"width": 0.01, "segments": 2}},
+        {"name": "Subdivision", "type": "SUBSURF", "show": False, "values": {"levels": 2}}]
+STATES = {
+    "sculpt": {"mode": "SCULPT", "tool": "brush", "brush": "Clay Strips", "radius": 0.04,
+               "strength": 0.6, "direction": "ADD", "mirror": (True, False, False),
+               "page": "Brushes", "object": "Head", "fps": 72.0},
+    "sculpt_all": {"mode": "SCULPT", "tool": "line_project", "brush": "Draw", "radius": 0.04,
+                   "strength": 0.6, "direction": "ADD", "mirror": (False, False, False),
+                   "page": "Brushes", "expanded": True, "cat": "Transform", "object": "Head"},
+    "edit": {"mode": "EDIT", "tool": "extrude", "select_mode": (False, False, True),
+             "page": "Mesh", "object": "Cube", "counts": (4, 8), "fps": 90.0},
+    "modifiers": {"mode": "OBJECT", "page": "Modifiers", "modifiers": MODS,
+                  "open_mod": "Bevel", "object": "Cube"},
+    "object": {"mode": "OBJECT", "page": "Object", "object": "Cube"},
+}
+
+
+def state_for(name):
+    state = dict(STATES[name], can_edit=True)
+    state["tabs"] = MODE_TABS[state["mode"]]
+    state["catalog"] = icons.load()
+    from vrmodeler.core import pages
+    state["status"] = pages.status(state)
+    return state
+
+
+def write_png(path, width, height, rgba):
+    rows = b"".join(b"\x00" + bytes(rgba[(height - 1 - y) * width * 4:(height - y) * width * 4])
+                    for y in range(height))
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF))
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    with open(path, "wb") as handle:
+        handle.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                     + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+def ortho(x0, x1, y0, y1):
+    return Matrix(((2.0 / (x1 - x0), 0.0, 0.0, -(x1 + x0) / (x1 - x0)),
+                   (0.0, 2.0 / (y1 - y0), 0.0, -(y1 + y0) / (y1 - y0)),
+                   (0.0, 0.0, -1.0, 0.0), (0.0, 0.0, 0.0, 1.0)))
+
+
+def render(name, folder, hover=None):
+    built = frame_layout.layout(state_for(name))
+    width = int(panel.WIDTH * PIXELS_PER_METER)
+    height = int(built.height * PIXELS_PER_METER)
+    offscreen = gpu.types.GPUOffScreen(width, height)
+    data = {"pose": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 1.0), "height": built.height,
+            "items": built.items, "regions": built.regions, "hover": hover}
+    with offscreen.bind():
+        fb = gpu.state.active_framebuffer_get()
+        fb.clear(color=(0.05, 0.05, 0.05, 1.0))
+        gpu.state.blend_set("ALPHA")
+        with gpu.matrix.push_pop(), gpu.matrix.push_pop_projection():
+            gpu.matrix.load_matrix(Matrix.Identity(4))
+            gpu.matrix.load_projection_matrix(ortho(-panel.WIDTH / 2.0, panel.WIDTH / 2.0,
+                                                    -built.height, 0.0))
+            for _ in range(10):
+                panel_draw.draw_panel(data)
+        buffer = fb.read_color(0, 0, width, height, 4, 0, "UBYTE")
+    offscreen.free()
+    buffer.dimensions = width * height * 4
+    path = os.path.join(folder, f"panel_{name}.png")
+    write_png(path, width, height, list(buffer))
+    return path
+
+
+def main():
+    folder = sys.argv[-1] if len(sys.argv) > 1 else "."
+    os.makedirs(folder, exist_ok=True)
+    gpu.init()
+    print("edit shader", "ok" if edit_overlay.shader() is not None else edit_overlay.STATE["failed"])
+    hovers = {"edit": "tool:inset", "sculpt": "brush:Clay"}
+    for name in STATES:
+        print(render(name, folder, hovers.get(name)))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+if __name__ == "__main__":
+    main()

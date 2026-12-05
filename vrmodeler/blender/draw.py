@@ -7,7 +7,7 @@ from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix
 
 from ..core import overlay
-from . import panel_draw, surface
+from . import edit_overlay, gpu_draw, panel_draw, surface
 
 HANDLES = []
 PROVIDER = {"view": None, "last_redraw": 0.0}
@@ -53,7 +53,7 @@ def draw_blades(view):
     for shape in view.get("blades", ()):
         gpu.state.depth_test_set("LESS_EQUAL")
         rect = (0.0, -shape["half_height"], shape["length"], shape["half_height"])
-        panel_draw.fill(blade_matrix(shape), [(rect, BLADE_FILL[shape["state"]], 0.0)])
+        gpu_draw.fill(blade_matrix(shape), [(rect, BLADE_FILL[shape["state"]], 0.0)])
 
 
 def draw_panel(view):
@@ -70,6 +70,7 @@ def draw_badge(view):
 
 
 def guarded(name, function, *args):
+    gpu.state.blend_set("ALPHA")
     try:
         function(*args)
     except Exception as error:
@@ -89,6 +90,7 @@ def draw_scene(region):
     try:
         guarded("panel", draw_panel, view)
         guarded("surface", surface.draw, view, region)
+        guarded("edit", edit_overlay.draw, view, region)
         guarded("blades", draw_blades, view)
         guarded("lines", draw_lines, view)
         guarded("badge", draw_badge, view)
