@@ -107,9 +107,10 @@ def pass_uniforms(program, cut, strength):
     program.uniform_float("DepthBias", DEPTH_BIAS)
 
 
-def ring_uniforms(program, ring):
+def ring_uniforms(program, ring, xray=False):
     program.uniform_float("RingCenter", tuple(ring["center"]) + (ring["radius"],))
     program.uniform_float("RingColor", ring["color"])
+    program.uniform_float("Xray", 1.0 if xray else 0.0)
     program.uniform_float("DepthBias", DEPTH_BIAS * (ACTIVE_BIAS if ring["state"] == "active"
                                                       else 1.0))
 
@@ -153,3 +154,11 @@ def draw(view, region):
         begin(RING["shader"], obj, view_projection)
         ring_uniforms(RING["shader"], ring)
         cache["batch"].draw(RING["shader"])
+    active = [ring for ring in rings if ring["state"] == "active"]
+    if active:
+        gpu.state.depth_test_set("NONE")
+        for ring in active:
+            begin(RING["shader"], obj, view_projection)
+            ring_uniforms(RING["shader"], ring, True)
+            cache["batch"].draw(RING["shader"])
+        gpu.state.depth_test_set("LESS_EQUAL")

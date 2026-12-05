@@ -84,41 +84,99 @@ class PlaneGeometryTests(unittest.TestCase):
         self.assertEqual(overlay.segments(dict(view, mirror_planes=[])), [])
 
 
+class AxesAndHaloTests(unittest.TestCase):
+    def kinds(self, found):
+        return [alpha for _, alpha, _ in mirror_planes.planes(found)]
+
+    def test_with_both_on_the_active_planes_are_lit_and_the_others_faint(self):
+        found = item(on=(True, False, True), fixed=True, halo=True)
+        alphas = self.kinds(found)
+        self.assertEqual(len(alphas), 3)
+        self.assertEqual(alphas, [mirror_planes.PLANE_ALPHA[True], mirror_planes.PLANE_ALPHA[False],
+                                  mirror_planes.PLANE_ALPHA[True]])
+        self.assertEqual(len(mirror_planes.segments(found)), 6)
+
+    def test_axes_alone_show_all_three_planes_faint_even_where_a_symmetry_is_on(self):
+        found = item(on=(True, False, True), fixed=True, halo=False)
+        self.assertEqual(self.kinds(found), [mirror_planes.PLANE_ALPHA[False]] * 3)
+        for color, ends, depth in mirror_planes.segments(found):
+            self.assertIn(color[3], (mirror_planes.LINE_ALPHA[False], mirror_planes.EDGE_ALPHA[False]))
+
+    def test_halo_alone_shows_only_the_planes_of_the_active_symmetries_lit(self):
+        found = item(on=(True, False, True), fixed=False, halo=True)
+        self.assertEqual(self.kinds(found), [mirror_planes.PLANE_ALPHA[True]] * 2)
+        colours = [c for c, _, _ in mirror_planes.planes(found)]
+        self.assertEqual(colours, [mirror_planes.AXIS_RGB[0], mirror_planes.AXIS_RGB[2]])
+        self.assertEqual(len(mirror_planes.segments(found)), 4)
+        for color, _, _ in mirror_planes.segments(found):
+            self.assertIn(color[3], (mirror_planes.LINE_ALPHA[True], mirror_planes.EDGE_ALPHA[True]))
+
+    def test_with_both_off_or_nothing_active_there_is_nothing_to_draw(self):
+        self.assertEqual(mirror_planes.planes(item(on=(True, True, True), fixed=False, halo=False)), [])
+        self.assertEqual(mirror_planes.segments(item(on=(True, True, True), fixed=False, halo=False)), [])
+        self.assertEqual(mirror_planes.planes(item(on=(False, False, False), fixed=False, halo=True)), [])
+
+    def test_an_item_without_the_two_flags_draws_as_before(self):
+        self.assertEqual(len(mirror_planes.planes(item(on=(True, False, False)))), 3)
+
+
 class MirrorSettingTests(UiSession):
     def setUp(self):
         super().setUp()
         self.scene.sculpt_object = "Blob"
         self.scene.mirror = item(on=(True, True, False))
 
-    def test_off_by_default_and_the_view_shows_nothing(self):
-        self.assertFalse(self.session.prefs.mirror_planes)
+    def test_by_default_the_halo_is_on_the_axes_are_off_and_the_active_planes_show(self):
+        self.assertFalse(self.session.prefs.mirror_axes)
+        self.assertTrue(self.session.prefs.mirror_halo)
+        self.step()
+        self.assertEqual(self.session.view()["mirror_planes"],
+                         [dict(self.scene.mirror, fixed=False, halo=True)])
+
+    def test_no_symmetry_and_no_axes_shows_nothing(self):
+        self.scene.mirror = item(on=(False, False, False))
         self.step()
         self.assertEqual(self.session.view()["mirror_planes"], [])
 
-    def test_the_toggle_in_settings_turns_the_planes_on_and_saves_it(self):
+    def test_the_two_toggles_in_settings_work_and_save(self):
         self.step()
         self.click("ptab:Settings")
-        self.assertIn("showplanes", self.items())
-        self.click("showplanes")
-        self.assertTrue(self.session.prefs.mirror_planes)
-        self.assertTrue(self.scene.preferences["mirror_planes"])
-        self.assertEqual(self.session.view()["mirror_planes"], [self.scene.mirror])
-        self.click("showplanes")
+        items = self.items()
+        self.assertEqual((items["showaxes"].on, items["showhalo"].on), (False, True))
+        self.assertNotIn("showplanes", items)
+        self.click("showaxes")
+        self.assertTrue(self.session.prefs.mirror_axes)
+        self.assertTrue(self.scene.preferences["mirror_axes"])
+        self.assertEqual(self.session.view()["mirror_planes"][0]["fixed"], True)
+        self.click("showhalo")
+        self.assertFalse(self.session.prefs.mirror_halo)
+        self.assertFalse(self.scene.preferences["mirror_halo"])
+        self.assertEqual(self.session.view()["mirror_planes"][0]["halo"], False)
+        self.click("showaxes")
         self.assertEqual(self.session.view()["mirror_planes"], [])
-        self.assertFalse(self.scene.preferences["mirror_planes"])
 
     def test_without_an_object_there_are_no_planes_even_when_on(self):
-        self.session.prefs.mirror_planes = True
+        self.session.prefs.mirror_axes = True
         self.scene.mirror = None
         self.step()
         self.assertEqual(self.session.view()["mirror_planes"], [])
 
-    def test_the_preference_survives_a_reload_and_bad_values_are_ignored(self):
-        prefs = shortcuts.Preferences({"mirror_planes": True})
-        self.assertTrue(prefs.mirror_planes)
-        self.assertTrue(shortcuts.Preferences(prefs.to_dict()).mirror_planes)
-        self.assertFalse(shortcuts.Preferences({"mirror_planes": 0}).mirror_planes)
-        self.assertFalse(shortcuts.Preferences(None).mirror_planes)
+    def test_the_preferences_survive_a_reload_and_bad_values_are_ignored(self):
+        prefs = shortcuts.Preferences({"mirror_axes": True, "mirror_halo": False})
+        self.assertEqual((prefs.mirror_axes, prefs.mirror_halo), (True, False))
+        again = shortcuts.Preferences(prefs.to_dict())
+        self.assertEqual((again.mirror_axes, again.mirror_halo), (True, False))
+        bad = shortcuts.Preferences({"mirror_axes": 0, "mirror_halo": 0})
+        self.assertEqual((bad.mirror_axes, bad.mirror_halo), (False, False))
+        fresh = shortcuts.Preferences(None)
+        self.assertEqual((fresh.mirror_axes, fresh.mirror_halo), (False, True))
+
+    def test_the_old_planes_switch_keeps_the_planes_it_showed(self):
+        old = shortcuts.Preferences({"mirror_planes": True})
+        self.assertEqual((old.mirror_axes, old.mirror_halo), (True, True))
+        self.assertNotIn("mirror_planes", old.to_dict())
+        self.assertFalse(shortcuts.Preferences({"mirror_planes": False}).mirror_axes)
+        self.assertFalse(shortcuts.Preferences({"mirror_planes": True, "mirror_axes": False}).mirror_axes)
 
 
 if __name__ == "__main__":

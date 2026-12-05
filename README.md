@@ -167,6 +167,9 @@ Con la simmetria accesa (X, Y, Z dal pannello) l'anello del pennello compare anc
 ### Le forme in mano: Add e Subtract (0.36.0)
 Nel pannello Object le forme sono icone. Premuta una forma resta ancorata alla mano destra come fantasma semitrasparente (verde = Add, rosso = Subtract), con il riquadro Add / Subtract nel pannello: il grilletto la aggiunge dove sta il fantasma, oppure la sottrae (Boolean Difference) agli oggetti che interseca, al massimo 8. Lo stick destro ne cambia la dimensione. Non provato nel visore.
 
+### Anello e piani della simmetria (correzioni) (0.37.0)
+Anello e piani della simmetria: l'alone al centro dell'anello e' largo quanto la forza (forza 1 = cerchio pieno); mentre scolpisci con il grilletto premuto l'anello si vede anche attraverso la geometria che cresce (solo la linea, piu' tenue). In Settings > Display ci sono due interruttori per i piani della simmetria: "Show mirror axes" (i tre piani, sempre) e "Light up the plane of an active symmetry" (l'alone di quelli accesi). Non provato nel visore.
+
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
 
