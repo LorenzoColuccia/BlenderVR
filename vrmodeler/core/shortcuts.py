@@ -1,4 +1,12 @@
-from . import boolean_actions, color_actions, file_actions, lens, placement, stabilizer
+from . import (
+    boolean_actions,
+    color_actions,
+    file_actions,
+    lens,
+    multires_actions,
+    placement,
+    stabilizer,
+)
 from .files import SORTS
 from .quickmode import HOLD_ACTIONS, INVERT, SMOOTH
 from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
@@ -14,7 +22,8 @@ ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Re
            ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
            ("lens", "Topology lens"), ("bool_add", "Bool +"), ("bool_sub", "Bool -"),
            ("panel", "Pin panel"), (SMOOTH, "Smooth (hold)"), (INVERT, "Invert (hold)"),
-           ("save", "Save"), ("save_version", "Save new version"), ("pick_color", "Pick color"))
+           ("save", "Save"), ("save_version", "Save new version"), ("pick_color", "Pick color"),
+           ("mres_up", "Multires level +"), ("mres_down", "Multires level -"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
 DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "panel",
             "right:stick_click": "home", "left:stick_click": "home"}
@@ -126,6 +135,8 @@ def execute(session, action, hand):
         color_actions.pick(session)
     elif action in file_actions.SHORTCUTS:
         file_actions.shortcut(session, action)
+    elif action in multires_actions.SHORTCUTS and scene.current_mode() == "SCULPT":
+        multires_actions.shortcut(session, action)
     elif action == "lens" and scene.current_mode() == "SCULPT":
         session.prefs.lens = lens.next_size(session.prefs.lens)
         session.prefs.save()

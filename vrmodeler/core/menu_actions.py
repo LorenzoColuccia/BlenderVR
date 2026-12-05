@@ -11,6 +11,7 @@ from . import (
     mathx,
     metro_actions,
     modifier_actions,
+    multires_actions,
     sculpt_actions,
     settings_actions,
 )
@@ -75,6 +76,7 @@ HANDLERS["close"] = lambda menu, name, item: menu.dismiss()
 HANDLERS.update(array_actions.HANDLERS)
 HANDLERS.update(collection_actions.HANDLERS)
 HANDLERS.update(color_actions.HANDLERS)
+HANDLERS.update(multires_actions.HANDLERS)
 HANDLERS.update(deform_actions.HANDLERS)
 HANDLERS.update(file_actions.HANDLERS)
 HANDLERS.update(modifier_actions.HANDLERS)

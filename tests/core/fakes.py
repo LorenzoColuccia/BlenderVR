@@ -122,7 +122,7 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
             state.update(voxel=self.voxel, voxel_grid=self.voxel_grid(), brush=self.brush["name"],
                          strength=self.brush["strength"],
                          direction=self.brush["direction"], mirror=tuple(self.brush["mirror"]))
-        return self.with_paint(state)
+        return self.with_extras(state)
 
     def voxel_faces(self, world):
         self.faces_asked = getattr(self, "faces_asked", 0) + 1

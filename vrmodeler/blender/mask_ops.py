@@ -19,6 +19,7 @@ OPS = {
     "slice": ("sculpt", "paint_mask_slice", {}),
 }
 MAX_FACES = 2_000_000
+WITH_MULTIRES = "Not with Multires levels"
 MEASURE_PAUSE = 1.0
 MEASURE = {"key": None, "value": 0.0, "triangles": None, "time": 0.0}
 
@@ -26,6 +27,10 @@ MEASURE = {"key": None, "value": 0.0, "triangles": None, "time": 0.0}
 def sculpt_object():
     obj = bpy.context.view_layer.objects.active
     return obj if obj is not None and obj.type == "MESH" and obj.mode == "SCULPT" else None
+
+
+def multires_of(obj):
+    return next((item for item in obj.modifiers if item.type == "MULTIRES"), None)
 
 
 def scale_of(obj):
@@ -107,6 +112,8 @@ def voxel_remesh():
     obj = sculpt_object()
     if obj is None:
         return False, None
+    if multires_of(obj) is not None:
+        return False, WITH_MULTIRES
     faces = estimate(obj, voxel_size(obj))
     if faces > MAX_FACES:
         return False, f"Voxel too small: about {faces / 1e6:.1f}M faces"

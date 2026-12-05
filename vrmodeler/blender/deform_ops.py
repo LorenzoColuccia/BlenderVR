@@ -32,12 +32,15 @@ def points_of(mesh):
 
 def usable(obj):
     mesh = obj.data
-    return len(mesh.vertices) <= MAX_VERTICES and mesh.shape_keys is None
+    return (len(mesh.vertices) <= MAX_VERTICES and mesh.shape_keys is None
+            and mask_ops.multires_of(obj) is None)
 
 
 def refusal(obj):
     if obj.data.shape_keys is not None:
         return NEED_KEYS
+    if mask_ops.multires_of(obj) is not None:
+        return mask_ops.WITH_MULTIRES
     return TOO_HEAVY if len(obj.data.vertices) > MAX_VERTICES else None
 
 

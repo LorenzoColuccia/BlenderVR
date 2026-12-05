@@ -51,6 +51,8 @@ def operands(target, layer):
 
 def problem(obj, writable):
     mesh = obj.data
+    if writable and shape_ops.mask_ops.multires_of(obj) is not None:
+        return shape_ops.mask_ops.WITH_MULTIRES
     if writable and mesh.shape_keys is not None:
         return "Shape keys are not supported"
     if writable and shape_ops.shared(mesh):
