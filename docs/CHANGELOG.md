@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.38.0
+Richiesta 4 della lista del 2026-12-05: un comando per spostare, ruotare e scalare l'oggetto selezionato.
+
+- **Scheda Transform** nella pagina Object (sotto Add Mesh): tre icone prese da Blender, **Move**, **Rotate**, **Scale**, e sotto una riga **Free / X / Y / Z**. Premi un'icona per sceglierla (di nuovo per lasciarla); sceglierla toglie la forma di Add Mesh e viceversa, e uscire dalla modalita' Object la lascia. Sotto, un suggerimento per il modo scelto e, mentre trascini, il valore in vivo ("Move 12.3 cm", "Rotate 35 deg", "Scale x1.40").
+- **Si usa con la mano destra e il grilletto.** Se punti un oggetto non selezionato, premendo il grilletto lo selezioni (come il Grab), poi lavori su di lui; se punti il vuoto lavori sulla selezione; se non c'e' niente di selezionato lo dice ("Select an object first"). Con piu' oggetti selezionati si muovono, girano e scalano insieme attorno al loro centro.
+- **Move**: l'oggetto segue la mano. Con un asse (X/Y/Z del mondo) segue solo la parte del movimento lungo quell'asse. **Rotate**: l'oggetto gira come gira la mano attorno al suo centro; con un asse resta solo la rotazione attorno a quell'asse (la parte di torsione della rotazione della mano, senza il resto). **Scale**: allontani la mano dal centro dell'oggetto e cresce, l'avvicini e rimpicciolisce (di quanto la mano si sposta lungo la retta centro-mano, in rapporto alla distanza di partenza; minimo x0,05). Con un asse scala solo quell'asse (l'asse locale dell'oggetto piu' vicino a quello del mondo; con piu' oggetti anche le distanze tra loro lungo quell'asse).
+- **Il trasformatore si vede**: tre assi nei colori di Blender (rosso, verde, blu) incrociati al centro della selezione, lunghi come 15 cm di mondo; con un asse scelto quello e' pieno e lungo il doppio e gli altri tenui; mentre trascini una corda gialla va dal centro alla mano.
+- **Un solo passo di annullamento** per trascinata, come il Grab (un solo comando al rilascio; non provato con il Ctrl-Z della finestra di Blender, solo con i test). Se non hai mosso nulla non si registra niente. Se usi l'annulla del pannello, cambi modalita' o scegli un'altra cosa a meta' trascinata, tutto torna com'era.
+- Non provato nel visore. Provato senza visore: nucleo (760 test, +42: la matematica di spostamento, rotazione con torsione, scala libera e a un asse; le linee del trasformatore; lo strumento (selezionare, muovere, ruotare, scalare, annullare, un oggetto e un gruppo); la scheda e le sue scelte) e Blender 5.2.5 (478 test, +1: le tre icone si trovano tra i file di Blender). Immagine del pannello con `tools/render_panel.py` (scena nuova `xform`) guardata. **Non provato: il visore, che il trasformatore si legga bene in VR, che le sensazioni di Rotate e di Scale siano quelle giuste.** I tre assi e la corda passano dalle stesse linee degli altri disegni (nessun programma grafico nuovo): non ne ho una immagine.
+
 ## 0.37.0
 Correzioni dalle tue prove del 2026-12-05 sulle 0.33.0 e 0.34.0, e la checklist.
 

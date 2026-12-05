@@ -170,6 +170,9 @@ Nel pannello Object le forme sono icone. Premuta una forma resta ancorata alla m
 ### Anello e piani della simmetria (correzioni) (0.37.0)
 Anello e piani della simmetria: l'alone al centro dell'anello e' largo quanto la forza (forza 1 = cerchio pieno); mentre scolpisci con il grilletto premuto l'anello si vede anche attraverso la geometria che cresce (solo la linea, piu' tenue). In Settings > Display ci sono due interruttori per i piani della simmetria: "Show mirror axes" (i tre piani, sempre) e "Light up the plane of an active symmetry" (l'alone di quelli accesi). Non provato nel visore.
 
+### Translate (sposta, ruota, scala) (0.38.0)
+Translate: nella pagina Object la scheda Transform ha Move, Rotate e Scale (icone di Blender) e un asse Free/X/Y/Z; con il grilletto destro l'oggetto selezionato (o un gruppo, attorno al suo centro) segue la mano, ruota come la mano o si ingrandisce se l'allontani. Un solo passo di annullamento per trascinata. Non provato nel visore.
+
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
 

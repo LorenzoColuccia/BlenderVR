@@ -54,6 +54,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.35.0 (in prova): con la simmetria accesa l'anello del pennello compare anche dove agisce sul lato specchiato (una copia piu' tenue per ogni combinazione di assi accesi, fino a 7), con lo stesso colore e raggio.
 - 0.36.0 (in prova): nel pannello Object le forme sono icone; premuta una forma resta ancorata alla mano destra come fantasma (verde = Add, rosso = Subtract) e il grilletto la aggiunge o la sottrae agli oggetti che interseca.
 - 0.37.0 (in prova): alone della forza che arriva al cerchio con la forza 1; l'anello si vede anche attraverso la geometria mentre scolpisci; due interruttori (assi sempre / alone della simmetria accesa); `docs/CHECKLIST.md`.
+- 0.38.0 (in prova): scheda Transform nella pagina Object: Move, Rotate, Scale come icone di Blender, asse Free/X/Y/Z, grilletto destro per trascinare, un solo passo di annullamento.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

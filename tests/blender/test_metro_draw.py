@@ -16,6 +16,16 @@ class MetroDrawTests(unittest.TestCase):
         self.assertEqual(len(points), len(colors))
         self.assertEqual(len(points) % 3, 0)
 
+    def test_the_transform_tiles_have_icons_of_blenders_own_gizmo_tools(self):
+        names = {"move": "ops.transform.translate", "rotate": "ops.transform.rotate",
+                 "scale": "ops.transform.resize"}
+        for tool, name in names.items():
+            self.assertEqual(icons.TOOL_ICONS[tool], name)
+            points, colors = icons.tool_triangles(tool)
+            self.assertGreater(len(points), 0)
+            self.assertEqual(len(points), len(colors))
+            self.assertEqual(len(points) % 3, 0)
+
     def test_the_icon_file_ships_with_this_blender(self):
         folder = bpy.utils.system_resource("DATAFILES", path="icons")
         self.assertTrue(folder)

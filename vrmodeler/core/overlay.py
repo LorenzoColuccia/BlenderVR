@@ -9,6 +9,7 @@ from . import (
     mirror_rings,
     ring_spec,
     shape_lines,
+    xform_lines,
 )
 from .inputs import HANDS, POINTERS
 
@@ -131,6 +132,8 @@ def segments(view):
         out.append((metro_lines.COLORS[item["state"]], metro_lines.tip_lines(item), False))
     for item in view.get("mirror_planes", ()):
         out += mirror_planes.segments(item)
+    for item in view.get("xforms", ()):
+        out += xform_lines.segments(item)
     return out
 
 
