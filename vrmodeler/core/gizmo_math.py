@@ -5,9 +5,14 @@ from . import mathx, xform_math
 AXES = tuple(xform_math.AXES[name] for name in "xyz")
 LENGTH = 0.18
 RING = 0.5
-HEAD = (0.8, 1.1)
+SHAFT = (0.3, 1.1)
 BOX_AT = 1.35
-PICK = 0.22
+PICK = 0.25
+REACH = 100.0
+RING_SAMPLES = 32
+MIN_DENOM = 0.04
+MIN_FACING = 0.15
+MIN_ARM = 0.3
 EPSILON = 1e-9
 HANDLES = (tuple(("scale", i) for i in range(3)) + (("uniform", None),)
            + tuple(("move", i) for i in range(3)) + tuple(("rotate", i) for i in range(3)))
@@ -17,34 +22,81 @@ def axis_of(handle):
     return None if handle is None or handle[1] is None else AXES[handle[1]]
 
 
-def segment_distance(point, start, end):
-    line = mathx.sub(end, start)
-    t = max(0.0, min(1.0, mathx.dot(mathx.sub(point, start), line) / mathx.dot(line, line)))
-    return mathx.length(mathx.sub(point, mathx.add(start, mathx.mul(line, t))))
+def perpendicular(axis):
+    first = AXES[(AXES.index(axis) + 1) % 3]
+    return first, mathx.cross(axis, first)
 
 
-def distance(handle, point, pivot, size):
+def ray_point_distance(origin, direction, point):
+    reach = max(0.0, mathx.dot(mathx.sub(point, origin), direction))
+    return mathx.length(mathx.sub(point, mathx.add(origin, mathx.mul(direction, reach))))
+
+
+def clamp(value):
+    return max(0.0, min(1.0, value))
+
+
+def ray_segment_distance(origin, direction, start, end):
+    first = mathx.mul(direction, REACH)
+    second = mathx.sub(end, start)
+    gap = mathx.sub(origin, start)
+    a, e = mathx.dot(first, first), mathx.dot(second, second)
+    f, c, b = mathx.dot(second, gap), mathx.dot(first, gap), mathx.dot(first, second)
+    denom = a * e - b * b
+    s = clamp((b * f - c * e) / denom) if denom > EPSILON else 0.0
+    t = (b * s + f) / e
+    if t < 0.0:
+        t, s = 0.0, clamp(-c / a)
+    elif t > 1.0:
+        t, s = 1.0, clamp((b - c) / a)
+    near = mathx.add(origin, mathx.mul(first, s))
+    return mathx.length(mathx.sub(near, mathx.add(start, mathx.mul(second, t))))
+
+
+def ring_points(axis, pivot, size):
+    first, second = perpendicular(axis)
+    return [mathx.add(pivot, mathx.add(mathx.mul(first, math.cos(2.0 * math.pi * i / RING_SAMPLES) * RING * size),
+                                       mathx.mul(second, math.sin(2.0 * math.pi * i / RING_SAMPLES) * RING * size)))
+            for i in range(RING_SAMPLES)]
+
+
+def distance(handle, origin, direction, pivot, size):
     kind, index = handle
-    rel = mathx.sub(point, pivot)
     if kind == "uniform":
-        return mathx.length(rel)
+        return ray_point_distance(origin, direction, pivot)
     axis = AXES[index]
-    if kind == "move":
-        return segment_distance(rel, mathx.mul(axis, HEAD[0] * size), mathx.mul(axis, HEAD[1] * size))
     if kind == "scale":
-        return mathx.length(mathx.sub(rel, mathx.mul(axis, BOX_AT * size)))
-    along = mathx.dot(rel, axis)
-    flat = mathx.length(mathx.sub(rel, mathx.mul(axis, along)))
-    return math.hypot(along, flat - RING * size)
+        return ray_point_distance(origin, direction, mathx.add(pivot, mathx.mul(axis, BOX_AT * size)))
+    if kind == "move":
+        return ray_segment_distance(origin, direction, mathx.add(pivot, mathx.mul(axis, SHAFT[0] * size)),
+                                    mathx.add(pivot, mathx.mul(axis, SHAFT[1] * size)))
+    return min(ray_point_distance(origin, direction, point) for point in ring_points(axis, pivot, size))
 
 
-def pick(point, pivot, size):
+def pick(origin, direction, pivot, size):
     best, found = PICK * size, None
     for handle in HANDLES:
-        reach = distance(handle, point, pivot, size)
+        reach = distance(handle, origin, direction, pivot, size)
         if reach < best:
             best, found = reach, handle
     return found
+
+
+def axis_param(origin, direction, pivot, axis):
+    b = mathx.dot(axis, direction)
+    denom = 1.0 - b * b
+    if denom < MIN_DENOM:
+        return None
+    gap = mathx.sub(pivot, origin)
+    return (b * mathx.dot(direction, gap) - mathx.dot(axis, gap)) / denom
+
+
+def plane_hit(origin, direction, point, normal):
+    facing = mathx.dot(direction, normal)
+    if abs(facing) < MIN_FACING:
+        return None
+    reach = mathx.dot(mathx.sub(point, origin), normal) / facing
+    return None if reach < 0.0 else mathx.add(origin, mathx.mul(direction, reach))
 
 
 def flat(vector, axis):

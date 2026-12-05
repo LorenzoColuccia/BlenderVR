@@ -1,13 +1,14 @@
 import math
 
 from . import mathx
-from .gizmo_math import AXES, BOX_AT, HEAD, RING
+from .gizmo_math import AXES, BOX_AT, RING, perpendicular
 from .mirror_planes import AXIS_RGB
 from .shape_lines import CORNERS, EDGES, disc
 
 ROPE = (1.0, 0.85, 0.2, 0.9)
 NEUTRAL = (0.88, 0.88, 0.88)
 SHAFT = 0.2
+HEAD = 0.8
 CONE = 0.055
 BOX = 0.05
 CENTER = 0.06
@@ -23,14 +24,9 @@ def tint(rgb, handle, hover, drag):
     return tuple(c + (1.0 - c) * mix for c in rgb) + (alpha,)
 
 
-def perpendicular(axis):
-    first = AXES[(AXES.index(axis) + 1) % 3]
-    return first, mathx.cross(axis, first)
-
-
 def arrow(axis, size):
     first, second = perpendicular(axis)
-    base = mathx.mul(axis, HEAD[0] * size)
+    base = mathx.mul(axis, HEAD * size)
     tip = mathx.mul(axis, 1.0 * size)
     out = [mathx.mul(axis, SHAFT * size), base]
     ring = [mathx.add(base, mathx.add(mathx.mul(first, math.cos(2.0 * math.pi * i / CONE_POINTS) * CONE * size),

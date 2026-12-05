@@ -62,7 +62,8 @@ class Session:
         self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.place = PlaceTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.xform = XformTool(scene, self.commands, self.tool_state, haptics, note)
-        self.gizmo = GizmoTool(scene, self.commands, self.tool_state, haptics, note)
+        self.gizmo = GizmoTool(scene, self.commands, self.tool_state, haptics, note,
+                               busy=lambda: self.menu.covers(POINTER_HAND))
         self.knife = KnifeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.deform = DeformTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.metro = MetroTool(scene, self.tool_state, haptics, note)
@@ -76,8 +77,8 @@ class Session:
             self.quick.hold)
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
-        self.tools = [self.shortcuts, self.quick, self.menu, self.blade, self.sculpt, self.shape,
-                      self.knife, self.deform, self.metro, self.edit, self.place, self.gizmo,
+        self.tools = [self.shortcuts, self.quick, self.menu, self.gizmo, self.blade, self.sculpt,
+                      self.shape, self.knife, self.deform, self.metro, self.edit, self.place,
                       self.xform, self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
@@ -162,6 +163,8 @@ class Session:
             for key in ("brushes", "blades", "shapes", "places", "knives", "spheres", "edit_hover"):
                 data[key] = [b for b in data[key] if b["side"] not in hidden]
         self.mirror_view(data)
+        if self.gizmo.owns_pointer():
+            data["ray"] = {}
         data["boxes"] = self.boxes(data)
         data["outline"] = self.prefs.outline
         data["lens"] = self.prefs.lens
