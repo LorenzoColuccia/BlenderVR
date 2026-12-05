@@ -1,20 +1,12 @@
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from . import (
-    color_ops,
-    icons,
-    line_tools,
-    mask_ops,
-    multires_ops,
-    shape_ops,
-    steps,
-    surface,
-)
+from . import icons, line_tools, mask_ops, panel_extras, shape_ops, steps, surface
 from .brush_settings import BrushSettings
 from .index import INDEX
 from .scene_collections import CollectionScene
 from .scene_color import ColorScene
+from .scene_dyntopo import DyntopoScene
 from .scene_files import FileScene
 from .scene_images import ImageScene
 from .scene_look import LookScene
@@ -34,7 +26,7 @@ def box_distance(obj, point):
 
 
 class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileScene, ColorScene,
-                  MultiresScene):
+                  MultiresScene, DyntopoScene):
     def __init__(self):
         self.bridge = SculptBridge()
         self.settings = BrushSettings()
@@ -62,13 +54,7 @@ class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileSc
         if target is not None:
             state["voxel"] = mask_ops.voxel_size(target)
             state["voxel_grid"] = mask_ops.voxel_grid(target)
-        paint = color_ops.state()
-        if paint is not None:
-            state["paint"] = paint
-        levels = multires_ops.state()
-        if levels is not None:
-            state["multires"] = levels
-        return state
+        return panel_extras.add(state)
 
     def set_brush(self, name):
         return self.settings.set_brush(name)

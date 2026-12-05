@@ -48,6 +48,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.29.0 (in prova): Metro: nuovo strumento di scultura, un righello fra due punti (sulla superficie o in aria) con la distanza in cm scritta a mezza via.
 - 0.30.0 (in prova): Colore: con un pennello Paint la pagina Brushes mostra la scheda Color (tavolozza di 12, cursori Hue/Sat/Val, Fill all, Show colors) e un'azione 'Pick color' assegnabile che prende il colore dal modello.
 - 0.31.0 (in prova): Multires: la scheda Multires nella pagina Brushes (Subdivide, Keep shape, livello Sculpt e View con - e +), due azioni assegnabili 'Multires level +/-', e Shape, Knife, Bool, Deform e Remesh che dicono 'Not with Multires levels' invece di fallire.
+- 0.32.0 (in prova): Dyntopo (sperimentale): scheda Dyntopo nella pagina Brushes (interruttore, metodo Constant o Brush, lunghezza dei bordi o percentuale del pennello); con Dyntopo acceso Deform, Knife, Shape, Bool, Remesh, Fill color, Pick color e Subdivide dicono 'Turn off Dyntopo first'.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

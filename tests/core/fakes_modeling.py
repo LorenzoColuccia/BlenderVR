@@ -1,12 +1,13 @@
 from fakes_color import FakeColorMixin
+from fakes_dyntopo import FakeDyntopoMixin
 from fakes_multires import FakeMultiresMixin
 
 from vrmodeler.core import array_spec
 
 
-class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin):
+class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
     def with_extras(self, state):
-        return self.with_multires(self.with_paint(state))
+        return self.with_dyntopo(self.with_multires(self.with_paint(state)))
 
     def setup_modeling(self):
         self.knives = []
@@ -18,6 +19,7 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin):
         self.setup_file()
         self.setup_color()
         self.setup_multires()
+        self.setup_dyntopo()
 
     def knife_cut(self, points, hint, scale):
         self.knives.append((points, hint, scale))

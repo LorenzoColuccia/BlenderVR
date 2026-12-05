@@ -1,5 +1,18 @@
 # Novita'
 
+## 0.32.0
+Settima e ultima idea della ricerca sui software simili: aggiungere dettaglio dove scolpisci, senza dover rimettere a posto la mesh. Sperimentale.
+
+- Nuova scheda **Dyntopo (experimental)** nella pagina Brushes (dopo Remesh, prima di Multires): l'interruttore **Dynamic topology**, due metodi **Constant** e **Brush**, e uno slider.
+- **Constant**: lo slider e' la lunghezza massima dei bordi in metri reali ("Edge 5.0 mm  ~12k faces", da 0,5 mm a 10 cm, scala logaritmica); le facce sono la stima se tutta la superficie arrivasse a quella lunghezza (un limite alto: Dyntopo lavora solo dove scolpisci). Dovrebbe restare la stessa con un oggetto ingrandito (da come ricordo il sorgente di Blender; non verificato).
+- **Brush**: lo slider e' la percentuale del raggio del pennello ("Detail 25% of the brush", da 0,5 a 100): cambiando la dimensione del pennello cambia anche il dettaglio.
+- Accendendo Dyntopo dal pannello: se il metodo di Blender era "Relative" (in pixel dello schermo: in VR non ha senso) o "Manual" passa a Constant; e se la lunghezza e' ancora quella di fabbrica di Blender (33 cm, che rischierebbe di semplificare la mesh sotto il pennello) viene messa alla lunghezza media dei bordi della mesh. Valori scelti da te non si toccano.
+- **Rifiuti**: con Dyntopo acceso la mesh letta dai dati di Blender non e' aggiornata (Blender la rimette a posto solo uscendo dal modo o salvando), quindi **Deform, Knife, Shape, Bool (sull'oggetto da modificare), Remesh, Fill all, Pick color e Subdivide (Multires)** dicono "Turn off Dyntopo first" e non fanno niente. Per la stessa ragione la cache di puntamento e' spenta: il raggio passa da Blender.
+- **Non si accende** con un Multires ("Not with Multires levels"; Blender lo accenderebbe lo stesso scrivendo "Not supported in dyntopo" nel log) o con le chiavi di forma ("Not with shape keys"; Blender qui non lo accende e non lo dice). Se Blender dice di si' ma non cambia niente: "Blender could not change Dyntopo".
+- Un tocco dell'interruttore = un annulla del visore; metodo e dettaglio sono impostazioni, non passi di annulla. Un tratto con Dyntopo resta un passo di annulla come gli altri.
+- Sotto il cofano: `blender/dyntopo_ops.py` (stato, accensione, metodo, dettaglio), `scene_dyntopo.py`, `panel_extras.py` (raccoglie gli stati del pannello di Colore, Multires e Dyntopo), `core/dyntopo_spec.py` (scale e testi), `core/dyntopo_actions.py` (scheda e slider); `mask_ops.not_flat` raccoglie i rifiuti di Multires e Dyntopo. Nuova sonda per il tuo Blender: `tools/spikes/dyntopo_probe.py` (misura il costo di un tratto con Dyntopo spento e acceso, e se i dati sono davvero vecchi): da eseguire solo con il tuo permesso, non ancora eseguita da nessuna parte.
+- Non provato nel visore. Provato senza visore: nucleo (`test_dyntopo_panel.py`: 14) e con Blender 5.2.5 (`test_dyntopo_ops.py`: 15: stato, accensione con metodo e lunghezza sensati, valori dell'utente tenuti, spegnimento senza cambiare la mesh, rifiuti con Multires e chiavi di forma, Blender che dice si' senza cambiare, metodi e dimensioni, i rifiuti di ogni strumento, cache di puntamento spenta). Non provato: **nessun tratto vero con Dyntopo** (in background Blender non esegue i tratti), il costo di un tratto, quanto la mesh letta e' vecchia, l'annulla con Dyntopo, il puntamento con la mesh del vecchio stato.
+
 ## 0.31.0
 Sesta idea della ricerca sui software simili: scolpire a livelli (come ZBrush e Blender Multires) senza uscire dal visore.
 

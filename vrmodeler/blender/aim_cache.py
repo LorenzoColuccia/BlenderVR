@@ -12,7 +12,8 @@ RECHECK = 5.0
 def usable(obj):
     mesh = obj.data
     return (len(mesh.vertices) <= MAX_VERTICES and mesh.shape_keys is None
-            and not any(modifier.show_viewport for modifier in obj.modifiers))
+            and not any(modifier.show_viewport for modifier in obj.modifiers)
+            and not obj.use_dynamic_topology_sculpting)
 
 
 class AimMesh:

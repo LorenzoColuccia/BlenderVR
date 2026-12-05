@@ -87,6 +87,8 @@ def fill():
     rgb = current()
     if obj is None or rgb is None:
         return False, NO_OBJECT, 0
+    if mask_ops.dyntopo_on(obj):
+        return False, mask_ops.WITH_DYNTOPO, 0
     mesh = obj.data
     attribute = ensure(mesh)
     weight = weights(mesh, attribute)
@@ -118,6 +120,8 @@ def pick(origin, direction):
     obj = mask_ops.sculpt_object()
     if obj is None:
         return None, NO_OBJECT
+    if mask_ops.dyntopo_on(obj):
+        return None, mask_ops.WITH_DYNTOPO
     mesh = obj.data
     attribute = mesh.color_attributes.active_color
     if attribute is None:

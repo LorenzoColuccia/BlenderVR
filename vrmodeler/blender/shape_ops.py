@@ -107,8 +107,9 @@ def problem(obj, parts, sign):
     mesh = obj.data
     if sign not in OPERATIONS or not parts[0]["faces"]:
         return "Shape failed"
-    if mask_ops.multires_of(obj) is not None:
-        return mask_ops.WITH_MULTIRES
+    flat = mask_ops.not_flat(obj)
+    if flat is not None:
+        return flat
     if mesh.shape_keys is not None:
         return "Shape keys are not supported"
     if shared(mesh):
