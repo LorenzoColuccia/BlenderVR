@@ -30,6 +30,36 @@ def centers_of(positions, triangles):
     return total
 
 
+def on_segments(point, first, second):
+    edge = second - first
+    along = np.einsum("ij,ij->i", point - first, edge) / np.maximum(
+        np.einsum("ij,ij->i", edge, edge), TINY)
+    return first + edge * np.clip(along, 0.0, 1.0)[:, None]
+
+
+def on_planes(point, first, second, third):
+    normal = np.cross(second - first, third - first)
+    size = np.einsum("ij,ij->i", normal, normal)
+    flat = size > TINY
+    height = np.einsum("ij,ij->i", point - first, normal) / np.where(flat, size, 1.0)
+    foot = point - normal * height[:, None]
+    inside = flat
+    for a, b in ((first, second), (second, third), (third, first)):
+        inside = inside & (np.einsum("ij,ij->i", np.cross(b - a, foot - a), normal) >= -SLACK * size)
+    return foot, inside
+
+
+def closest_points(point, corners):
+    first, second, third = corners[:, 0], corners[:, 1], corners[:, 2]
+    foot, inside = on_planes(point, first, second, third)
+    found = [on_segments(point, first, second), on_segments(point, second, third),
+             on_segments(point, third, first), foot]
+    gaps = [np.einsum("ij,ij->i", c - point, c - point) for c in found]
+    gaps[3] = np.where(inside, gaps[3], np.inf)
+    pick = np.argmin(np.stack(gaps), axis=0)
+    return np.choose(pick[:, None], found)
+
+
 class AimTree:
     def __init__(self):
         self.reset()
@@ -87,6 +117,35 @@ class AimTree:
         if best is None:
             return None
         return best[0], self.normal(best[1])
+
+    def closest(self, point, radius):
+        if len(self.triangles) == 0:
+            return None
+        center = np.asarray(point, dtype=np.float64)
+        gap = np.maximum(np.maximum(self.low - center, center - self.high), 0.0)
+        near = np.einsum("ij,ij->i", gap, gap)
+        reach = np.flatnonzero(near <= radius * radius)
+        reach = reach[np.argsort(near[reach])]
+        best = None
+        for index in range(0, len(reach), BATCH * 2):
+            batch = reach[index:index + BATCH * 2]
+            if best is not None and near[batch[0]] >= best[0]:
+                break
+            found = self.nearest_point(batch, center)
+            if found is not None and (best is None or found[0] < best[0]):
+                best = found
+        if best is None or best[0] > radius * radius:
+            return None
+        return best[2], self.normal(best[1]), best[0] ** 0.5
+
+    def nearest_point(self, chunks, center):
+        rows = (chunks[:, None] * CHUNK + np.arange(CHUNK)).ravel()
+        rows = rows[rows < len(self.triangles)]
+        points = closest_points(center, self.corners(rows))
+        offsets = points - center
+        gaps = np.einsum("ij,ij->i", offsets, offsets)
+        row = int(gaps.argmin())
+        return float(gaps[row]), int(rows[row]), tuple(float(v) for v in points[row])
 
     def corners(self, rows):
         return np.take(self.positions, self.triangles[rows], axis=0).astype(np.float64)

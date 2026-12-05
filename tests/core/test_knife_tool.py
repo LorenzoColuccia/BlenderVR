@@ -117,12 +117,14 @@ class KnifeToolTests(unittest.TestCase):
 
     def test_the_trigger_is_not_used_for_brush_strokes_while_the_knife_is_on(self):
         self.scene.hit_distance = 0.5
+        self.scene.touch_anywhere = True
         self.draw(arc())
         self.assertEqual(self.scene.dabs, [])
         self.assertEqual(self.session.view()["brushes"], [])
 
     def test_the_brush_gets_the_trigger_back_when_the_tool_changes(self):
         self.scene.hit_distance = 0.5
+        self.scene.touch_anywhere = True
         self.session.tool_state.choose(BRUSH)
         self.draw(arc())
         self.assertEqual(self.scene.knives, [])

@@ -12,7 +12,7 @@ from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix, Vector
 from render_panel import write_png
 
-from vrmodeler.blender import surface
+from vrmodeler.blender import blade_draw, surface
 
 WIDTH = 900
 HEIGHT = 700
@@ -33,6 +33,8 @@ CASES = {
                         "sign": "subtract", "strength": 1.0},
     "add_side": {"center": (0.12, -0.28, 0.05), "radius": 0.1, "state": "ready", "sign": "add",
                  "strength": 0.8},
+    "float": {"center": (0.0, -0.4, 0.0), "radius": 0.15, "state": "ready", "sign": "add",
+              "strength": 1.0},
     "add_wide": {"center": (0.1, -0.28, 0.05), "radius": 0.2, "state": "ready", "sign": "add",
                  "strength": 0.5},
     "add_half": {"center": (0.0, -0.3, 0.0), "radius": 0.12, "state": "ready", "sign": "add",
@@ -96,11 +98,16 @@ def blade(state):
             "scale": 1.0}
 
 
-def pixels(obj, brush, cut=None, mirror=None, raised=0.0):
+def ball_of(brush):
+    return [{"side": "right", "center": brush["center"], "radius": brush["radius"],
+             "state": brush["state"]}] if brush else []
+
+
+def pixels(obj, brush, cut=None, mirror=None, raised=0.0, ball=False):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
     view = {"sculpt_target": obj.name, "blades": [blade(cut)] if cut else [],
             "brushes": [dict(brush, side="right", normal=(0.0, -1.0, 0.0))] if brush else [],
-            "mirror": mirror}
+            "mirror": mirror, "balls": ball_of(brush) if ball else []}
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
         fb.clear(color=(0.08, 0.08, 0.1, 1.0), depth=1.0)
@@ -110,15 +117,16 @@ def pixels(obj, brush, cut=None, mirror=None, raised=0.0):
             gpu.matrix.load_matrix(look_at(EYE, Vector((0.0, 0.0, 0.0))))
             draw_scene(obj, 1.0 + raised)
             surface.draw(view, "XR")
+            blade_draw.draw({"balls": view["balls"]})
         buffer = fb.read_color(0, 0, WIDTH, HEIGHT, 4, 0, "UBYTE")
     offscreen.free()
     buffer.dimensions = WIDTH * HEIGHT * 4
     return buffer
 
 
-def render(obj, name, folder, brush, cut=None, mirror=None, raised=0.0):
+def render(obj, name, folder, brush, cut=None, mirror=None, raised=0.0, ball=False):
     path = os.path.join(folder, f"ring_{name}.png")
-    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut, mirror, raised)))
+    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut, mirror, raised, ball)))
     return path
 
 
@@ -133,6 +141,7 @@ def main():
         print(render(obj, "mirror_" + name, folder, CASES["add_side"], mirror=axes_frame(on)))
     for name in ("add", "add_active"):
         print(render(obj, name + "_buried", folder, CASES[name], raised=0.06))
+    print(render(obj, "float_ball", folder, CASES["float"], ball=True))
     print(render(obj, "cut_ready", folder, None, "ready"))
     print(render(obj, "cut_armed", folder, CASES["ready"], "armed"))
     print("failed:", surface.STATE["failed"] or "none", "| ring:", surface.RING["failed"] or "none")

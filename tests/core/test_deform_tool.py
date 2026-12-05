@@ -38,7 +38,7 @@ class DeformToolTests(unittest.TestCase):
         self.assertEqual((item["side"], item["state"]), ("right", "ready"))
         self.assertLess(mathx.distance(item["center"], (0.1, 0.0, 0.7)), 1e-9)
         self.assertAlmostEqual(item["radius"], self.session.sculpt.world_radius())
-        self.session.tool_state.deform_distance = 0.5
+        self.session.tool_state.brush_distance = 0.5
         self.step(hand(0.1))
         self.assertLess(mathx.distance(self.session.view()["spheres"][0]["center"], (0.1, 0.0, 0.5)), 1e-9)
 

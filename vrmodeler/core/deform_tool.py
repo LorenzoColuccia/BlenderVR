@@ -53,7 +53,7 @@ class DeformTool:
         return rest
 
     def aim(self, frame):
-        reach = self.tools.deform_distance * self.sculpt.scale
+        reach = self.tools.brush_distance * self.sculpt.scale
         self.balls = {side: ray_point(frame.hand(side), reach)
                       for side in POINTERS if frame.hand(side).active}
         self.turns = {side: frame.hand(side).aim[1] for side in self.balls}
