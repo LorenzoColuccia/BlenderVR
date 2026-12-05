@@ -11,6 +11,7 @@ BADGE_HEIGHT = 0.012
 TOOLTIP = 0.018
 BADGE_COLOR = (0.07, 0.07, 0.09, 0.7)
 WHITE = (1.0, 1.0, 1.0, 0.95)
+BACK_SHADE = 0.55
 
 
 def tile_parts(rect):
@@ -101,11 +102,21 @@ def prepare(data, palette):
     return CACHE
 
 
+def draw_back(matrix, data, palette):
+    base = palette["regions"]["panel"]
+    shade = tuple(c * BACK_SHADE for c in base[:3]) + (1.0,)
+    colored(matrix, [(flat(rect), shade) for name, rect in data.get("regions", ())
+                     if name == "panel"])
+
+
 def draw_panel(data):
     icons.new_frame()
     thumbs.new_frame()
     palette = theme.colors()
     matrix = pose_matrix(data["pose"])
+    if data.get("back"):
+        draw_back(matrix, data, palette)
+        return
     ready = prepare(data, palette)
     draw_batch(matrix, ready["fill"])
     draw_batch(matrix, ready["glyphs"])

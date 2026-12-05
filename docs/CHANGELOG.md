@@ -1,5 +1,16 @@
 # Novita'
 
+## 0.10.0
+Pannello fissato al controller sinistro.
+
+- Il pannello e' un oggetto rigido attaccato al controller sinistro: segue la mano in posizione e in rotazione e non si muove piu' per conto suo quando muovi la testa o avvicini la mano al viso. Prima era girato verso gli occhi e spinto ad almeno 50 cm: nelle tue registrazioni, a mano ferma, si spostava di 2-8 gradi al secondo (con punte di 15-48) e saltava quando la mano era vicina al viso.
+- Posizione di partenza scelta dai tuoi movimenti (3.875 clic delle versioni 0.7 e 0.8.2): il pannello sta 10 cm dietro il palmo, centrato sul controller, a circa 55 cm dagli occhi (nella 0.8.2 era a 38-41 cm, troppo vicino). Il bordo alto resta fermo rispetto al controller: cambiando scheda l'intestazione non si sposta.
+- Si vede dal davanti, cioe' quando il palmo sinistro e' rivolto verso di te. Se giri il controller e lo guardi da dietro compare una piastra scura senza contenuto: non si preme e il grilletto scolpisce come sempre.
+- Settings > "Panel position" (punta il titolo per aprirlo): Depth (distanza dagli occhi), Height, Side, Tilt e Size con i tasti - e +, e "Reset position". La scelta resta salvata.
+- Il puntamento non salta piu' da un pulsante all'altro quando le mani tremano (tolleranza di 3 mm) e ogni pulsante da' una sola vibrazione.
+- La pallina: con il pannello aperto e rivolto verso di te non c'e' piu' (il pannello copre la mano e punti lui): si chiude con la X in alto a destra o con Y sinistro. La pallina serve ancora per aprirlo e per chiuderlo quando lo guardi da dietro.
+- Le registrazioni (.jsonl.gz) riportano a ogni cambio i valori della posizione del pannello ("placement").
+
 ## 0.9.1
 Analisi di tutto il progetto: meno lavoro per frame con molti oggetti, errori che non fermano la sessione, immagini di OneDrive.
 

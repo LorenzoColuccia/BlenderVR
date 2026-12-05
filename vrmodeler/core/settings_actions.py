@@ -32,13 +32,22 @@ def on_status(menu, name, item):
     prefs(menu).save()
 
 
+def on_nudge(menu, rest, item):
+    name, _, direction = rest.partition(":")
+    prefs(menu).nudge(name, 1 if direction == "1" else -1)
+
+
 HANDLERS = {"scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
             "screset": lambda menu, name, item: prefs(menu).reset(),
-            "outline": on_outline, "showstatus": on_status}
+            "outline": on_outline, "showstatus": on_status, "plc": on_nudge,
+            "plcreset": lambda menu, name, item: prefs(menu).reset_placement(),
+            "plcopen": lambda menu, name, item: setattr(menu.tools, "placing",
+                                                         not menu.tools.placing)}
 
 
 def state(menu):
     shortcuts = menu.shortcuts
     return {"shortcuts": dict(shortcuts.prefs.shortcuts), "outline": shortcuts.prefs.outline,
             "status": shortcuts.prefs.status, "choosing": menu.tools.choosing,
-            "capture": shortcuts.capture, "assigned": shortcuts.assigned}
+            "capture": shortcuts.capture, "assigned": shortcuts.assigned,
+            "placing": menu.tools.placing, "placement": dict(shortcuts.prefs.placement)}

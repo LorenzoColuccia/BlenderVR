@@ -73,7 +73,7 @@ class MenuTests(unittest.TestCase):
         self.step(3, hand)
         self.assertIsNone(self.session.view()["panel"])
 
-    def test_pointing_at_the_left_hand_toggles_the_panel(self):
+    def test_pointing_at_the_left_hand_opens_the_panel_and_then_the_panel_is_what_you_point_at(self):
         self.session.menu.pinned = False
         left = palm_toward(HEAD[0])
         self.step(0, left, pointer_at((0.5, 0.5, 1.2)))
@@ -83,15 +83,16 @@ class MenuTests(unittest.TestCase):
         self.step(2, left, pointer_at(WRIST, trigger=1.0))
         data = self.session.view()["panel"]
         self.assertIsNotNone(data)
+        self.assertFalse(data["back"])
         normal = mathx.q_rotate(data["pose"][1], (0.0, 0.0, 1.0))
-        self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], WRIST))), 0.89)
+        self.assertGreater(mathx.dot(normal, mathx.normalize(mathx.sub(HEAD[0], WRIST))), 0.999)
         self.step(3, left, pointer_at(WRIST))
-        self.assertIsNotNone(self.session.view()["ball"])
+        self.assertIsNone(self.session.view()["ball"])
+        self.assertIsNotNone(self.session.view()["panel"]["pointer"])
         self.step(4, left, pointer_at(WRIST, trigger=1.0))
-        self.assertIsNone(self.session.view()["panel"])
         self.step(5, left, pointer_at(WRIST))
-        self.step(6, left, pointer_at(WRIST, trigger=1.0))
-        self.step(7, left)
+        self.assertTrue(self.session.menu.pinned)
+        self.assertEqual(self.scene.dabs, [])
         self.click(8, "close", left)
         self.assertIsNone(self.session.view()["panel"])
         self.assertFalse(self.session.menu.pinned)

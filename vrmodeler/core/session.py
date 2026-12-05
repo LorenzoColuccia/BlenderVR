@@ -50,7 +50,7 @@ class Session:
         self.edit = EditTool(scene, self.undo_log, self.tool_state, haptics)
         self.stats = FrameStats()
         self.menu = MenuTool(scene, self.sculpt, self.undo_log, haptics, fps=self.stats.fps,
-                             tools=self.tool_state)
+                             tools=self.tool_state, note=note)
         self.shortcuts = shortcuts.ShortcutTool(
             self.prefs, lambda action, hand: shortcuts.execute(self, action, hand), self.grab.drop)
         self.menu.shortcuts = self.shortcuts
