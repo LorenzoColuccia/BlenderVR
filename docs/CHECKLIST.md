@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-05 (0.37.0). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-05 (0.38.0 in lavorazione). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -8,8 +8,8 @@ Aggiornata il 2026-12-05 (0.37.0). `[x]` = fatto e provato con i test; `[ ]` = d
 - [x] 2. Con la simmetria accesa, mostrare dove agisce il pennello sul lato specchiato (0.35.0)
 - [x] 3. Pannello Object: forme come icone, ancorate alla mano destra con Add e Subtract (0.36.0)
 - [ ] 4. Comando Translate: spostare, ruotare e scalare l'oggetto selezionato (prossima, 0.38.0)
-- [ ] 6. Togliere "move" dai pennelli e metterci il Deform. **Aspetta la tua conferma.** Lettura proposta: il "Move" dell'Edit Mode (sposta i punti in modo rigido) diventa un Deform (spostamento morbido con le curve del Deform)
-- [ ] 5. Mirror a livello di collection (tutti gli oggetti aggiunti alla collection sono specchiati). **Aspetta la tua conferma.** Lettura proposta: un modificatore Mirror su ogni oggetto della collection, assi scelti per collection, non distruttivo (alternativa: copie vere specchiate)
+- [ ] 6. Togliere dai pennelli il Grab (non ha senso in VR) e metterci il Deform. **In pausa: stai studiando quali pennelli standard di Blender servono in VR** (il Grab e' nei preferiti di `sculptpage.py`). Non tocco i pennelli finche' non torni con l'elenco
+- [x] 5. ~~Mirror a livello di collection~~ **Annullata da te (2026-12-05 16:53): dimenticata**
 
 ## Dalle tue prove del 2026-12-05 (16:35)
 - [x] Alone della forza: 1 corrisponde al cerchio pieno (0.37.0)
@@ -18,7 +18,7 @@ Aggiornata il 2026-12-05 (0.37.0). `[x]` = fatto e provato con i test; `[ ]` = d
 - [x] Questa checklist (0.37.0)
 
 ## In attesa di te
-- [ ] Rispondere sui punti 6 e 5 (letture sopra)
+- [ ] Studiare quali pennelli standard di Blender non servono in VR (punto 6): quando hai l'elenco lo applico
 - [ ] Prove nel visore dalla 0.33.0 alla 0.37.0 (punti AA-AE in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
 - [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y di serie (Pin panel)
