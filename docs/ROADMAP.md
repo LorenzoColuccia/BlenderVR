@@ -40,6 +40,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.21.0 (in prova): strumento Coltello: una curva in aria, un fascio luminoso perpendicolare e l'oggetto diviso in due pezzi chiusi (curva chiusa: si ritaglia la parte dentro).
 - 0.22.0 (in prova): booleane fra oggetti: Bool +, Bool - e Intersect nella pagina Object (e Bool +/- assegnabili a un tasto), con il secondo oggetto selezionato o il piu' vicino.
 - 0.23.0 (in prova): array lineare e circolare nella pagina Object: copie in fila o su un anello con un modificatore Array vivo, cursori per numero, distanza, angolo e raggio.
+- 0.24.0 (in prova): pennello Deform: una sfera ancorata alla mano destra a distanza regolabile; la geometria dentro segue la mano mentre tieni il grilletto (cursori Radius, Distance e Strength).
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

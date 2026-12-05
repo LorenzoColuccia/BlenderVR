@@ -28,7 +28,7 @@ class PanelLayoutTests(unittest.TestCase):
         self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(pages.FAVORITES))
         self.assertEqual([i.key for i in items if i.key.startswith("tool:")],
                          ["tool:brush", "tool:shape", "tool:line_project", "tool:line_trim",
-                          "tool:line_mask", "tool:knife"])
+                          "tool:line_mask", "tool:knife", "tool:deform"])
         for item in items:
             self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
             self.assertTrue(-height <= item.rect[1])

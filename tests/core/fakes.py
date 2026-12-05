@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from fakes_collections import FakeCollectionMixin
 from fakes_edit import FakeEditMixin
 from fakes_look import FakeLookMixin
+from fakes_deform import FakeDeformMixin
 from fakes_modeling import FakeModelingMixin
 from fakes_nav import FakeNavigator, Rig
 from vrmodeler.core import mathx
@@ -15,7 +16,8 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
            (1, -1, -1), (1, -1, 1), (1, 1, 1), (1, 1, -1))
 
 
-class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingMixin):
+class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingMixin,
+                FakeDeformMixin):
     def __init__(self):
         self.setup_edit()
         self.setup_look()
