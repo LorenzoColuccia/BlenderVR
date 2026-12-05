@@ -58,6 +58,8 @@ STATES = {
                   "open_mod": "Bevel", "object": "Cube"},
     "object": {"mode": "OBJECT", "page": "Object", "object": "Cube",
                "bool_note": "Bool -: Cube with Cube.001"},
+    "place": {"mode": "OBJECT", "page": "Object", "object": "Cube", "place": "cube",
+              "place_sign": "subtract"},
     "deform": {"mode": "SCULPT", "tool": "deform", "brush": "Draw", "radius": 0.06, "voxel": 0.005,
                "voxel_faces": 48000.0, "object": "Head", "mirror": (True, False, False), "page": "Brushes",
                "direction": None, "strength": 0.5, "stabilizer": 0.02, "deform_distance": 0.3,

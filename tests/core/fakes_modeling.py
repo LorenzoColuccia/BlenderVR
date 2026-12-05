@@ -9,6 +9,10 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
     def with_extras(self, state):
         return self.with_dyntopo(self.with_multires(self.with_paint(state)))
 
+    def place_shape(self, kind, sign, center, axes, size):
+        self.placements.append((kind, sign, center, axes, size))
+        return self.place_result
+
     def mirror_frame(self):
         return self.mirror
 
@@ -18,6 +22,8 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
     def setup_modeling(self):
         self.brush_ring = {"sign": None, "strength": None}
         self.mirror = None
+        self.placements = []
+        self.place_result = (True, None, 1)
         self.knives = []
         self.knife_result = (True, None, 2)
         self.booleans = []

@@ -9,6 +9,7 @@ from . import (
     mask_ops,
     object_ops,
     paths,
+    place_ops,
     shape_ops,
     steps,
     surface,
@@ -58,6 +59,11 @@ class ModelingScene:
 
     def shape_apply(self, shape, sign):
         result = shape_ops.apply(shape, sign)
+        changed()
+        return result
+
+    def place_shape(self, kind, sign, center, axes, size):
+        result = place_ops.place(kind, sign, center, axes, size)
         changed()
         return result
 

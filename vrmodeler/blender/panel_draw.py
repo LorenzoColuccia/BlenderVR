@@ -1,5 +1,5 @@
 from ..core import glyphs
-from . import icons, panel_shapes, panel_text, theme, thumbs, widgets
+from . import icons, panel_shapes, panel_text, prim_icons, theme, thumbs, widgets
 from .gpu_draw import (TEXT_PAD, colored, colored_batch, draw_batch, fit, image, pose_matrix,
                        square, text, text_width)
 
@@ -9,13 +9,14 @@ BADGE_COLOR = (0.07, 0.07, 0.09, 0.7)
 WHITE = (1.0, 1.0, 1.0, 0.95)
 TOOLTIP_KINDS = ("bigtab",)
 TOOL_BATCHES = {}
+VECTOR_ICONS = {"tool": icons.tool_triangles, "prim": prim_icons.triangles}
 CACHE = {"key": None}
 
 
-def tool_batch(name, rect):
-    key = (name, rect)
+def tool_batch(kind, name, rect):
+    key = (kind, name, rect)
     if key not in TOOL_BATCHES:
-        shape = icons.tool_triangles(name)
+        shape = VECTOR_ICONS[kind](name)
         if shape is None:
             return None
         points, colors = shape
@@ -26,8 +27,8 @@ def tool_batch(name, rect):
 def draw_icons(matrix, found):
     placeholders = []
     for kind, name, rect, color in found:
-        if kind == "tool":
-            draw_batch(matrix, tool_batch(name, rect))
+        if kind in VECTOR_ICONS:
+            draw_batch(matrix, tool_batch(kind, name, rect))
             continue
         texture = icons.texture(name) if kind == "brush" else thumbs.texture(name)
         if texture is not None:

@@ -115,16 +115,6 @@ class ModeAndModifierTests(UiSession):
         self.click("mode:EDIT")
         self.assertEqual(self.session.tool_state.tool, "select")
 
-    def test_add_primitive_in_front_of_the_head(self):
-        self.step()
-        self.click("add:cube")
-        kind, location, size = self.scene.added[0]
-        self.assertEqual(kind, "cube")
-        self.assertGreater(location[1], HEAD[0][1] + 0.3)
-        self.assertAlmostEqual(location[2], HEAD[0][2])
-        self.assertEqual(self.scene.undo_steps, ["Add Cube"])
-        self.assertEqual(self.session.undo_log.last(), Entry("object", 1))
-
     def test_modifier_stack_add_toggle_slide_and_undo_values(self):
         self.step()
         self.click("ptab:Modifiers")

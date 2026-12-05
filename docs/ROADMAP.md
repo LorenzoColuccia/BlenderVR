@@ -52,6 +52,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.33.0 (in prova): anello del pennello verde se il pennello aggiunge materiale e rosso se ne toglie (l'inversione li scambia), con un alone al centro che segue la forza; i pennelli senza direzione restano bianchi.
 - 0.34.0 (in prova): interruttore nelle impostazioni (Display) che mostra i tre piani e i tre assi dell'oggetto con i colori degli assi del tema di Blender; i piani con la simmetria accesa sono piu' evidenti.
 - 0.35.0 (in prova): con la simmetria accesa l'anello del pennello compare anche dove agisce sul lato specchiato (una copia piu' tenue per ogni combinazione di assi accesi, fino a 7), con lo stesso colore e raggio.
+- 0.36.0 (in prova): nel pannello Object le forme sono icone; premuta una forma resta ancorata alla mano destra come fantasma (verde = Add, rosso = Subtract) e il grilletto la aggiunge o la sottrae agli oggetti che interseca.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

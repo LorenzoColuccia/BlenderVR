@@ -2,6 +2,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 
 from ..core import blade, deform_lines, knife_lines, mirror_planes, overlay
+from . import place_ghost
 
 
 def colored(triangles, rgb, alpha):
@@ -21,6 +22,7 @@ def batches(view):
     for item in view.get("spheres", ()):
         out.append(colored(deform_lines.triangles(item), deform_lines.BALL_RGB[item["state"]],
                            deform_lines.ALPHA[item["state"]]))
+    out += [found for found in map(place_ghost.batch, view.get("places", ())) if found[0]]
     for item in view.get("mirror_planes", ()):
         out += [colored(triangles, rgb, alpha) for rgb, alpha, triangles in mirror_planes.planes(item)]
     return out
