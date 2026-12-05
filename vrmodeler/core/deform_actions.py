@@ -20,4 +20,17 @@ def toggle_rotation(menu, name, item):
     menu.tools.deform_rotate = not menu.tools.deform_rotate
 
 
-HANDLERS = {"deformrot": toggle_rotation}
+def toggle_flow(menu, name, item):
+    menu.tools.deform_continuous = not menu.tools.deform_continuous
+
+
+def toggle_normal(menu, name, item):
+    menu.tools.deform_normal = not menu.tools.deform_normal
+
+
+def cycle_falloff(menu, name, item):
+    menu.tools.deform_falloff = deform_spec.next_falloff(menu.tools.deform_falloff)
+
+
+HANDLERS = {"deformrot": toggle_rotation, "deformflow": toggle_flow, "deformnormal": toggle_normal,
+            "deformfall": cycle_falloff}

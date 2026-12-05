@@ -92,8 +92,11 @@ class ModelingScene:
     def deform_probe(self, center, radius):
         return deform_ops.probe(center, radius)
 
-    def deform_begin(self, center, radius, strength):
-        return deform_ops.begin(center, radius, strength)
+    def deform_begin(self, center, radius, strength, kind="smooth", continuous=False):
+        return deform_ops.begin(center, radius, strength, kind, continuous)
+
+    def deform_pull(self):
+        return deform_ops.pull_direction()
 
     def deform_why(self):
         return deform_ops.why()
