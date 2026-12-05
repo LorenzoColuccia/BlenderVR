@@ -61,6 +61,13 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, levette vista iniziale. Y sinistro resta il menu. Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
+### Lente topologica: gli spigoli veri intorno al pennello (0.16.0)
+In scultura, la riga "Lens" della pagina Look (Off, Small, Medium, Large) disegna intorno alla punta del pennello gli spigoli veri della mesh: i quad restano quad, senza le diagonali dei triangoli. Serve a capire dove la mesh e' fitta o rada e che voxel dare al prossimo Remesh. E' spenta di partenza e la scelta si salva.
+- Grandezza: 1,5, 2,5 o 4 volte il raggio del pennello; la rete sfuma verso il bordo. Con due pennelli (uno per mano) ci sono due reti. Si vede solo nel visore, non nella vista 3D del desktop.
+- Si ricostruisce quando la punta esce dall'area gia' calcolata o la mesh cambia (anche scolpendo, con fino a un quarto di secondo di ritardo). Mostra al massimo 40.000 spigoli (se sono di piu' la rete si restringe) e non si disegna sopra i 600.000 vertici; le linee spariscono quando sullo schermo sono troppo piccole per essere lette.
+- Mostra la mesh di base: modificatori, multires e chiavi di forma non cambiano le linee, e con la simmetria non c'e' una seconda rete dal lato specchiato.
+- Con un tasto: in Settings assegna l'azione "Topology lens" (cicla Off, Small, Medium, Large; solo in scultura).
+
 ### Pagina Look: l'aspetto della scena nel visore (0.15.0)
 Nell'intestazione del pannello, fra Modifiers e Settings, la scheda "Look" (sfera lucida) cambia come la scena si vede nel visore, senza toccare la vista 3D del desktop.
 - View (Wire, Solid, Material), Light (Studio, MatCap, Flat) con le frecce per scegliere la luce o il MatCap (i "clay" per primi), World light (luce ferma nel mondo o che segue la testa, solo con Studio), Color (Material, Object, Single, Vertex), Cavity, Outline, X-ray, Floor e Reset look. Quello che non vale per la vista scelta e' grigio.
@@ -119,7 +126,7 @@ Colori: giallo l'oggetto puntato, arancione i selezionati, verde quelli in mano,
 Lo ZIP si scarica dalla pagina Releases del repository (https://github.com/LorenzoColuccia/BlenderVR/releases); le versioni in prova sono allegate ai controlli delle pull request.
 
 1. Blender 5.2 LTS o successivo (il manifest richiede la 5.2.0; provato in background su 5.2.5 e, nella sessione VR, su 5.2.0).
-2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.15.0.zip`.
+2. Modifica > Preferenze > Get Extensions > menu in alto a destra > Install from Disk... > `vrmodeler-0.16.0.zip`.
 3. Nella vista 3D premi N: scheda "VR Modeler".
 
 Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale il set di azioni di VR Modeler.

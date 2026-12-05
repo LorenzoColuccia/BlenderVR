@@ -142,6 +142,7 @@ class Session:
             data["edit_hover"] = [h for h in data["edit_hover"] if h["side"] not in hidden]
         data["boxes"] = self.boxes(data)
         data["outline"] = self.prefs.outline
+        data["lens"] = self.prefs.lens
         data["stats"] = self.stats.summary()
         data["errors"] = self.errors
         data["last_error"] = self.last_error

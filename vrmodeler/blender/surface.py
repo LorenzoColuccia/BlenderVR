@@ -7,7 +7,7 @@ from gpu_extras.batch import batch_for_shader
 
 from ..core import overlay
 from ..core.blade import plane as cut_plane
-from . import meshdata, surface_shader
+from . import meshdata, shaderkit, surface_shader
 
 MASK_NAME = ".sculpt_mask"
 MIN_REBUILD = 0.25
@@ -27,24 +27,10 @@ def mark_changed():
 
 
 def shader():
-    if STATE["shader"] is None and not STATE["failed"]:
-        try:
-            iface = gpu.types.GPUStageInterfaceInfo("vrm_surface_iface")
-            iface.smooth("VEC3", "worldPos")
-            iface.smooth("FLOAT", "maskValue")
-            info = gpu.types.GPUShaderCreateInfo()
-            for kind, name in surface_shader.UNIFORMS:
-                info.push_constant(kind, name)
-            info.vertex_in(0, "VEC3", "pos")
-            info.vertex_in(1, "FLOAT", "maskv")
-            info.vertex_out(iface)
-            info.fragment_out(0, "VEC4", "FragColor")
-            info.vertex_source(surface_shader.VERTEX)
-            info.fragment_source(surface_shader.FRAGMENT)
-            STATE["shader"] = gpu.shader.create_from_info(info)
-        except Exception as error:
-            STATE["failed"] = str(error) or type(error).__name__
-    return STATE["shader"]
+    return shaderkit.make(STATE, "vrm_surface", surface_shader.UNIFORMS,
+                          (("VEC3", "pos"), ("FLOAT", "maskv")),
+                          (("VEC3", "worldPos"), ("FLOAT", "maskValue")),
+                          surface_shader.VERTEX, surface_shader.FRAGMENT)
 
 
 def read_mask(obj):

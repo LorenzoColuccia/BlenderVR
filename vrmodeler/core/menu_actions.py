@@ -1,5 +1,6 @@
 from . import (
     image_actions,
+    lens_actions,
     look_actions,
     mathx,
     modifiers,
@@ -127,6 +128,7 @@ HANDLERS = {
 }
 HANDLERS["close"] = lambda menu, name, item: menu.toggle_pin()
 HANDLERS.update(image_actions.HANDLERS)
+HANDLERS.update(lens_actions.HANDLERS)
 HANDLERS.update(look_actions.HANDLERS)
 HANDLERS.update(settings_actions.HANDLERS)
 HANDLERS.update(sculpt_actions.HANDLERS)
