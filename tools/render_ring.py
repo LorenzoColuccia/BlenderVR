@@ -31,9 +31,19 @@ CASES = {
                  "strength": 0.6},
     "subtract_active": {"center": (0.0, -0.27, 0.0), "radius": 0.12, "state": "active",
                         "sign": "subtract", "strength": 1.0},
+    "add_side": {"center": (0.12, -0.28, 0.05), "radius": 0.1, "state": "ready", "sign": "add",
+                 "strength": 0.8},
     "add_wide": {"center": (0.1, -0.28, 0.05), "radius": 0.2, "state": "ready", "sign": "add",
                  "strength": 0.5},
 }
+
+
+MIRRORS = {"x": (True, False, False), "xz": (True, False, True)}
+
+
+def axes_frame(on):
+    return {"origin": (0.0, 0.0, 0.0), "axes": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
+                                                (0.0, 0.0, 1.0)), "size": 0.5, "on": on}
 
 
 def perspective(fov, aspect, near, far):
@@ -81,10 +91,11 @@ def blade(state):
             "scale": 1.0}
 
 
-def pixels(obj, brush, cut=None):
+def pixels(obj, brush, cut=None, mirror=None):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
     view = {"sculpt_target": obj.name, "blades": [blade(cut)] if cut else [],
-            "brushes": [dict(brush, side="right", normal=(0.0, -1.0, 0.0))] if brush else []}
+            "brushes": [dict(brush, side="right", normal=(0.0, -1.0, 0.0))] if brush else [],
+            "mirror": mirror}
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
         fb.clear(color=(0.08, 0.08, 0.1, 1.0), depth=1.0)
@@ -100,9 +111,9 @@ def pixels(obj, brush, cut=None):
     return buffer
 
 
-def render(obj, name, folder, brush, cut=None):
+def render(obj, name, folder, brush, cut=None, mirror=None):
     path = os.path.join(folder, f"ring_{name}.png")
-    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut)))
+    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut, mirror)))
     return path
 
 
@@ -113,6 +124,8 @@ def main():
     obj = make_sphere()
     for name, brush in CASES.items():
         print(render(obj, name, folder, brush))
+    for name, on in MIRRORS.items():
+        print(render(obj, "mirror_" + name, folder, CASES["add_side"], mirror=axes_frame(on)))
     print(render(obj, "cut_ready", folder, None, "ready"))
     print(render(obj, "cut_armed", folder, CASES["ready"], "armed"))
     print("failed:", surface.STATE["failed"] or "none", "| ring:", surface.RING["failed"] or "none")

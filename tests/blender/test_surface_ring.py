@@ -88,6 +88,38 @@ class RingDrawTests(unittest.TestCase):
         surface.draw(self.view(brush("add", 0.5)), "XR")
         self.assertEqual(self.log, [])
 
+    def test_mirrored_rings_are_drawn_after_the_real_one_with_the_marked_alpha(self):
+        frame = {"origin": (0.0, 0.0, 0.0), "axes": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
+                                                      (0.0, 0.0, 1.0)),
+                 "size": 0.5, "on": (True, False, False)}
+        calls = []
+        self.ring.uniform_float = lambda key, value: calls.append((key, value))
+        view = dict(self.view(brush("add", 0.5)), mirror=frame)
+        surface.draw(view, "XR")
+        self.assertEqual(self.log, ["ring", "ring"])
+        colors = [value for key, value in calls if key == "RingColor"]
+        centers = [value for key, value in calls if key == "RingCenter"]
+        self.assertGreater(colors[0][3], 0.0)
+        self.assertEqual(colors[1][3], -colors[0][3])
+        self.assertEqual(centers[1][0], -centers[0][0])
+
+    def test_a_heavy_mesh_keeps_only_the_real_ring(self):
+        frame = {"origin": (0.0, 0.0, 0.0), "axes": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
+                                                      (0.0, 0.0, 1.0)),
+                 "size": 0.5, "on": (True, True, True)}
+        heavy = surface.MIRROR_RING_MAX_VERTICES + 1
+        surface.bpy.data.objects.get("x").data.vertices = [0] * heavy
+        surface.draw(dict(self.view(brush("add", 0.5)), mirror=frame), "XR")
+        self.assertEqual(self.log, ["ring"])
+
+    def test_the_number_of_rings_is_capped_and_the_real_ones_stay(self):
+        frame = {"origin": (0.0, 0.0, 0.0), "axes": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
+                                                      (0.0, 0.0, 1.0)),
+                 "size": 0.5, "on": (True, True, True)}
+        two = [brush("add", 0.5), dict(brush("subtract", 0.5), center=(0.3, 0.1, 0.2))]
+        surface.draw(dict(self.view(*two), mirror=frame), "XR")
+        self.assertEqual(len(self.log), 8)
+
     def test_the_window_never_draws_rings(self):
         surface.draw(self.view(brush("add", 0.5)), "WINDOW")
         self.assertEqual(self.log, [])

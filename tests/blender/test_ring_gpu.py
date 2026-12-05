@@ -59,6 +59,28 @@ class RingOnScreen(unittest.TestCase):
         self.assertGreater(change[y, x], 40)
         self.assertGreater(change[y, x], change[y, x + 100] + 20)
 
+    def mirror_pixels(self, name, mirror):
+        brush = self.tool.CASES[name]
+        raw = np.array(self.tool.pixels(self.obj, brush, mirror=mirror), dtype=np.int32)
+        return raw.reshape(self.tool.HEIGHT, self.tool.WIDTH, 4)[::-1, :, :3]
+
+    def test_a_mirrored_ring_shows_on_the_other_side_and_is_fainter(self):
+        frame = {"origin": (0.0, 0.0, 0.0), "axes": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
+                                                      (0.0, 0.0, 1.0)),
+                 "size": 0.5, "on": (True, False, False)}
+        nothing = self.image()[:, :, :3]
+        single = self.mirror_pixels("small", None)
+        both = self.mirror_pixels("small", frame)
+        real = np.abs(single - nothing).sum(axis=2)
+        copy = np.abs(both - single).sum(axis=2)
+        left, right = (real[:, 200:400], real[:, 500:700]), (copy[:, 200:400], copy[:, 500:700])
+        self.assertGreater(int((left[0] > 30).sum()), 500)
+        self.assertLess(int((right[0] > 30).sum()), 50)
+        self.assertGreater(int((right[1] > 10).sum()), 300)
+        self.assertLess(int((left[1] > 10).sum()), 50)
+        ratio = right[1].sum() / left[0].sum()
+        self.assertTrue(0.3 < ratio < 0.9, ratio)
+
     def test_nothing_outside_the_ring_changes(self):
         change = np.abs(self.difference("add")).sum(axis=2)
         self.assertEqual(int(change[:60, :].sum()), 0)

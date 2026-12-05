@@ -5,7 +5,7 @@ import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
 
-from ..core import overlay
+from ..core import mirror_rings, overlay
 from ..core.blade import plane as cut_plane
 from . import meshdata, ring_shader, shaderkit, surface_shader
 
@@ -16,6 +16,7 @@ XR_MASK_STRENGTH = 0.75
 DEPTH_BIAS = 0.00015
 ACTIVE_BIAS = 4.0
 RING_MAX_VERTICES = 1000000
+MIRROR_RING_MAX_VERTICES = 300000
 LINE_WIDTH = 0.004
 STATE = {"version": 0, "shader": None, "failed": "", "cache": None}
 RING = {"shader": None, "failed": ""}
@@ -128,7 +129,11 @@ def draw(view, region):
     cut = pick_cut(view)
     if cut is None and not xr:
         return
-    rings = overlay.brush_rings(view) if xr and len(obj.data.vertices) <= RING_MAX_VERTICES else []
+    count = len(obj.data.vertices)
+    rings = overlay.brush_rings(view) if xr and count <= RING_MAX_VERTICES else []
+    if count > MIRROR_RING_MAX_VERTICES:
+        rings = [ring for ring in rings if not ring.get("mirrored")]
+    rings = rings[:mirror_rings.MAX_RINGS]
     if ring_program() is None:
         rings = []
     painting = any(b.get("state") == "active" for b in view.get("brushes", ()))
