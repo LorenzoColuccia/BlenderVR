@@ -32,6 +32,11 @@ def on_status(menu, name, item):
     prefs(menu).save()
 
 
+def on_hints(menu, name, item):
+    prefs(menu).hints = not prefs(menu).hints
+    prefs(menu).save()
+
+
 def on_axes(menu, name, item):
     prefs(menu).mirror_axes = not prefs(menu).mirror_axes
     prefs(menu).save()
@@ -56,7 +61,7 @@ def on_start(menu, rest, item):
 HANDLERS = {"sv": on_start, "svgo": lambda menu, name, item: menu.shortcuts.run("home", "right"),
             "scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
             "screset": lambda menu, name, item: prefs(menu).reset(),
-            "outline": on_outline, "showstatus": on_status, "showaxes": on_axes, "showhalo": on_halo,
+            "outline": on_outline, "showstatus": on_status, "showhints": on_hints, "showaxes": on_axes, "showhalo": on_halo,
             "plc": on_nudge,
             "plcreset": lambda menu, name, item: prefs(menu).reset_placement(),
             "plcopen": lambda menu, name, item: setattr(menu.tools, "placing",
@@ -66,7 +71,7 @@ HANDLERS = {"sv": on_start, "svgo": lambda menu, name, item: menu.shortcuts.run(
 def state(menu):
     shortcuts = menu.shortcuts
     return {"shortcuts": dict(shortcuts.prefs.shortcuts), "outline": shortcuts.prefs.outline,
-            "status": shortcuts.prefs.status, "axes": shortcuts.prefs.mirror_axes,
+            "status": shortcuts.prefs.status, "hints": shortcuts.prefs.hints, "axes": shortcuts.prefs.mirror_axes,
             "halo": shortcuts.prefs.mirror_halo,
             "choosing": menu.tools.choosing,
             "capture": shortcuts.capture, "assigned": shortcuts.assigned,

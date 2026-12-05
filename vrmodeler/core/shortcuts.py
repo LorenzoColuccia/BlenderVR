@@ -46,6 +46,7 @@ class Preferences:
             self.shortcuts["right:stick_click"] = DEFAULTS["right:stick_click"]
         self.outline = data.get("outline") if data.get("outline") in OUTLINES else "corners"
         self.status = bool(data.get("status", False))
+        self.hints = bool(data.get("hints", True))
         self.mirror_axes, self.mirror_halo = mirror_planes.stored(data)
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
@@ -55,7 +56,7 @@ class Preferences:
         self.saver = save
 
     def to_dict(self):
-        return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
+        return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status, "hints": self.hints,
                 "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
                 "image_sort": self.image_sort, "placement": dict(self.placement), "start_view": dict(self.start),
                 "stabilizer": self.stabilizer, "lens": self.lens, "gizmo_key": True}
