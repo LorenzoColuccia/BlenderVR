@@ -37,7 +37,8 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.18.0 (in prova): il pannello nello stile dello schizzo: schede grandi ai lati, colore per modalita', card con il titolo, bordo che segue la scheda aperta.
 - 0.19.0 (in prova): le collection nel pannello: una scheda per collection a destra con il "+" per crearne, pagina con gli oggetti (selezione, occhio, fotocamera, sposta).
 - 0.20.0 (in prova): il piano delle lame e' una lastra con il bordo sfumato e la parte attraversata e' evidenziata meglio.
-- Poi (richiesti dall'utente il 2026-12-03 sera): strumento Coltello con una curva e un fascio perpendicolare (0.21.0), booleane bool+ e bool- (0.22.0).
+- 0.21.0 (in prova): strumento Coltello: una curva in aria, un fascio luminoso perpendicolare e l'oggetto diviso in due pezzi chiusi (curva chiusa: si ritaglia la parte dentro).
+- Poi (richiesto dall'utente il 2026-12-03 sera): booleane bool+ e bool- (0.22.0).
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

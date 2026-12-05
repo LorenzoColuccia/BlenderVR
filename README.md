@@ -40,7 +40,7 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 ### Menu sul polso (0.5.0)
 Compare quando guardi il polso sinistro con il palmo verso di te (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
-- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello, simmetria X/Y/Z.
+- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask, Knife), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello, simmetria X/Y/Z.
 - Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
 - Annulla e ripeti non sono nel menu: A e B destro.
 
@@ -131,6 +131,9 @@ Pagina "Images" del menu sul polso (icona immagine nell'intestazione): luoghi in
 | Inset Faces / Bevel + grilletto | Allontana la mano per aumentare lo spessore; Bevel usa "Segments" |
 | Scheda Mesh | Subdivide, Fill, Bridge Loops, Merge, Dissolve, Delete, Duplicate, Smooth, normali, Shade |
 | A / B | Annulla / ripeti un'operazione alla volta |
+
+### Coltello (Knife)
+In scultura l'ultimo strumento e' Knife. Tieni premuto il grilletto e disegna una curva in aria (a 30 cm dalla mano): la curva e' bianca e da lei parte un fascio luminoso azzurro perpendicolare al suo piano, in avanti e indietro. Rilascia e l'oggetto si divide in due pezzi chiusi lungo il fascio: l'originale resta in Sculpt Mode, il nuovo pezzo e' selezionato. Con una curva chiusa (torni vicino all'inizio) si ritaglia la parte dentro come pezzo a parte e nell'oggetto resta un foro. Richiede una mesh chiusa, senza shape key e non condivisa. Un solo passo di annulla.
 
 ### Strumenti a lama (Line Project, Line Trim, Line Mask)
 Il raggio del controller e' la lama: il piano passa per il raggio e per il "su" del controller. Il piano si vede come una lastra traslucida con il bordo sfumato (arancione pronta, rossa armata): il piano di taglio e' infinito e non ha un bordo. Sull'oggetto vedi una banda gialla con un alone dove la lama lo attraversa (arancione acceso con il grilletto premuto) e la parte da un lato del piano appena rossa. Tieni premuto il grilletto (la lama si accende), rilascia per applicare. Il lato che cambia e' quello a destra del controller (la parte appena rossa): ruota il polso per scegliere l'altro lato. Line Project appiattisce su quel piano, Line Trim taglia via, Line Mask maschera.

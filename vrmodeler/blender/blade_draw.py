@@ -1,7 +1,7 @@
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from ..core import blade, overlay
+from ..core import blade, knife_lines, overlay
 
 
 def colored(triangles, rgb, alpha):
@@ -14,6 +14,10 @@ def batches(view):
     for shape in view.get("blades", ()):
         rgb = overlay.COLORS["blade_" + shape["state"]][:3]
         out.append(colored(blade.sheet_of(shape), rgb, blade.ALPHA[shape["state"]]))
+    for item in view.get("knives", ()):
+        triangles = knife_lines.beam_triangles(item)
+        if triangles and knife_lines.ALPHA[item["state"]] > 0.0:
+            out.append(colored(triangles, knife_lines.BEAM_RGB, knife_lines.ALPHA[item["state"]]))
     return out
 
 

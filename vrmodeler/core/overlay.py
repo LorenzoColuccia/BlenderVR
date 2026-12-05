@@ -1,6 +1,6 @@
 import math
 
-from . import mathx, shape_lines
+from . import knife_lines, mathx, shape_lines
 from .inputs import HANDS, POINTERS
 
 RAY_LENGTH = 4.0
@@ -111,6 +111,8 @@ def segments(view):
             out.append((COLORS["rope"], [brush["center"], brush["pull"]], False))
     for item in view.get("shapes", ()):
         out.append((shape_lines.color(item), shape_lines.lines(item), False))
+    for item in view.get("knives", ()):
+        out.append((knife_lines.COLORS[item["state"]], knife_lines.lines(item), False))
     return out
 
 

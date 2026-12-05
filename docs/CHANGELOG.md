@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.21.0
+Lo strumento Coltello: disegni una curva in aria, dalla curva parte un fascio luminoso perpendicolare e l'oggetto si divide in due pezzi.
+
+- In Sculpt c'e' un sesto strumento, Knife (icona del coltello di Blender, dopo Line Mask). Tieni premuto il grilletto e disegna una curva davanti a te (a 30 cm dalla mano, scalati con il mondo): si vede la curva bianca e, da ogni suo punto, un fascio luminoso azzurro perpendicolare al piano della curva, che sfuma ai due capi. Rilascia: l'oggetto e' tagliato lungo il fascio.
+- Il fascio e' perpendicolare al piano che meglio contiene la curva (se la curva e' quasi dritta, al piano che contiene la curva e la direzione in cui guardavi la mano). Disegnala come su uno schermo davanti all'oggetto: il fascio va nella direzione in cui guardi.
+- Curva aperta: il taglio e' una superficie curva che prosegue dritta oltre i due capi della curva (come una lama infinita): l'oggetto diventa due pezzi chiusi. Curva chiusa (il capo finale torna vicino all'inizio): si ritaglia la parte dentro la curva, che diventa un pezzo a parte, e nell'oggetto resta un foro passante.
+- I due pezzi sono mesh chiuse: l'originale resta l'oggetto in Sculpt Mode e il nuovo pezzo (stessa collection, stessi modificatori) e' selezionato. Il testo sotto Remesh dice "Cut in two: A + B". Un solo passo di annulla (A e B destro).
+- Il taglio e' una booleana (Manifold) con un prisma ricavato dalla curva, come lo strumento Shape. Rifiuta con un messaggio: curva troppo corta ("Draw a longer curve"), curva che si incrocia ("Draw a simpler curve"), fascio che non attraversa l'oggetto o lo contiene tutto ("The beam does not cross the object"), mesh non chiusa, con shape key o condivisa con un altro oggetto, troppo pesante, o non in Sculpt Mode.
+- Non provato nel visore: come si disegna la curva a mano libera in aria e quanto e' stabile il piano (il fascio si orienta da come muovi la mano), l'aspetto e la dimensione del fascio con le luci del visore, il tempo del taglio su mesh pesanti (decine di migliaia di facce). Sul modello non c'e' la banda gialla delle lame (la superficie di taglio e' curva). Provato con Blender vero (senza visore): taglio dritto, curva chiusa, modificatori, rifiuti, una sola operazione di annulla (`tests/blender/test_knife.py`, `test_knife_session.py`); fuori schermo il pannello e il fascio (`tools/render_panel.py`, `tools/render_knife.py`).
+
 ## 0.20.0
 Il piano delle lame (Line Project, Line Trim, Line Mask) non e' piu' un rettangolo arancione: e' una lastra con il bordo sfumato, e sul modello la parte attraversata dal piano e' evidenziata molto meglio.
 

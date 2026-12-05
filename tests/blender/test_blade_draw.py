@@ -1,12 +1,13 @@
 import os
 import sys
 import unittest
+from types import MappingProxyType
 
 import bl
 import numpy as np
 
 from vrmodeler.blender import blade_draw
-from vrmodeler.core import blade, overlay
+from vrmodeler.core import blade, knife_lines, overlay
 
 SOFTWARE_GPU = os.environ.get("VRM_GPU_TESTS") == "1"
 SHAPE = {"side": "right", "state": "ready", "origin": (0.0, 0.0, 0.0), "forward": (0.0, -1.0, 0.0),
@@ -31,6 +32,26 @@ class BladeBatchTests(unittest.TestCase):
             self.assertEqual(min(alphas), 0.0)
 
 
+class KnifeBatchTests(unittest.TestCase):
+    ITEM = MappingProxyType({"side": "right", "state": "active", "tip": (0.0, 0.0, 0.0),
+                             "right": (1.0, 0.0, 0.0), "up": (0.0, 0.0, 1.0), "scale": 1.0,
+                             "normal": (0.0, 1.0, 0.0), "closed": False,
+                             "path": [(0.1 * i, 0.0, 0.0) for i in range(6)]})
+
+    def test_the_beam_is_one_soft_batch_in_the_knife_colour(self):
+        (positions, colors), = blade_draw.batches({"knives": [dict(self.ITEM)]})
+        self.assertEqual(len(positions), len(colors))
+        self.assertTrue(all(c[:3] == knife_lines.BEAM_RGB for c in colors))
+        alphas = [c[3] for c in colors]
+        self.assertAlmostEqual(max(alphas), knife_lines.ALPHA["active"])
+        self.assertEqual(min(alphas), 0.0)
+
+    def test_nothing_is_drawn_while_the_knife_is_only_aiming_or_has_no_curve_yet(self):
+        ready = {**self.ITEM, "state": "ready"}
+        started = {**self.ITEM, "path": []}
+        self.assertEqual(blade_draw.batches({"knives": [ready, started]}), [])
+
+
 @unittest.skipUnless(SOFTWARE_GPU, "set VRM_GPU_TESTS=1 to draw on the software GPU")
 class CutOnScreen(unittest.TestCase):
     @classmethod
@@ -45,6 +66,18 @@ class CutOnScreen(unittest.TestCase):
 
     def view(self, state="ready"):
         return {"sculpt_target": self.obj.name, "blades": [self.tool.shape(state)], "brushes": []}
+
+    def test_the_knife_beam_tints_the_screen_where_it_passes(self):
+        import render_knife
+
+        view = {"sculpt_target": self.obj.name, "blades": [], "brushes": [],
+                "knives": [render_knife.item(render_knife.curve(), "active")]}
+        with_beam = render_knife.pixels(self.obj, view).astype(int)
+        without = render_knife.pixels(self.obj, dict(view, knives=[])).astype(int)
+        changed = np.abs(with_beam - without).sum(axis=2) > 30
+        self.assertGreater(int(changed.sum()), 20000)
+        bluer = (with_beam[..., 2] - without[..., 2])[changed]
+        self.assertGreater(float(bluer.mean()), 0.0)
 
     def test_the_surface_shader_compiles(self):
         from vrmodeler.blender import surface
