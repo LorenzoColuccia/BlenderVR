@@ -96,11 +96,10 @@ class LayoutTests(unittest.TestCase):
 
 
 class ModeAndModifierTests(UiSession):
-    def test_header_switches_to_edit_mode_with_edit_tools(self):
+    def test_the_header_has_no_edit_mode_but_edit_tools_still_work_when_it_is_entered(self):
         self.step()
-        self.click("mode:EDIT")
-        self.assertEqual(self.scene.edit_object, "Blob")
-        self.assertEqual(self.session.undo_log.last(), Entry("mode", 1))
+        self.assertNotIn("mode:EDIT", self.items())
+        self.scene.set_mode("EDIT")
         self.step()
         items = self.items()
         self.assertTrue(items["tool:select"].on)
@@ -111,8 +110,9 @@ class ModeAndModifierTests(UiSession):
         self.assertEqual(self.scene.edit_calls[-1], ("op", "subdivide"))
         self.assertEqual(self.session.undo_log.last(), Entry("edit", 1))
         self.click("mode:SCULPT")
-        self.assertEqual(self.session.tool_state.tool, "brush")
-        self.click("mode:EDIT")
+        self.assertEqual(self.session.tool_state.tool, "shape")
+        self.scene.set_mode("EDIT")
+        self.step()
         self.assertEqual(self.session.tool_state.tool, "select")
 
     def test_modifier_stack_add_toggle_slide_and_undo_values(self):

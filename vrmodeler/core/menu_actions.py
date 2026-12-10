@@ -37,6 +37,7 @@ def on_mode(menu, name, item):
 
 def on_place(menu, name, item):
     menu.tools.place = None if menu.tools.place == name else name
+    menu.tools.clay_new = False
     menu.tools.place_note = None
     menu.tools.xform = None
     menu.tools.gizmo = False
@@ -44,6 +45,7 @@ def on_place(menu, name, item):
 
 def on_xform(menu, name, item):
     menu.tools.xform = None if menu.tools.xform == name else name
+    menu.tools.clay_new = False
     menu.tools.xform_note = None
     menu.tools.place = None
     menu.tools.gizmo = False
@@ -60,8 +62,6 @@ HANDLERS = {
     "brush": on_brush,
     "tool": lambda menu, name, item: menu.tools.choose(name),
     "ptab": lambda menu, name, item: menu.tools.open_page(name),
-    "cat": lambda menu, name, item: setattr(menu.tools, "tab", name),
-    "brushes": lambda menu, name, item: setattr(menu.tools, "expanded", name == "all"),
     "direction": lambda menu, name, item: menu.scene.flip_direction(),
     "mirror": lambda menu, name, item: menu.scene.set_mirror(AXES.index(name), not item.on),
     "mode": on_mode,

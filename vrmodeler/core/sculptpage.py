@@ -12,17 +12,14 @@ from .panel import ROW, TILE, TILE1, cell, radius_unit
 from .sculpt_actions import voxel_unit
 from .toolstate import BRUSH, DEFORM, KNIFE, METRO, SHAPE
 
-FAVORITES = ("Draw", "Clay", "Clay Strips", "Clay Thumb", "Smooth", "Grab", "Snake Hook",
-             "Flatten/Contrast", "Pinch/Magnify", "Inflate/Deflate", "Crease Polish", "Mask")
-SCULPT_TOOLS = (("brush", "Brush"), ("shape", "Shape"), ("line_project", "Line Project"),
+FAVORITES = ("Clay Strips", "Crease Sharp", "Flatten/Contrast")
+SCULPT_TOOLS = (("shape", "Clay"), ("brush", "Brush"), ("line_project", "Line Project"),
                 ("line_trim", "Line Trim"), ("line_mask", "Line Mask"), ("knife", "Knife"),
                 ("deform", "Deform"), ("metro", "Metro"))
 MASK_OPS = (("clear", "Clear"), ("invert", "Invert"), ("fill", "Fill"), ("smooth", "Smooth"),
             ("sharpen", "Sharpen"), ("grow", "Grow"), ("shrink", "Shrink"),
             ("contrast_up", "Contrast +"), ("contrast_down", "Contrast -"))
 AXES = "XYZ"
-FAVORITES_WIDTH = 0.056
-ALL_WIDTH = 0.07
 
 
 def tool_icon(key, state):
@@ -44,16 +41,22 @@ def brush_sliders(rows, state):
     rows.row(cells)
 
 
-def shape_settings(rows, state):
+def clay_shape_row(rows, state):
     radius = state.get("radius", 0.05)
     cube = state.get("shape") == "cube"
-    subtract = state.get("sign") == "subtract"
     rows.row([cell("radius", f"Radius {radius * 100.0:.1f} cm", "slider",
                    value=radius_unit(radius), weight=2.0),
               cell("shape:sphere", "Sphere", "toggle", on=not cube),
               cell("shape:cube", "Cube", "toggle", on=cube)])
+
+
+def shape_settings(rows, state):
+    subtract = state.get("sign") == "subtract"
+    clay_shape_row(rows, state)
     rows.row([cell("sign:add", "Add", "toggle", on=not subtract),
-              cell("sign:subtract", "Subtract", "toggle", on=subtract)])
+              cell("sign:subtract", "Subtract", "toggle", on=subtract),
+              cell("uniform", "Keep uniform", "toggle", on=bool(state.get("uniform")), weight=1.6)])
+    rows.row([cell("hint", "Trigger: draw. Hold the Invert button to switch Add / Subtract", "label")])
 
 
 def knife_settings(rows):
@@ -132,21 +135,9 @@ def brush_tiles(names, current, tool):
 
 
 def brushes_card(rows, state):
-    catalog = state.get("catalog") or ()
-    expanded = bool(state.get("expanded")) and bool(catalog)
-    rows.card("Brushes", [(cell("brushes:fav", "Favorites", "toggle", on=not expanded),
-                           FAVORITES_WIDTH),
-                          (cell("brushes:all", "All Brushes", "toggle", on=expanded,
-                                enabled=bool(catalog)), ALL_WIDTH)])
+    rows.card("Brushes")
     brush, tool = state.get("brush") or "-", state.get("tool", BRUSH)
-    if expanded:
-        names = [name for name, _ in catalog]
-        tab = state.get("cat") if state.get("cat") in names else names[0]
-        rows.row([cell("cat:" + name, name, "toggle", on=name == tab, weight=len(name) + 4.0)
-                  for name in names])
-        rows.grid(brush_tiles(dict(catalog)[tab], brush, tool), TILE)
-    else:
-        rows.grid(brush_tiles(FAVORITES, brush, tool), TILE)
+    rows.grid(brush_tiles(FAVORITES, brush, tool), TILE)
 
 
 def brushes_page(rows, state):

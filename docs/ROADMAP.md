@@ -63,6 +63,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.44.0 (in prova): pannellino ancorato al controller destro che mostra cosa fa ogni tasto adesso (testo contestuale); si spegne da Settings.
 - 0.45.0 (in prova): ogni pennello e' una sfera davanti al controller (distanza unica in Settings > Brushes, uguale a quella di Deform); l'effetto e' il cerchio dove la sfera taglia l'oggetto e la linea di intersezione si vede sempre.
 - 0.46.0 (in prova): sfera del pennello molto trasparente, senza cerchi intorno, verde se il pennello aggiunge e rossa se toglie, uguale anche con il grilletto premuto.
+- 0.47.0 (in prova): il menu si apre con Y sinistro (tenuto, o un colpo breve per fissarlo) e non ha piu' Edit Mode; Clay (la vecchia Shape) e' lo strumento principale, con volume traslucido, Boolean e rimesh uniforme, Invert su X sinistro e New Clay per partire da zero; pennelli ridotti a Clay Strips, Crease Sharp, Flatten/Contrast e Deform; i controller compaiono nella scena (cilindro schiacciato, due tasti, uno stick).
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

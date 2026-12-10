@@ -7,7 +7,7 @@ import bl
 import numpy as np
 
 from vrmodeler.blender import blade_draw
-from vrmodeler.core import blade, deform_lines, knife_lines, overlay
+from vrmodeler.core import blade, clay_lines, deform_lines, knife_lines, overlay
 
 SOFTWARE_GPU = os.environ.get("VRM_GPU_TESTS") == "1"
 SHAPE = {"side": "right", "state": "ready", "origin": (0.0, 0.0, 0.0), "forward": (0.0, -1.0, 0.0),
@@ -30,6 +30,29 @@ class BladeBatchTests(unittest.TestCase):
             alphas = [c[3] for c in colors]
             self.assertAlmostEqual(max(alphas), blade.ALPHA[state])
             self.assertEqual(min(alphas), 0.0)
+
+
+class ClayBatchTests(unittest.TestCase):
+    ITEM = MappingProxyType({"side": "right", "center": (0.0, 0.0, 0.0), "right": (1.0, 0.0, 0.0),
+                             "up": (0.0, 1.0, 0.0), "kind": "sphere", "sign": "add", "radius": 0.05,
+                             "state": "ready", "points": []})
+
+    def test_the_ghost_is_one_translucent_solid_green_for_add_and_red_for_subtract(self):
+        for sign in ("add", "subtract"):
+            found = blade_draw.batches({"shapes": [dict(self.ITEM, sign=sign)]})
+            self.assertEqual(len(found), 1)
+            positions, colors = found[0]
+            self.assertEqual(len(positions), len(colors))
+            self.assertGreater(len(positions), 100)
+            self.assertTrue(all(c[:3] == clay_lines.RGB[sign] for c in colors))
+            self.assertEqual({c[3] for c in colors}, {clay_lines.ALPHA["ready"]})
+
+    def test_a_stroke_is_stronger_and_follows_the_points(self):
+        points = [(i * 0.01, 0.0, 0.0) for i in range(30)]
+        found = blade_draw.batches({"shapes": [dict(self.ITEM, state="active", points=points)]})
+        positions, colors = found[0]
+        self.assertEqual({c[3] for c in colors}, {clay_lines.ALPHA["active"]})
+        self.assertAlmostEqual(max(p[0] for p in positions), 0.29 + 0.05, places=6)
 
 
 class BallBatchTests(unittest.TestCase):

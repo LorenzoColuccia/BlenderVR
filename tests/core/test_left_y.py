@@ -62,10 +62,32 @@ class LeftYAndPinning(unittest.TestCase):
         self.assertIsNone(self.step(head=HEAD, count=40))
         self.assertIsNotNone(self.tap())
 
-    def test_pin_panel_works_from_the_event_path_too(self):
-        self.session.shortcuts.update(None, [ButtonEvent("left", "b", True)])
-        self.assertTrue(self.session.menu.pinned)
+    def test_holding_left_y_shows_the_panel_only_while_pressed(self):
+        self.left.b = 1.0
+        self.step(count=12)
+        self.assertIsNotNone(self.session.view()["panel"])
+        self.left.b = 0.0
+        self.assertIsNone(self.step())
+        self.assertFalse(self.session.menu.pinned)
 
+    def test_a_quick_tap_pins_and_a_long_hold_does_not(self):
+        self.left.b = 1.0
+        self.step(count=3)
+        self.left.b = 0.0
+        self.step()
+        self.assertTrue(self.session.menu.pinned)
+        self.assertIsNone(self.tap())
+        self.left.b = 1.0
+        self.step(count=12)
+        self.left.b = 0.0
+        self.step()
+        self.assertFalse(self.session.menu.pinned)
+
+    def test_the_hold_goes_through_the_event_path(self):
+        self.session.shortcuts.update(None, [ButtonEvent("left", "b", True)])
+        self.assertTrue(self.session.menu.holding.held)
+        self.session.shortcuts.update(None, [ButtonEvent("left", "b", False)])
+        self.assertFalse(self.session.menu.holding.held)
 
 if __name__ == "__main__":
     unittest.main()

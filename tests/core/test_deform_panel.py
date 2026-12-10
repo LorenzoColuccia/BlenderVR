@@ -20,11 +20,11 @@ class DeformPanelTests(UiSession):
         self.step()
         items = self.items()
         self.assertEqual(items["tool:deform"].label, "Deform")
-        brush, mask, knife, deform = (items[k].rect for k in
-                                      ("tool:brush", "tool:line_mask", "tool:knife", "tool:deform"))
-        self.assertEqual(brush[1], items["tool:line_trim"].rect[1])
-        self.assertLess(mask[1], brush[1])
-        self.assertAlmostEqual(mask[0], brush[0])
+        clay, mask, knife, deform = (items[k].rect for k in
+                                     ("tool:shape", "tool:line_mask", "tool:knife", "tool:deform"))
+        self.assertEqual(clay[1], items["tool:line_trim"].rect[1])
+        self.assertLess(mask[1], clay[1])
+        self.assertAlmostEqual(mask[0], clay[0])
         self.assertEqual((mask[1], knife[1]), (deform[1], deform[1]))
         self.assertGreater(deform[0], knife[0])
         self.assertEqual(items["tool:deform"].icon, ("tool", "deform"))

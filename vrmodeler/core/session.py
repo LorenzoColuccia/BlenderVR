@@ -77,6 +77,7 @@ class Session:
             self.prefs, lambda action, hand: shortcuts.execute(self, action, hand), self.grab.drop,
             self.quick.hold)
         self.menu.shortcuts = self.shortcuts
+        self.quick.on_panel = self.menu.hold
         self.menu.show_status = self.prefs.status
         self.hints = HintTool(self.prefs, self.tool_state, scene, self.menu)
         self.tools = [self.shortcuts, self.quick, self.menu, self.gizmo, self.blade, self.sculpt,

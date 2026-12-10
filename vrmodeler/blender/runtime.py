@@ -6,6 +6,7 @@ from bpy.app.handlers import persistent
 
 from ..core.recording import Recorder
 from ..core.session import Session
+from ..core.toolstate import SHAPE
 from . import actionmap, draw, edit_overlay, paths, thumbs
 from .scene import BlenderScene
 from .sources import XrSource
@@ -26,6 +27,9 @@ class Runtime:
             recorder = Recorder(self.path, paths.header(source.kind, self.scene))
         self.session = Session(self.scene, recorder=recorder, haptics=self.pulse,
                                navigator=source.navigator, settings=paths.settings())
+        if self.scene.current_mode() == "EDIT":
+            self.scene.set_mode("OBJECT")
+        self.session.tool_state.choose(SHAPE)
         self.active = True
         self.status = "waiting"
         self.timer = self.tick

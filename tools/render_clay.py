@@ -13,8 +13,9 @@ from mathutils import Vector
 from render_panel import write_png
 from render_ring import EYE, HEIGHT, WIDTH, look_at, make_sphere, perspective
 
-from vrmodeler.blender import draw, shape_ops, surface
-from vrmodeler.core import shape_lines, shapes
+from vrmodeler.blender import blade_draw, shape_ops, surface
+from vrmodeler.core import mathx, shapes
+from vrmodeler.core.inputs import Frame, Hand
 
 RIGHT = (1.0, 0.0, 0.0)
 UP = (0.0, 1.0, 0.0)
@@ -45,7 +46,7 @@ def draw_mesh(obj):
     batch.draw(shader)
 
 
-def render(obj, name, folder, items=()):
+def render(obj, name, folder, items=(), frame=None, eye=EYE):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
@@ -53,20 +54,25 @@ def render(obj, name, folder, items=()):
         gpu.state.blend_set("ALPHA")
         with gpu.matrix.push_pop(), gpu.matrix.push_pop_projection():
             gpu.matrix.load_projection_matrix(perspective(45.0, WIDTH / HEIGHT, 0.05, 10.0))
-            gpu.matrix.load_matrix(look_at(EYE, Vector((0.0, 0.0, 0.0))))
-            draw_mesh(obj)
-            shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
-            viewport = gpu.state.viewport_get()
-            gpu.state.depth_mask_set(False)
-            for found in items:
-                draw.stroke(shader, viewport, shape_lines.color(found), shape_lines.lines(found),
-                            False, draw.LINE_WIDTH)
+            gpu.matrix.load_matrix(look_at(eye, Vector((0.0, 0.0, 0.0))))
+            if obj is not None:
+                draw_mesh(obj)
+            blade_draw.draw({"shapes": list(items), "frame": frame})
         buffer = fb.read_color(0, 0, WIDTH, HEIGHT, 4, 0, "UBYTE")
     offscreen.free()
     buffer.dimensions = WIDTH * HEIGHT * 4
-    path = os.path.join(folder, f"shape_{name}.png")
+    path = os.path.join(folder, f"clay_{name}.png")
     write_png(path, WIDTH, HEIGHT, list(buffer))
     return path
+
+
+CLOSE = Vector((0.0, -0.32, 0.16))
+
+
+def hands(left=None, right=None):
+    turn = mathx.q_from_axis_angle((1.0, 0.0, 0.0), 2.2)
+    return Frame(left=Hand(grip=((-0.06, 0.0, 0.0), turn), active=True, **(left or {})),
+                 right=Hand(grip=((0.06, 0.0, 0.0), turn), active=True, **(right or {})))
 
 
 def apply(kind, sign, points):
@@ -86,6 +92,9 @@ def main():
                  [item("sphere", "add", ARC[-1], ARC, "active")]))
     print(render(obj, "stroke_beam", folder,
                  [item("cube", "subtract", ARC[-1], ARC, "active")]))
+    print(render(None, "controllers_idle", folder, frame=hands(), eye=CLOSE))
+    print(render(None, "controllers_pressed", folder, eye=CLOSE,
+                 frame=hands({"a": 1.0, "stick": (0.9, 0.3)}, {"b": 1.0, "stick_click": 1.0})))
     apply("sphere", "add", [(0.0, -0.3, 0.0)])
     apply("sphere", "add", ARC)
     apply("cube", "add", [(0.2, -0.28, -0.12)])

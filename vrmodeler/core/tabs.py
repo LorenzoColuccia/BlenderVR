@@ -4,7 +4,7 @@ from . import silhouette
 from .panel import BODY, MIN_HEIGHT, SEAM, TAB_GAP, TAB_H, TAB_W, WIDTH, Item
 from .toolstate import COLLECTION, UTILITIES
 
-MODES = (("OBJECT", "Object"), ("EDIT", "Edit"), ("SCULPT", "Sculpt"))
+MODES = (("OBJECT", "Object"), ("SCULPT", "Sculpt"))
 UTILITY_GLYPHS = {"Images": "picture", "Modifiers": "wrench", "Look": "look", "Settings": "gear"}
 MODE_GLYPHS = {"OBJECT": "mode_object", "EDIT": "mode_edit", "SCULPT": "mode_sculpt"}
 RADIUS_BODY = 0.011
@@ -87,7 +87,8 @@ def open_tab(state, rail=None):
     if key is not None and "collmore" in names:
         return "R", names.index("collmore")
     keys = [key for key, _ in MODES]
-    return "L", keys.index(state.get("mode") or "OBJECT")
+    mode = state.get("mode")
+    return "L", keys.index(mode) if mode in keys else 0
 
 
 def items(state, height, rail=None):

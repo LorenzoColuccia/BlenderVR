@@ -1,6 +1,7 @@
 from . import array_spec
 from .boolean_actions import OPERATIONS
 from .panel import ROW, TILE, cell, glyph
+from .sculptpage import clay_shape_row
 
 EDIT_TOOLS = (("select", "Select"), ("move", "Move"), ("extrude", "Extrude Region"),
               ("inset", "Inset Faces"), ("bevel", "Bevel"))
@@ -57,6 +58,13 @@ def add_card(rows, state):
     chosen = state.get("place")
     rows.row([cell("prim:" + key, "", "tile", on=key == chosen, icon=("prim", key), lines=0)
               for key, _ in PRIMITIVES], PRIM_TILE, len(PRIMITIVES))
+    new = bool(state.get("clay_new"))
+    rows.row([cell("clay:new", "New Clay", "toggle", on=new)])
+    if new:
+        clay_shape_row(rows, state)
+        rows.row([cell("chint", "Trigger: draw the first stroke, it becomes a Clay object", "label")])
+        if state.get("note"):
+            rows.row([cell("cnote", state["note"], "label")])
     if chosen:
         sign = state.get("place_sign")
         rows.row([cell("primsign:" + key, label, "toggle", on=sign == key) for key, label in SIGNS])

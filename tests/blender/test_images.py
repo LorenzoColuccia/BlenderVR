@@ -95,6 +95,32 @@ class ImageObjectTests(unittest.TestCase):
         thumbs.CACHE["folder"] = None
 
 
+class ThumbWorkerTests(unittest.TestCase):
+    def drain(self):
+        while not thumbs.REQUESTS.empty():
+            thumbs.REQUESTS.get_nowait()
+
+    def test_stopping_with_no_worker_leaves_no_stale_stop_message_for_the_next_one(self):
+        thumbs.stop()
+        self.drain()
+        thumbs.stop()
+        self.assertTrue(thumbs.REQUESTS.empty())
+        self.assertIsNone(thumbs.CACHE["thread"])
+
+    def test_stopping_a_running_worker_ends_it(self):
+        self.drain()
+        missing = os.path.join(tempfile.gettempdir(), "vrm-no-such-thumb.png")
+        thumbs.request(missing)
+        thread = thumbs.CACHE["thread"]
+        thumbs.stop()
+        thread.join(5.0)
+        self.assertFalse(thread.is_alive())
+        self.assertIsNone(thumbs.CACHE["thread"])
+        thumbs.CACHE["pending"].discard(missing)
+        thumbs.CACHE["failed"].discard(missing)
+        self.drain()
+
+
 class PreferencesAndDeleteTests(unittest.TestCase):
     def test_preferences_round_trip_and_delete(self):
         from vrmodeler.blender import paths

@@ -23,11 +23,11 @@ class ShapeRefusalTests(unittest.TestCase):
         self.assertEqual(shape_ops.apply(stamp("sphere", (4.0, 0.0, 0.0)), "subtract"),
                          (False, "Nothing to subtract here", 0))
         self.assertEqual(shape_ops.apply({"vertices": [], "faces": []}, "add"),
-                         (False, "Shape failed", 0))
-        self.assertEqual(shape_ops.apply(shape, "mix"), (False, "Shape failed", 0))
+                         (False, "Clay failed", 0))
+        self.assertEqual(shape_ops.apply(shape, "mix"), (False, "Clay failed", 0))
         with mock.patch.object(shape_ops, "MAX_FACES", 10):
             self.assertEqual(shape_ops.apply(shape, "add"),
-                             (False, "Too many faces for a Shape", 0))
+                             (False, "Too many faces for Clay", 0))
         self.obj.shape_key_add(name="Basis")
         self.assertEqual(shape_ops.apply(shape, "add"), (False, "Shape keys are not supported", 0))
         self.assertEqual(counts(self.obj), start)
@@ -61,7 +61,7 @@ class ShapeRefusalTests(unittest.TestCase):
     def test_outside_sculpt_mode_nothing_is_done(self):
         bpy.ops.object.mode_set(mode="OBJECT")
         self.assertEqual(shape_ops.apply(stamp("sphere", (0.5, 0.0, 0.0)), "add"),
-                         (False, "Shape needs Sculpt Mode", 0))
+                         (False, "Clay needs Sculpt Mode", 0))
 
     def test_sweep_removes_only_unlinked_leftovers(self):
         bpy.data.objects.new(shape_ops.PREFIX, bpy.data.meshes.new(shape_ops.PREFIX))

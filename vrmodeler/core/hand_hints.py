@@ -16,7 +16,7 @@ def describe(action, mode, tools, pinned):
     if action == "gizmo":
         return GIZMO[tools.gizmo] if mode == "OBJECT" else NOTHING
     if action == "panel":
-        return "Unpin panel" if pinned else "Pin panel"
+        return "Close menu" if pinned else "Menu (hold)"
     if action in SCULPT_ONLY and mode != "SCULPT":
         return NOTHING
     return LABELS[action]

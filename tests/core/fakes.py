@@ -45,6 +45,10 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
         self.lines = []
         self.shapes = []
         self.shape_result = (True, None, 1)
+        self.clay_result = (True, None, 3)
+        self.remesh_result = (True, None)
+        self.clays = []
+        self.remeshes = 0
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -145,6 +149,17 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
     def shape_apply(self, shape, sign):
         self.shapes.append((shape, sign))
         return self.shape_result
+
+    def clay_create(self, shape, radius, uniform):
+        self.clays.append((shape, radius, uniform))
+        if self.clay_result[0]:
+            self.add("Clay", (0.0, 0.0, 0.0), radius=0.1)
+            self.sculpt_object = "Clay"
+        return self.clay_result
+
+    def clay_remesh(self):
+        self.remeshes += 1
+        return self.remesh_result
 
     def set_brush(self, name):
         self.panel_calls.append(("brush", name))

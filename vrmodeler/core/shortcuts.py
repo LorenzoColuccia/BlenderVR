@@ -12,24 +12,24 @@ from . import (
     start_view,
 )
 from .files import SORTS
-from .quickmode import HOLD_ACTIONS, INVERT, SMOOTH
+from .quickmode import HELD, INVERT, PANEL, SMOOTH
 from .shortcut_tools import next_tool, shape_action
 
 BUTTONS = ("a", "b", "stick_click")
 INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
           ("left:b", "Left Y"), ("right:stick_click", "Right stick"), ("left:stick_click", "Left stick"))
 ACTIONS = (("none", "Nothing"), ("undo", "Undo"), ("redo", "Redo"), ("home", "Reset view"), ("mode_object", "Object Mode"),
-           ("mode_sculpt", "Sculpt Mode"), ("mode_edit", "Edit Mode"),
+           ("mode_sculpt", "Sculpt Mode"),
            ("next_tool", "Next tool"), ("gizmo", "Transform gizmo"), ("delete", "Delete"), ("duplicate", "Duplicate"),
            ("flip_direction", "Brush direction"), ("mirror_x", "Mirror X"),
-           ("shape_tool", "Shape tool"), ("shape_sign", "Add / Subtract"),
+           ("shape_tool", "Clay tool"), ("shape_sign", "Add / Subtract"),
            ("shape_kind", "Sphere / Cube"), ("stabilizer", "Stabilizer"),
            ("lens", "Topology lens"), ("bool_add", "Bool +"), ("bool_sub", "Bool -"),
-           ("panel", "Pin panel"), (SMOOTH, "Smooth (hold)"), (INVERT, "Invert (hold)"),
+           (PANEL, "Menu (hold)"), (SMOOTH, "Smooth (hold)"), (INVERT, "Invert (hold)"),
            ("save", "Save"), ("save_version", "Save new version"), ("pick_color", "Pick color"),
            ("mres_up", "Multires level +"), ("mres_down", "Multires level -"))
 SHAPE_ACTIONS = ("shape_tool", "shape_sign", "shape_kind")
-DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": "undo", "left:b": "panel",
+DEFAULTS = {"right:a": "undo", "right:b": "redo", "left:a": INVERT, "left:b": PANEL,
             "right:stick_click": "gizmo", "left:stick_click": "home"}
 HISTORY = ("undo", "redo")
 OUTLINES = ("corners", "box", "off")
@@ -51,6 +51,10 @@ class Preferences:
         self.mirror_axes, self.mirror_halo = mirror_planes.stored(data)
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
+        if not data.get("menu_hold"):
+            self.placement["gaze"] = 0.0
+        if not data.get("clay_keys") and self.shortcuts.get("left:a") == "undo":
+            self.shortcuts["left:a"] = DEFAULTS["left:a"]
         self.start = start_view.clean(data.get("start_view"))
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
         self.brush_distance = brush_distance.clean(data.get("brush_distance"))
@@ -62,7 +66,7 @@ class Preferences:
                 "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
                 "image_sort": self.image_sort, "placement": dict(self.placement), "start_view": dict(self.start),
                 "stabilizer": self.stabilizer, "brush_distance": self.brush_distance,
-                "lens": self.lens, "gizmo_key": True}
+                "lens": self.lens, "gizmo_key": True, "menu_hold": True, "clay_keys": True}
 
     def save(self):
         if self.saver is not None:
@@ -128,8 +132,6 @@ def execute(session, action, hand):
     elif action == "stabilizer" and scene.current_mode() == "SCULPT":
         session.prefs.stabilizer = session.sculpt.toggle_stabilize()
         session.prefs.save()
-    elif action == "panel":
-        session.menu.toggle_pin()
     elif action == "pick_color":
         color_actions.pick(session)
     elif action in file_actions.SHORTCUTS:
@@ -177,7 +179,7 @@ class ShortcutTool:
                 self.capture, self.assigned = None, key
                 continue
             action = self.binding(event.hand, event.button)
-            if action in HOLD_ACTIONS:
+            if action in HELD:
                 self.holding[key] = action
                 if self.on_hold is not None:
                     self.on_hold(key, action, True)

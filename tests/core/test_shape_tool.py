@@ -28,6 +28,7 @@ class ShapeToolTests(unittest.TestCase):
         self.session = Session(self.scene, haptics=lambda *args: self.buzz.append(args))
         self.session.shape.note = lambda kind, data: self.notes.append((kind, data))
         self.session.tool_state.choose(SHAPE)
+        self.session.tool_state.uniform = False
 
     def step(self, t, right=None, left=None):
         return self.session.step(fakes.frame(t, right=right, left=left))
