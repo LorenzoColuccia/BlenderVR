@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 import fakes
 from test_clay_tool import pen
@@ -58,10 +59,10 @@ class FromNothingTests(unittest.TestCase):
         self.draw()
         self.assertEqual(len(self.scene.clays), 1)
         shape, radius, uniform = self.scene.clays[0]
-        self.assertEqual((radius, uniform), (self.session.sculpt.radius, True))
+        self.assertEqual((radius, uniform), (self.session.sculpt.radius, False))
         self.assertGreater(len(shape["faces"]), 0)
-        self.assertEqual(self.scene.shapes, [])
-        self.assertEqual(self.session.undo_log.last(), Entry("shape", 3))
+        self.assertEqual((len(self.scene.shapes), self.scene.commits, self.scene.remeshes), (1, 1, 1))
+        self.assertEqual(self.session.undo_log.last(), Entry("shape", 5))
         self.assertEqual((self.tools.tool, self.tools.clay_new), (SHAPE, False))
         self.assertEqual(self.tools.last["SCULPT"], SHAPE)
 
@@ -78,6 +79,14 @@ class FromNothingTests(unittest.TestCase):
         self.assertTrue(self.tools.clay_new)
         self.assertEqual(self.tools.note, "Clay failed")
         self.assertIsNone(self.session.undo_log.last())
+
+    def test_the_time_spent_creating_the_object_does_not_slow_the_chunks_after_it(self):
+        self.tools.clay_new = True
+        ticks = iter(range(0, 1000, 5))
+        with mock.patch("vrmodeler.core.shape_tool.time.perf_counter", lambda: next(ticks)):
+            self.step(0, pen(0.0))
+            self.step(1, pen(0.0, trigger=0.9))
+        self.assertEqual(self.session.shape.stroke["flow"].cost, 0.0)
 
     def test_changing_mode_disarms_new_clay(self):
         tools = ToolState()

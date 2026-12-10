@@ -39,6 +39,6 @@ def counts(obj):
     return (len(obj.data.vertices), len(obj.data.polygons))
 
 
-def undoable(op, **kwargs):
+def undoable(op, undo=True, **kwargs):
     with override():
-        return "FINISHED" in op("EXEC_DEFAULT", True, **kwargs)
+        return "FINISHED" in op("EXEC_DEFAULT", bool(undo), **kwargs)

@@ -21,7 +21,7 @@ def build(menu, detail=True):
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
                  array_note=tools.array_note,
-                 shape=tools.shape, sign=tools.sign, uniform=tools.uniform,
+                 shape=tools.shape, sign=tools.sign, uniform=tools.uniform, clay_single=tools.clay_single,
                  clay_new=tools.clay_new, stabilizer=menu.sculpt.stabilize,
                  brush_distance=tools.brush_distance, deform_strength=tools.deform_strength,
                  deform_rotate=tools.deform_rotate, deform_continuous=tools.deform_continuous,

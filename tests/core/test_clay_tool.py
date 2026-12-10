@@ -57,7 +57,7 @@ class UniformTests(ClayBase):
         self.assertEqual(self.scene.remeshes, 1)
 
     def test_a_refused_stroke_is_not_remeshed(self):
-        self.scene.shape_result = (False, "Mesh is not closed", 0)
+        self.scene.stamp_result = (False, "Mesh is not closed")
         self.stamp()
         self.assertEqual(self.scene.remeshes, 0)
         self.assertIsNone(self.session.undo_log.last())
@@ -141,6 +141,14 @@ class ClayCardTests(UiSession):
         self.assertFalse(self.session.tool_state.uniform)
         self.step()
         self.assertFalse(self.items()["uniform"].on)
+
+    def test_the_card_has_the_single_toggle_off_by_default_and_it_flips_the_state(self):
+        self.step()
+        self.assertFalse(self.items()["single"].on)
+        self.click("single")
+        self.assertTrue(self.session.tool_state.clay_single)
+        self.step()
+        self.assertTrue(self.items()["single"].on)
 
     def test_the_card_explains_the_invert_button(self):
         self.step()

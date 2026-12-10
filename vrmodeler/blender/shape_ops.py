@@ -127,7 +127,7 @@ def counts(obj):
     return (len(obj.data.vertices), len(obj.data.polygons))
 
 
-def cut(obj, tool, operation):
+def cut(obj, tool, operation, undo=True):
     mod = obj.modifiers.new(MODIFIER, "BOOLEAN")
     mod.operation = operation
     mod.operand_type = "OBJECT"
@@ -135,7 +135,7 @@ def cut(obj, tool, operation):
     mod.solver = "MANIFOLD"
     name = mod.name
     obj.modifiers.move(len(obj.modifiers) - 1, 0)
-    return mask_ops.run(bpy.ops.object.modifier_apply, modifier=name)
+    return mask_ops.run(bpy.ops.object.modifier_apply, undo, modifier=name)
 
 
 def discard(obj, tool):
@@ -146,15 +146,15 @@ def discard(obj, tool):
     bpy.data.meshes.remove(mesh)
 
 
-def stage(obj, group, sign):
+def stage(obj, group, sign, undo=True):
     tool = helper(group)
     try:
-        return cut(obj, tool, OPERATIONS[sign])
+        return cut(obj, tool, OPERATIONS[sign], undo)
     finally:
         discard(obj, tool)
 
 
-def apply(shape, sign):
+def apply(shape, sign, undo=True):
     obj = mask_ops.sculpt_object()
     if obj is None:
         return False, "Clay needs Sculpt Mode", 0
@@ -168,7 +168,7 @@ def apply(shape, sign):
     for group in groups(parts):
         if sign == "subtract" and not overlaps(obj, group["vertices"]):
             continue
-        if not stage(obj, group, sign):
+        if not stage(obj, group, sign, undo):
             changed = counts(obj) != before
             return changed, "Only part of the Clay applied" if changed else "Clay failed", steps
         steps += 1

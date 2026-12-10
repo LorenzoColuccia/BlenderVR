@@ -62,7 +62,7 @@ def add_card(rows, state):
     rows.row([cell("clay:new", "New Clay", "toggle", on=new)])
     if new:
         clay_shape_row(rows, state)
-        rows.row([cell("chint", "Trigger: draw the first stroke, it becomes a Clay object", "label")])
+        rows.row([cell("chint", "Hold the trigger: the first stroke becomes a Clay object", "label")])
         if state.get("note"):
             rows.row([cell("cnote", state["note"], "label")])
     if chosen:

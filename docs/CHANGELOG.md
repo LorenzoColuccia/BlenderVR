@@ -1,5 +1,24 @@
 # Novita'
 
+## 0.48.0
+Richiesta del 2026-12-11 (00:14), dopo aver provato la 0.47.0: "il clay tool non e' ancora come quello di substance, quello di substance fa costantemente un add, quello che hai fatto tu non e' uguale, cerca come funziona quello di substance poi migliora il nostro".
+
+**Cosa fa quello di Substance** (documentazione Adobe del Clay tool e dei pennelli, letta il 2026-12-11): finche' tieni premuto il grilletto l'argilla viene applicata di continuo lungo il tratto e si vede crescere; esiste una modalita' **Single** (un'impronta per pressione, al posto del flusso); un tratto puo' essere **Lazy** o **Steady** (segue la mano con ritardo, per le curve lisce); con **Pressure** la pressione del grilletto cambia la grandezza durante il tratto; la mano di supporto scambia Clay e Erase. Con pennelli grandi la scena si aggiorna con ritardo e Adobe consiglia di abbassare la risoluzione o il pennello.
+
+La mia 0.47.0 faceva il contrario: mostrava solo un'anteprima e applicava tutto il tratto al rilascio. Ora:
+
+- **Deposito continuo**: l'impronta della pressione e' subito vera (non aspetti il rilascio). Mentre tieni premuto e muovi, ogni **0,1 s** (di piu' se la mesh e' pesante: aspetta 3 volte il tempo dell'ultimo pezzo) il pezzo di tratto nuovo si unisce davvero alla mesh con il Boolean, partendo da dove e' finito il precedente (le giunture si sovrappongono, niente buchi). Un pezzo che non cambia niente non ferma il tratto; un rifiuto (mesh non chiusa, ecc.) ferma il deposito e lascia la nota.
+- **Anteprima**: resta il volume traslucido, ma solo per la parte non ancora applicata (la palla alla mano e il pezzo in attesa); il resto e' gia' materia.
+- **Un passo di annulla per tratto**: i pezzi non entrano nella cronologia di Blender; alla fine del tratto c'e' un solo passo (e il secondo del rimesh, se Keep uniform e' acceso). Con la simmetria un tratto era due passi, ora e' uno. Se perdi la mano o cambi strumento a meta' tratto, quello che era gia' stato messo resta e si annulla con un colpo.
+- **Keep uniform** rifa la mesh **una volta, alla fine del tratto**, non a ogni pezzo.
+- **Single** (nuovo interruttore nella card Clay): un'impronta per pressione, la mano si muove senza lasciare niente; l'anteprima e' solo la palla. Di serie e' spento.
+- **Stabilizer**: il Clay segue la stessa corda delle Settings (Stabilizer, quella dei pennelli): la materia segue la mano con ritardo.
+- **Tocco**: una vibrazione leggera a ogni pezzo applicato.
+- **New Clay**: l'oggetto nasce all'istante della pressione e poi il tratto continua dentro di lui; il tempo di creazione non rallenta i pezzi dopo.
+- Misurato fuori visore (Blender 5.2.5, Boolean Manifold, un pezzo da due passi di 5 cm): circa **15 ms** su una mesh da 1.300 facce, **29 ms** su 5.100, **74 ms** su 20.000; il rimesh di fine tratto 36-96 ms; le facce dopo 20 pezzi non crescono in modo anomalo (2.100, 5.900 e 21.300).
+- Non fatto: **Pressure** (la grandezza dal grilletto: servirebbe un raggio per punto nel tubo), Lazy e Steady distinti, Hardness, altre forme oltre palla e cubo, un Erase separato (c'e' Invert su X sinistro).
+- Non provato nel visore: **quanto sembra fluido** (lo scatto di ogni pezzo, l'intervallo di 0,1 s, la vibrazione), cosa succede su oggetti molto densi (oltre circa 20.000 facce ogni pezzo costa 70 ms e piu': l'argilla compare a scatti piu' radi e resta l'anteprima ad aspettare), Single, lo stabilizzatore sul Clay. Provato senza visore: nucleo (983 test, +23), Blender 5.2.5 (551 test, +7: crescita mentre il grilletto e' premuto, un corpo solo, nessun passo di annulla nei pezzi, un solo passo alla fine, rifiuto a meta' tratto, Single, nessun oggetto d'appoggio rimasto) e 8 rotture volute dei test, tutte prese.
+
 ## 0.47.0
 Richiesta del 2026-12-10 (21:39), dopo l'analisi su Substance 3D Modeler: "allora, iniziamo a prendere decisioni per la prossima versione, prendiamo da substance il fatto che il menu' compare premendo il pulsante, da quel menu' togliamo edit mode. aggiungi questo clay tool e fallo al meglio che puoi, come in substance e' uno strumento fondamentale, di pennelli mantieni solo CLAY STRIPS, CREASE SHARP, FLATTEN, e poi lascia il nostro deform. manteniamo anche lo switch a lavorazione per sottrazione con un tasto come fa substance. poi forse sarebbe meglio mettere alle mani nella scena delle cose che rappresentano dei controller, per adesso metti dei cilindri schiacciati con sopra i tasti e gli analogici (2 tasti e 1 analogico per controller)".
 

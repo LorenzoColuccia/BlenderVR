@@ -3,14 +3,16 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
+from fakes_clay import FakeClayMixin
 from fakes_collections import FakeCollectionMixin
+from fakes_deform import FakeDeformMixin
 from fakes_edit import FakeEditMixin
 from fakes_file import FakeFileMixin
 from fakes_look import FakeLookMixin
-from fakes_deform import FakeDeformMixin
 from fakes_modeling import FakeModelingMixin
 from fakes_nav import FakeNavigator, Rig
 from fakes_sculpt import FakeSculptMixin
+
 from vrmodeler.core import mathx
 from vrmodeler.core.inputs import Frame, Hand
 
@@ -19,12 +21,13 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
 
 
 class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingMixin,
-                FakeDeformMixin, FakeFileMixin, FakeSculptMixin):
+                FakeDeformMixin, FakeFileMixin, FakeSculptMixin, FakeClayMixin):
     def __init__(self):
         self.setup_edit()
         self.setup_look()
         self.setup_collections()
         self.setup_modeling()
+        self.setup_clay()
         self.objects = {}
         self.undo_steps = []
         self.selection = []
@@ -43,12 +46,6 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
         self.catalog = [("Add & Subtract", ["Draw", "Clay"]), ("Transform", ["Grab", "Snake Hook"])]
         self.line_ok = True
         self.lines = []
-        self.shapes = []
-        self.shape_result = (True, None, 1)
-        self.clay_result = (True, None, 3)
-        self.remesh_result = (True, None)
-        self.clays = []
-        self.remeshes = 0
 
     def add(self, name, loc, radius=0.1, rot=mathx.IDENTITY_Q):
         self.objects[name] = {"pose": (tuple(loc), tuple(rot)), "radius": radius,
@@ -145,21 +142,6 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
     def line_gesture(self, tool, origin, forward, up):
         self.lines.append((tool, origin, forward, up))
         return self.line_ok
-
-    def shape_apply(self, shape, sign):
-        self.shapes.append((shape, sign))
-        return self.shape_result
-
-    def clay_create(self, shape, radius, uniform):
-        self.clays.append((shape, radius, uniform))
-        if self.clay_result[0]:
-            self.add("Clay", (0.0, 0.0, 0.0), radius=0.1)
-            self.sculpt_object = "Clay"
-        return self.clay_result
-
-    def clay_remesh(self):
-        self.remeshes += 1
-        return self.remesh_result
 
     def set_brush(self, name):
         self.panel_calls.append(("brush", name))

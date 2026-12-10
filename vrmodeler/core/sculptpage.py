@@ -54,9 +54,10 @@ def shape_settings(rows, state):
     subtract = state.get("sign") == "subtract"
     clay_shape_row(rows, state)
     rows.row([cell("sign:add", "Add", "toggle", on=not subtract),
-              cell("sign:subtract", "Subtract", "toggle", on=subtract),
-              cell("uniform", "Keep uniform", "toggle", on=bool(state.get("uniform")), weight=1.6)])
-    rows.row([cell("hint", "Trigger: draw. Hold the Invert button to switch Add / Subtract", "label")])
+              cell("sign:subtract", "Subtract", "toggle", on=subtract)])
+    rows.row([cell("uniform", "Keep uniform", "toggle", on=bool(state.get("uniform")), weight=1.6),
+              cell("single", "Single", "toggle", on=bool(state.get("clay_single")))])
+    rows.row([cell("hint", "Hold the trigger: clay flows along your hand. Invert button: erase", "label")])
 
 
 def knife_settings(rows):

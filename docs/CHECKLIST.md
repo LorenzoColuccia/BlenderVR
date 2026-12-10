@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-10 (0.47.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-11 (0.48.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -33,6 +33,11 @@ Aggiornata il 2026-12-10 (0.47.0 pronta, in attesa di prove). `[x]` = fatto e pr
 ## Richiesta del 2026-12-05 (20:27)
 - [x] Ogni pennello come Deform: sfera davanti al controller, l'intersezione con l'oggetto dice la grandezza dell'effetto, linea di intersezione sempre visibile, distanza nelle Settings (0.45.0; il tocco vero di Blender non e' provato)
 
+## Richiesta del 2026-12-11 (00:14)
+- [x] Il Clay come quello di Substance, che aggiunge di continuo: ora applica la materia mentre tieni il grilletto, a pezzi, con un solo passo di annulla per tratto (0.48.0; non provato nel visore)
+- [x] Single come in Substance e stabilizzatore sul Clay (0.48.0)
+- [ ] Non fatto, da decidere: Pressure (la grandezza dal grilletto), Hardness, altre forme, Erase come strumento separato
+
 ## Richiesta del 2026-12-10 (21:39)
 - [x] Il menu compare premendo un pulsante (Y sinistro tenuto; un colpo breve lo fissa aperto) e non si apre piu' guardando il polso di serie (0.47.0)
 - [x] Edit Mode tolto dal menu (barra delle modalita' e elenco dei tasti); il codice e i test restano (0.47.0)
@@ -49,12 +54,13 @@ Aggiornata il 2026-12-10 (0.47.0 pronta, in attesa di prove). `[x]` = fatto e pr
 
 ## In attesa di te
 - [x] Quali pennelli tenere: scelti il 2026-12-10 (Clay Strips, Crease Sharp, Flatten/Contrast e Deform, 0.47.0)
-- [ ] Prove nel visore dalla 0.33.0 alla 0.47.0 (punti AA-AO in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
+- [ ] Prove nel visore dalla 0.33.0 alla 0.48.0 (punti AA-AP in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
 - [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y (ora il menu) e Left X (ora Invert)
 - [ ] Le release le fai tu
 
 ## Fatto di recente (le altre versioni sono in `docs/ROADMAP.md` e `docs/CHANGELOG.md`)
+- [x] 0.48.0 Clay a deposito continuo (pezzi durante il tratto, un passo di annulla per tratto, Single, stabilizzatore)
 - [x] 0.47.0 menu con Y sinistro, niente Edit Mode, quattro pennelli, Clay tool con Invert su X sinistro e New Clay, controller nella scena
 - [x] 0.46.0 sfera del pennello trasparente, senza cerchi, verde o rossa secondo il segno
 - [x] 0.45.0 pennelli a sfera davanti al controller, distanza unica in Settings (anche per Deform)
@@ -78,4 +84,4 @@ Aggiornata il 2026-12-10 (0.47.0 pronta, in attesa di prove). `[x]` = fatto e pr
 - [x] 0.27.0 Deform+ (curve, presa continua, vincolo Normal)
 - [x] 0.26.0 Smooth e Invert tenuti
 - [x] Miglioramenti dalla ricerca sui programmi simili: fatti tutti tranne i punti 7, 9 e 10, che hai escluso il 2026-12-04
-- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37-#47 aperte, impilate: vanno unite in ordine)
+- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37-#48 aperte, impilate: vanno unite in ordine)
