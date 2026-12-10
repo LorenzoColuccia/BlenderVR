@@ -115,9 +115,9 @@ class ShapeMirrorTests(unittest.TestCase):
         self.obj.data.use_mirror_x = True
         real, calls = shape_ops.cut, []
 
-        def flaky(obj, tool, operation):
+        def flaky(obj, tool, operation, undo=True):
             calls.append(tool)
-            return real(obj, tool, operation) if len(calls) == 1 else False
+            return real(obj, tool, operation, undo) if len(calls) == 1 else False
 
         start = counts(self.obj)
         ball = stamp("sphere", (0.05, 0.0, 0.5))

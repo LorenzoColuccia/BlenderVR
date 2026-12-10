@@ -100,7 +100,7 @@ In scultura, con lo strumento Brush, il cursore "Stabilizer" del pannello (sotto
 
 ### Forme: palla e cubo da piazzare o trascinare (0.13.0)
 Dalla 0.47.0 Shape si chiama Clay ed e' il primo strumento (vedi sotto: il filo e' diventato un volume traslucido). In scultura la seconda icona della barra era Shape. Davanti al controller destro (a 30 cm) compare una palla (tre cerchi) o un cubo (dodici spigoli) grande come il raggio del pennello, verde se aggiungi e rossa se togli.
-- Grilletto premuto e rilasciato subito: la forma resta dove si trova. Grilletto tenuto mentre muovi la mano: lascia un tubo (rotondo con la palla, quadrato con il cubo).
+- Grilletto premuto e rilasciato subito: la forma resta dove si trova. Grilletto tenuto mentre muovi la mano: lascia un tubo (rotondo con la palla, quadrato con il cubo); dalla 0.48.0 il tubo si applica mentre muovi (vedi "Clay a deposito continuo"), non al rilascio.
 - Stick destro su e giu': grandezza. Nel pannello: Sphere / Cube e Add / Subtract. In Settings: azioni per i tasti (Shape tool, Add / Subtract, Sphere / Cube).
 - La forma si unisce alla mesh (o ne toglie il volume) con un Boolean di Blender; A e B annullano e ripetono la forma intera. Con la simmetria della mesh attiva la forma si ripete sull'altro lato. Serve una mesh chiusa: se non lo e' compare una nota e non cambia niente.
 - Le facce nuove sono piu' grossolane del resto (24 lati per giro): un Remesh le uniforma.
@@ -200,8 +200,11 @@ La sfera del pennello e' molto trasparente, senza cerchi intorno, **verde** se i
 ### Clay, menu a pulsante e controller nella scena (0.47.0)
 - **Menu**: tieni premuto **Y sinistro** e il menu c'e' finche' lo tieni; un colpo breve lo fissa aperto, un secondo lo chiude. Guardare il polso non lo apre piu' di serie. Non c'e' piu' Edit Mode nel menu.
 - **Pennelli**: Clay Strips, Crease Sharp, Flatten/Contrast, piu' lo strumento Deform.
-- **Clay**: lo strumento principale (la vecchia Shape, per prima nella barra). Palla o cubo davanti al controller, volume traslucido verde (aggiunge) o rosso (toglie); al rilascio si unisce con il Boolean e, con **Keep uniform** acceso (di serie), la mesh viene rifatta a maglie uniformi. **X sinistro tenuto** inverte aggiungi/togli (anche per i pennelli). Da zero: pagina Object, Add Mesh, **New Clay**.
+- **Clay**: lo strumento principale (la vecchia Shape, per prima nella barra). Palla o cubo davanti al controller, volume traslucido verde (aggiunge) o rosso (toglie); si unisce con il Boolean (dalla 0.48.0 di continuo durante il tratto, non al rilascio) e, con **Keep uniform** acceso (di serie), la mesh viene rifatta a maglie uniformi alla fine. **X sinistro tenuto** inverte aggiungi/togli (anche per i pennelli). Da zero: pagina Object, Add Mesh, **New Clay**.
 - **Controller nella scena**: un cilindro schiacciato per mano, con due tasti e uno stick che si abbassano e diventano arancioni quando li premi o li muovi. Misure e disposizione sono una stima, non provate nel visore.
+
+### Clay a deposito continuo (0.48.0)
+Il Clay aggiunge di continuo mentre tieni premuto il grilletto: la prima impronta e' vera alla pressione e ogni 0,1 s circa (di piu' se la mesh e' pesante) il pezzo di tratto nuovo si unisce alla mesh. Il tubo traslucido davanti alla mano e' solo la parte non ancora applicata. Un tratto e' un solo passo di annulla (A destro); **Keep uniform** rifa la mesh una volta alla fine; **Single** (card Clay) mette una sola impronta per pressione; lo stabilizzatore delle Settings vale anche per il Clay. X sinistro tenuto toglie di continuo lungo il tratto. Non provato nel visore.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.

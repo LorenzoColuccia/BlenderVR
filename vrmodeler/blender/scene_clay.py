@@ -1,4 +1,4 @@
-from . import clay_ops
+from . import clay_ops, shape_ops, steps
 from .scene_modeling import changed
 
 
@@ -21,3 +21,11 @@ class ClayScene:
         result = clay_ops.remesh()
         changed()
         return result
+
+    def shape_stamp(self, shape, sign):
+        done, text, _ = shape_ops.apply(shape, sign, undo=False)
+        changed()
+        return done, text
+
+    def clay_commit(self):
+        return 1 if steps.push("Clay") else 0

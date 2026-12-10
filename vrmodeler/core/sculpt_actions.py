@@ -45,6 +45,10 @@ def on_uniform(menu, name, item):
     menu.tools.uniform = not menu.tools.uniform
 
 
+def on_single(menu, name, item):
+    menu.tools.clay_single = not menu.tools.clay_single
+
+
 def on_clay(menu, name, item):
     tools = menu.tools
     tools.clay_new = not tools.clay_new
@@ -72,5 +76,5 @@ def slide(menu, key, unit):
 
 
 HANDLERS = {"maskop": on_mask, "maskbrush": on_mask_brush, "remesh": on_remesh,
-            "shape": on_shape, "sign": on_sign, "uniform": on_uniform,
+            "shape": on_shape, "sign": on_sign, "uniform": on_uniform, "single": on_single,
             "clay": on_clay}

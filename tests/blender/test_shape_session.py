@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 import bl
 from shapekit import BALL, counts, sculpt_target, volume
@@ -14,6 +15,8 @@ RADIUS = 0.05
 
 class ShapeSessionTests(unittest.TestCase):
     def setUp(self):
+        self.pushes = mock.patch("vrmodeler.blender.steps.push", return_value=True)
+        self.pushes.start()
         self.obj = sculpt_target()
         bl.register()
         self.source = SimSource()
@@ -26,6 +29,7 @@ class ShapeSessionTests(unittest.TestCase):
         runtime.stop("test done")
         bl.unregister()
         shape_ops.sweep()
+        self.pushes.stop()
 
     def frame(self, x, z, pressed):
         origin = (x, DEPTH, z)
@@ -47,7 +51,7 @@ class ShapeSessionTests(unittest.TestCase):
         self.assertEqual((entry.kind, entry.steps), ("shape", 1))
         self.assertEqual(self.session.history("undo"), ("blender", 1))
 
-    def test_a_held_stroke_with_the_mirror_on_is_one_entry_of_two_steps(self):
+    def test_a_held_stroke_with_the_mirror_on_is_one_entry_of_one_step(self):
         self.obj.data.use_mirror_x = True
         start = counts(self.obj)
         self.frame(0.04, -0.2, False)
@@ -59,8 +63,8 @@ class ShapeSessionTests(unittest.TestCase):
         self.assertNotEqual(counts(self.obj), start)
         self.assertEqual(shape_ops.open_edges(self.obj.data), 0)
         entry = self.session.undo_log.last()
-        self.assertEqual((entry.kind, entry.steps), ("shape", 2))
-        self.assertEqual(self.session.history("undo"), ("blender", 2))
+        self.assertEqual((entry.kind, entry.steps), ("shape", 1))
+        self.assertEqual(self.session.history("undo"), ("blender", 1))
         xs = [v.co.x for v in self.obj.data.vertices]
         self.assertAlmostEqual(max(xs), -min(xs), places=4)
 
