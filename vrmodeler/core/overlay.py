@@ -10,7 +10,6 @@ from . import (
     mirror_rings,
     pivot,
     ring_spec,
-    shape_lines,
     xform_lines,
 )
 from .inputs import HANDS, POINTERS
@@ -122,8 +121,6 @@ def segments(view):
     for brush in view.get("brushes", ()):
         if "pull" in brush:
             out.append((COLORS["rope"], [brush["center"], brush["pull"]], False))
-    for item in view.get("shapes", ()):
-        out.append((shape_lines.color(item), shape_lines.lines(item), False))
     for item in view.get("knives", ()):
         out.append((knife_lines.COLORS[item["state"]], knife_lines.lines(item), False))
     for item in view.get("spheres", ()):

@@ -19,6 +19,7 @@ class LookAtTheWrist(unittest.TestCase):
         self.scene.hit_distance = 1.0
         self.scene.touch_anywhere = True
         self.session = Session(self.scene)
+        self.session.prefs.placement["gaze"] = 30.0
         self.t = 0.0
         self.left = palm_toward(HEAD[0])
 

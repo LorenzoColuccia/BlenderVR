@@ -9,7 +9,7 @@ from vrmodeler.core.toolstate import MODE_TABS, UTILITIES
 class TabTests(unittest.TestCase):
     def test_the_modes_are_a_column_of_big_tabs_on_the_left_of_the_body(self):
         items = by_key(build("OBJECT", "Object"))
-        column = [items["mode:" + key] for key in ("OBJECT", "EDIT", "SCULPT")]
+        column = [items["mode:" + key] for key in ("OBJECT", "SCULPT")]
         for index, item in enumerate(column):
             self.assertEqual(item.kind, "bigtab")
             self.assertAlmostEqual(item.rect[0], -panel.WIDTH / 2.0)
@@ -17,7 +17,7 @@ class TabTests(unittest.TestCase):
             self.assertAlmostEqual(item.rect[3] - item.rect[1], panel.TAB_H)
             self.assertAlmostEqual(item.rect[3], -index * (panel.TAB_H + panel.TAB_GAP))
             self.assertLess(item.rect[2], -panel.BODY / 2.0)
-        self.assertEqual([i.icon[1] for i in column], ["mode_object", "mode_edit", "mode_sculpt"])
+        self.assertEqual([i.icon[1] for i in column], ["mode_object", "mode_sculpt"])
 
     def test_the_utilities_are_split_between_the_top_and_the_bottom_of_the_right_column(self):
         built = build("OBJECT", "Object")
@@ -44,7 +44,7 @@ class TabTests(unittest.TestCase):
         items = by_key(built)
         self.assertTrue(items["mode:OBJECT"].enabled)
         self.assertFalse(items["mode:SCULPT"].enabled)
-        self.assertFalse(items["mode:EDIT"].enabled)
+        self.assertNotIn("mode:EDIT", items)
 
     def test_the_open_tab_is_the_one_merged_with_the_panel(self):
         items = by_key(build("SCULPT", "Brushes"))
@@ -71,7 +71,7 @@ class OutlineTests(unittest.TestCase):
         out = built.border
         self.assertAlmostEqual(min(p[0] for p in out), -panel.WIDTH / 2.0)
         self.assertAlmostEqual(max(p[0] for p in out), panel.BODY / 2.0)
-        self.assertTrue(silhouette.contains(out, self.middle("L", 2, built)))
+        self.assertTrue(silhouette.contains(out, self.middle("L", 1, built)))
         self.assertFalse(silhouette.contains(out, self.middle("L", 0, built)))
         self.assertFalse(silhouette.contains(out, self.middle("R", 0, built)))
         self.assertTrue(silhouette.contains(out, (0.0, -0.05)))

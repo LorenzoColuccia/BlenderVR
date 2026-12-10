@@ -8,6 +8,7 @@ from vrmodeler.blender.scene import BlenderScene
 from vrmodeler.blender.sculpt_bridge import UNDO_STEPS
 from vrmodeler.blender.sources import SimSource
 from vrmodeler.core import mathx
+from vrmodeler.core.toolstate import BRUSH
 
 
 class SculptBridgeTests(unittest.TestCase):
@@ -108,6 +109,7 @@ class SculptBridgeTests(unittest.TestCase):
         bpy.ops.object.mode_set(mode="SCULPT")
         source = SimSource()
         current = runtime.start(source, record=False)
+        current.session.tool_state.choose(BRUSH)
         head = (mathx.ORIGIN, mathx.IDENTITY_Q)
         source.sim.depth = 2.2
         source.sim.point(head, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))

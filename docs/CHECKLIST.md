@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-05 (0.45.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-10 (0.47.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -33,6 +33,14 @@ Aggiornata il 2026-12-05 (0.45.0 pronta, in attesa di prove). `[x]` = fatto e pr
 ## Richiesta del 2026-12-05 (20:27)
 - [x] Ogni pennello come Deform: sfera davanti al controller, l'intersezione con l'oggetto dice la grandezza dell'effetto, linea di intersezione sempre visibile, distanza nelle Settings (0.45.0; il tocco vero di Blender non e' provato)
 
+## Richiesta del 2026-12-10 (21:39)
+- [x] Il menu compare premendo un pulsante (Y sinistro tenuto; un colpo breve lo fissa aperto) e non si apre piu' guardando il polso di serie (0.47.0)
+- [x] Edit Mode tolto dal menu (barra delle modalita' e elenco dei tasti); il codice e i test restano (0.47.0)
+- [x] Pennelli: solo Clay Strips, Crease Sharp, Flatten/Contrast, piu' Deform (0.47.0; i pennelli di pittura e la card Color non si raggiungono piu' dal pannello)
+- [x] Clay tool: la vecchia Shape rifatta, primo strumento, volume traslucido, Boolean e rimesh uniforme (Keep uniform), New Clay per partire da zero (0.47.0; non provato nel visore)
+- [x] Cambio aggiungi/togli con un tasto: X sinistro tenuto = Invert (0.47.0)
+- [x] Controller nella scena: cilindro schiacciato con due tasti e uno stick per mano (0.47.0; disposizione e misure sono una stima, da confrontare con i controller veri)
+
 ## Dalle tue prove del 2026-12-05 (16:35)
 - [x] Alone della forza: 1 corrisponde al cerchio pieno (0.37.0)
 - [x] L'anello spariva sotto la geometria mentre si scolpisce: ora con il pennello premuto si vede anche attraverso la geometria, piu' tenue (0.37.0)
@@ -40,13 +48,15 @@ Aggiornata il 2026-12-05 (0.45.0 pronta, in attesa di prove). `[x]` = fatto e pr
 - [x] Questa checklist (0.37.0)
 
 ## In attesa di te
-- [ ] Studiare quali pennelli standard di Blender non servono in VR (punto 6): quando hai l'elenco lo applico
-- [ ] Prove nel visore dalla 0.33.0 alla 0.45.0 (punti AA-AM in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
+- [x] Quali pennelli tenere: scelti il 2026-12-10 (Clay Strips, Crease Sharp, Flatten/Contrast e Deform, 0.47.0)
+- [ ] Prove nel visore dalla 0.33.0 alla 0.47.0 (punti AA-AO in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
-- [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y di serie (Pin panel)
+- [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y (ora il menu) e Left X (ora Invert)
 - [ ] Le release le fai tu
 
 ## Fatto di recente (le altre versioni sono in `docs/ROADMAP.md` e `docs/CHANGELOG.md`)
+- [x] 0.47.0 menu con Y sinistro, niente Edit Mode, quattro pennelli, Clay tool con Invert su X sinistro e New Clay, controller nella scena
+- [x] 0.46.0 sfera del pennello trasparente, senza cerchi, verde o rossa secondo il segno
 - [x] 0.45.0 pennelli a sfera davanti al controller, distanza unica in Settings (anche per Deform)
 - [x] 0.44.0 pannellino dei tasti sul controller destro (testo contestuale, assegnazioni invariate)
 - [x] 0.43.0 gizmo in assi locali che segue l'oggetto, Globale come alternativa, click dello stick a tre stati
@@ -68,4 +78,4 @@ Aggiornata il 2026-12-05 (0.45.0 pronta, in attesa di prove). `[x]` = fatto e pr
 - [x] 0.27.0 Deform+ (curve, presa continua, vincolo Normal)
 - [x] 0.26.0 Smooth e Invert tenuti
 - [x] Miglioramenti dalla ricerca sui programmi simili: fatti tutti tranne i punti 7, 9 e 10, che hai escluso il 2026-12-04
-- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37, #38, #39, #40, #41, #42, #43, #44 e #45 aperte, impilate: vanno unite in ordine)
+- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37-#47 aperte, impilate: vanno unite in ordine)

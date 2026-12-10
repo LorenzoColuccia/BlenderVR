@@ -1,7 +1,16 @@
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from ..core import blade, deform_lines, knife_lines, mirror_planes, overlay
+from ..core import (
+    blade,
+    clay_lines,
+    controller_model,
+    deform_lines,
+    knife_lines,
+    mirror_planes,
+    overlay,
+)
+from ..core.inputs import HANDS
 from . import place_ghost
 
 
@@ -19,6 +28,8 @@ def batches(view):
         triangles = knife_lines.beam_triangles(item)
         if triangles and knife_lines.ALPHA[item["state"]] > 0.0:
             out.append(colored(triangles, knife_lines.BEAM_RGB, knife_lines.ALPHA[item["state"]]))
+    for item in view.get("shapes", ()):
+        out.append(colored(clay_lines.triangles(item), clay_lines.rgb(item), clay_lines.alpha(item)))
     for item in view.get("spheres", ()):
         out.append(colored(deform_lines.triangles(item), deform_lines.BALL_RGB[item["state"]],
                            deform_lines.ALPHA[item["state"]]))
@@ -27,7 +38,14 @@ def batches(view):
     out += [found for found in map(place_ghost.batch, view.get("places", ())) if found[0]]
     for item in view.get("mirror_planes", ()):
         out += [colored(triangles, rgb, alpha) for rgb, alpha, triangles in mirror_planes.planes(item)]
-    return out
+    return out + controllers(view.get("frame"))
+
+
+def controllers(frame):
+    if frame is None:
+        return []
+    return [controller_model.batch(frame.hand(side), side, frame.scale())
+            for side in HANDS if frame.hand(side).active]
 
 
 def draw(view):
@@ -35,9 +53,10 @@ def draw(view):
     if not found:
         return
     shader = gpu.shader.from_builtin("SMOOTH_COLOR")
-    gpu.state.depth_mask_set(False)
     gpu.state.depth_test_set("LESS_EQUAL")
-    for positions, colors in found:
+    for positions, colors, *solid in found:
+        gpu.state.depth_mask_set(bool(solid and solid[0]))
         batch = batch_for_shader(shader, "TRIS", {"pos": positions, "color": colors})
         shader.bind()
         batch.draw(shader)
+    gpu.state.depth_mask_set(False)
