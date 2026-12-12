@@ -65,6 +65,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.46.0 (in prova): sfera del pennello molto trasparente, senza cerchi intorno, verde se il pennello aggiunge e rossa se toglie, uguale anche con il grilletto premuto.
 - 0.47.0 (in prova): il menu si apre con Y sinistro (tenuto, o un colpo breve per fissarlo) e non ha piu' Edit Mode; Clay (la vecchia Shape) e' lo strumento principale, con volume traslucido, Boolean e rimesh uniforme, Invert su X sinistro e New Clay per partire da zero; pennelli ridotti a Clay Strips, Crease Sharp, Flatten/Contrast e Deform; i controller compaiono nella scena (cilindro schiacciato, due tasti, uno stick).
 - 0.48.0 (in prova): il Clay aggiunge (o toglie) di continuo mentre tieni il grilletto, a pezzi uniti con il Boolean ogni 0,1 s o piu' se la mesh e' pesante; la parte non ancora applicata resta come anteprima traslucida; un solo passo di annulla per tratto; Single (un'impronta per pressione) e stabilizzatore.
+- 0.49.0 (in prova): il Clay che aggiunge cresce a ogni frame come in Substance: un campo di distanze del tratto (blocchi da 8 voxel), la superficie rifatta solo nei blocchi cambiati e disegnata solida; al rilascio un solo Boolean con la mesh e un solo passo di annulla; la cancellazione resta a pezzi.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

@@ -39,7 +39,7 @@ def open_edges(mesh):
 def copies(obj, shape):
     axes = [i for i, name in enumerate(MIRROR) if getattr(obj.data, name, False)]
     out = [shape]
-    if not axes or not shape["faces"]:
+    if not axes or not len(shape["faces"]):
         return out
     world = np.array(obj.matrix_world)
     inverse = np.array(obj.matrix_world.inverted_safe())
@@ -105,7 +105,7 @@ def shared(mesh):
 
 def problem(obj, parts, sign):
     mesh = obj.data
-    if sign not in OPERATIONS or not parts[0]["faces"]:
+    if sign not in OPERATIONS or not len(parts[0]["faces"]):
         return "Clay failed"
     flat = mask_ops.not_flat(obj)
     if flat is not None:

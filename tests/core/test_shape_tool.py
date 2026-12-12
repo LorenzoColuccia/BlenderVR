@@ -63,37 +63,24 @@ class ShapeToolTests(unittest.TestCase):
         self.assertEqual(self.scene.sculpt_calls, [])
         self.assertEqual(self.scene.dabs, [])
         self.assertEqual((self.session.shape.placed, self.session.shape.failed), (1, 0))
-        self.assertEqual([amplitude for _, amplitude, _ in self.buzz], [0.2, shape_tool.FLOW_PULSE, 0.6])
+        self.assertEqual([amplitude for _, amplitude, _ in self.buzz], [0.2, 0.6])
 
-    def test_holding_and_moving_lays_clay_all_along_the_path_as_one_undo_entry(self):
+    def test_holding_and_moving_grows_the_clay_all_along_the_path_as_one_undo_entry(self):
         radius = self.session.sculpt.radius
         self.step(0, pen(0.0))
         self.step(1, pen(0.0, trigger=0.9))
         for i in range(1, 9):
             self.step(1 + i, pen(i * radius * 0.5, trigger=0.9))
         item = self.session.view()["shapes"][0]
-        self.assertEqual(item["state"], "active")
-        self.assertEqual(len(item["points"]), 2)
-        self.assertEqual(len(self.scene.shapes), 9)
+        self.assertEqual((item["state"], item["points"]), ("active", []))
+        self.assertEqual(self.scene.shapes, [])
         self.step(10, pen(4.0 * radius))
-        self.assertEqual(len(self.scene.shapes), 9)
-        xs = [v[0] for shape, _ in self.scene.shapes for v in shape["vertices"]]
-        self.assertAlmostEqual(min(xs), -radius, places=6)
-        self.assertAlmostEqual(max(xs), 4.0 * radius + radius, places=6)
+        self.assertEqual(len(self.scene.shapes), 1)
+        xs = [v[0] for v in self.scene.shapes[0][0]["vertices"]]
+        self.assertAlmostEqual(min(xs), 0.0, places=6)
+        self.assertAlmostEqual(max(xs), 4.0 * radius, places=6)
         self.assertEqual((self.scene.commits, self.scene.remeshes), (1, 0))
         self.assertEqual(self.session.undo_log.last(), Entry("shape", 1))
-
-    def test_each_chunk_starts_where_the_last_one_ended(self):
-        radius = self.session.sculpt.radius
-        self.step(0, pen(0.0))
-        self.step(1, pen(0.0, trigger=0.9))
-        for i in range(1, 4):
-            self.step(1 + i, pen(i * radius, trigger=0.9))
-        spans = [(min(v[0] for v in shape["vertices"]), max(v[0] for v in shape["vertices"]))
-                 for shape, _ in self.scene.shapes[1:]]
-        for k, (low, high) in enumerate(spans):
-            self.assertAlmostEqual(low, k * radius - radius, places=6)
-            self.assertAlmostEqual(high, (k + 1) * radius + radius, places=6)
 
     def test_cube_and_subtract_come_from_the_tool_state_at_the_press(self):
         self.session.tool_state.shape, self.session.tool_state.sign = "cube", "subtract"
@@ -160,8 +147,10 @@ class ShapeToolTests(unittest.TestCase):
         self.step(2, pen(0.0, trigger=0.9, stick=(0.0, 1.0)))
         item = self.session.view()["shapes"][0]
         self.assertEqual((item["kind"], item["radius"]), ("cube", start))
+        volume = self.scene.volumes[0]
+        self.assertEqual((volume.kind, volume.radius), ("cube", start))
         self.step(3, pen(0.0))
-        self.assertEqual(len(self.scene.shapes[0][0]["vertices"]), 8)
+        self.assertEqual(len(self.scene.shapes), 1)
 
     def test_losing_the_hand_or_the_mode_closes_the_stroke_with_what_was_laid(self):
         self.step(0, pen(0.0))
@@ -182,16 +171,6 @@ class ShapeToolTests(unittest.TestCase):
         self.step(1, pen(0.0, trigger=0.9))
         self.session.close(commit=True)
         self.assertEqual(len(self.scene.shapes), 1)
-
-    def test_a_very_long_stroke_keeps_a_bounded_number_of_points(self):
-        radius = self.session.sculpt.radius
-        self.step(0, pen(0.0))
-        self.step(1.0, pen(0.0, trigger=0.9))
-        for i in range(2, 1500):
-            self.step(1.0 + i * 1e-5, pen(i * radius, trigger=0.9))
-        self.assertLessEqual(len(self.session.shape.stroke["points"]), 450)
-        self.step(2.0, pen(0.0))
-        self.assertEqual(len(self.scene.shapes), 2)
 
 
 if __name__ == "__main__":
