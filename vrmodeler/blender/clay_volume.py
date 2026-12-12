@@ -34,18 +34,20 @@ def cell_keys(cells):
 
 
 class ClayVolume:
+    drawn = True
+
     def __init__(self, kind, radius, right, up):
         self.round = kind == SHAPE_KINDS[0]
         self.voxel = radius / DIVISIONS
         self.half = DIVISIONS
-        right, up = np.asarray(right, np.float32), np.asarray(up, np.float32)
-        self.frame = [right, up, np.cross(right, up)]
+        self.frame = clay_stamps.frame_of(right, up)
         self.tiles, self.dirty, self.meshes = {}, set(), {}
         self.count = 0
         self.last = None
         self.version = 0
         self.serial = next(SERIAL)
         self.cached = (-1, None, None, None)
+        self.fresh = None
 
     def empty(self):
         return not self.tiles
@@ -60,20 +62,27 @@ class ClayVolume:
             self.meshes[key] = found
             self.count += len(found[0])
 
-    def grow(self, point):
+    def release(self):
+        return None
+
+    def grow(self, point, right=None, up=None):
         here = np.asarray(point, np.float32) / self.voxel
         before = self.last if self.last is not None else here
-        if self.last is not None and float(np.linalg.norm(here - before)) < SKIP:
-            return
+        frame = self.frame if right is None or self.round else clay_stamps.frame_of(right, up)
+        if self.last is not None and float(np.linalg.norm(here - before)) < SKIP and (
+                self.round or clay_stamps.turn(self.frame, frame) * self.half * clay_stamps.REACH < SKIP):
+            return False
         if self.round:
             low, field = clay_stamps.swept_ball(before, here, self.half)
         else:
-            low, field = clay_stamps.swept_cube(before, here, self.frame, self.half)
-        self.last = here
+            low, field = clay_stamps.swept_cube(before, here, self.frame, frame, self.half)
+        self.last, self.frame = here, frame
         self.write(low, field)
+        return True
 
     def write(self, low, field):
         high = low + np.array(field.shape) - 1
+        self.fresh = (low, high)
         axes = [spans(int(low[i]), int(high[i])) for i in range(3)]
         for (kx, tx, vx), (ky, ty, vy), (kz, tz, vz) in product(*axes):
             new = field[vx, vy, vz]
@@ -86,7 +95,7 @@ class ClayVolume:
             old = tile[tx, ty, tz]
             fresh = new < old
             if fresh.any():
-                near = bool((fresh & (new < NEAR)).any())
+                near = bool((fresh & (new < NEAR) & (old > -clay_stamps.BAND)).any())
                 np.minimum(old, new, out=old)
                 if near:
                     self.dirty.add(key)
