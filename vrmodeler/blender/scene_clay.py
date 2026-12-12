@@ -1,4 +1,4 @@
-from . import clay_ops, clay_volume, shape_ops, steps
+from . import clay_carve, clay_ops, clay_volume, mask_ops, shape_ops, steps
 from .scene_modeling import changed
 
 
@@ -22,8 +22,13 @@ class ClayScene:
         changed()
         return result
 
-    def clay_volume(self, kind, radius, right, up):
-        return clay_volume.ClayVolume(kind, radius, right, up)
+    def clay_volume(self, kind, radius, right, up, sign="add"):
+        if sign == "add":
+            return clay_volume.ClayVolume(kind, radius, right, up)
+        obj = mask_ops.sculpt_object()
+        if obj is None or not shape_ops.carvable(obj):
+            return None
+        return clay_carve.CarvedVolume(kind, radius, right, up, obj)
 
     def shape_stamp(self, shape, sign):
         done, text, _ = shape_ops.apply(shape, sign, undo=False)

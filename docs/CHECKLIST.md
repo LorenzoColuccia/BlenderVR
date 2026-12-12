@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-12 (0.49.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-12 (0.50.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -33,9 +33,16 @@ Aggiornata il 2026-12-12 (0.49.0 pronta, in attesa di prove). `[x]` = fatto e pr
 ## Richiesta del 2026-12-05 (20:27)
 - [x] Ogni pennello come Deform: sfera davanti al controller, l'intersezione con l'oggetto dice la grandezza dell'effetto, linea di intersezione sempre visibile, distanza nelle Settings (0.45.0; il tocco vero di Blender non e' provato)
 
+## Richiesta del 2026-12-12 (01:59)
+- [x] "Funziona molto bene, cose da sistemare sono il subtract e il fatto che il cubo non segue la rotazione del controller": la 0.49.0 (aggiunta a volume) provata da te nel visore e giudicata buona
+- [x] Il cubo segue la rotazione del controller durante il tratto, con impronte interpolate anche per la rotazione sul posto (0.50.0; non provato nel visore)
+- [x] Subtract e Invert scavano a ogni frame: i vertici dell'oggetto vanno sulla superficie del volume di taglio, al rilascio tornano com'erano e un solo Boolean esatto fa il taglio; ripiego a pezzi se l'oggetto non si puo' scavare (0.50.0; non provato nel visore; la qualita' della vista dipende dalla densita' della mesh)
+- [ ] Non fatto: simmetria in tempo reale nella vista, bordo liscio dopo lo scavo, Pressure, Hardness
+
 ## Richiesta del 2026-12-12 (01:23)
 - [x] "Credo che anche il metodo che usa Substance sia diverso": cercato come lavora (campo di distanze a blocchi 8x8x8, rimesh dei soli blocchi cambiati, calcolo asincrono) e rifatto il Clay che aggiunge cosi': volume del tratto in numpy che cresce a ogni frame, superficie rifatta solo dove cambia e disegnata come materia, un solo Boolean e un solo passo di annulla al rilascio (0.49.0; non provato nel visore)
-- [ ] Non fatto: la cancellazione a volume (resta a pezzi con il Boolean), la fusione morbida con la mesh, la simmetria in tempo reale, Pressure e Hardness
+- [x] La cancellazione a volume: fatta nella 0.50.0 spostando i vertici (vedi sopra)
+- [ ] Non fatto: la fusione morbida con la mesh, la simmetria in tempo reale, Pressure e Hardness
 
 ## Richiesta del 2026-12-11 (00:14)
 - [x] Il Clay come quello di Substance, che aggiunge di continuo: ora applica la materia mentre tieni il grilletto, a pezzi, con un solo passo di annulla per tratto (0.48.0; non provato nel visore)
@@ -58,7 +65,7 @@ Aggiornata il 2026-12-12 (0.49.0 pronta, in attesa di prove). `[x]` = fatto e pr
 
 ## In attesa di te
 - [x] Quali pennelli tenere: scelti il 2026-12-10 (Clay Strips, Crease Sharp, Flatten/Contrast e Deform, 0.47.0)
-- [ ] Prove nel visore dalla 0.33.0 alla 0.49.0 (punti AA-AQ in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
+- [ ] Prove nel visore dalla 0.33.0 alla 0.50.0 (punti AA-AR in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
 - [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y (ora il menu) e Left X (ora Invert)
 - [ ] Le release le fai tu
