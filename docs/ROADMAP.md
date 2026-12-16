@@ -58,6 +58,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.39.0 (in prova): analogici liberi (tolti il volo e il giro a scatti); il grip nel vuoto con la destra sposta la scena e la rotazione del controller la gira attorno all'oggetto selezionato o all'origine, con una croce gialla sul centro.
 - 0.40.0 (in prova): la sessione VR parte sempre davanti all'origine del mondo in scala 1:1 (distanza e altezza regolabili in Settings > Start view); nella pagina Object il modo Origin del Transform e la scheda Origin (To Geometry, To World Origin).
 - 0.41.0 (in prova): pulsante Add at world origin; la vista di partenza si gira verso il centro del mondo; click dello stick destro = gizmo di trasformazione stile Blender (frecce, anelli, cubetti) al centro dell'oggetto selezionato.
+- 0.42.0 (in prova): il gizmo si comanda puntando il controller (raggio) alle sue parti; quando e' attivo ha la priorita' sugli altri comandi che usano il puntatore.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

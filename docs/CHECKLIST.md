@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-05 (0.41.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-05 (0.42.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -35,12 +35,13 @@ Aggiornata il 2026-12-05 (0.41.0 pronta, in attesa di prove). `[x]` = fatto e pr
 
 ## In attesa di te
 - [ ] Studiare quali pennelli standard di Blender non servono in VR (punto 6): quando hai l'elenco lo applico
-- [ ] Prove nel visore dalla 0.33.0 alla 0.41.0 (punti AA-AI in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
+- [ ] Prove nel visore dalla 0.33.0 alla 0.42.0 (punti AA-AJ in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
 - [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y di serie (Pin panel)
 - [ ] Le release le fai tu
 
 ## Fatto di recente (le altre versioni sono in `docs/ROADMAP.md` e `docs/CHANGELOG.md`)
+- [x] 0.42.0 gizmo comandato puntando il controller, con priorita' sugli altri comandi del puntatore
 - [x] 0.41.0 Add at world origin, vista di partenza rivolta al centro, gizmo di trasformazione sul click dello stick destro
 - [x] 0.40.0 partenza davanti all'origine del mondo in scala 1:1, scheda Start view, origini degli oggetti (modo Origin, To Geometry, To World Origin)
 - [x] 0.39.0 navigazione con il Grab, analogici liberi, rotazione attorno all'oggetto selezionato o all'origine
@@ -58,4 +59,4 @@ Aggiornata il 2026-12-05 (0.41.0 pronta, in attesa di prove). `[x]` = fatto e pr
 - [x] 0.27.0 Deform+ (curve, presa continua, vincolo Normal)
 - [x] 0.26.0 Smooth e Invert tenuti
 - [x] Miglioramenti dalla ricerca sui programmi simili: fatti tutti tranne i punti 7, 9 e 10, che hai escluso il 2026-12-04
-- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37, #38, #39, #40 e #41 aperte, impilate: vanno unite in ordine)
+- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37, #38, #39, #40, #41 e #42 aperte, impilate: vanno unite in ordine)

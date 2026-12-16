@@ -1,5 +1,17 @@
 # Novita'
 
+## 0.42.0
+Richiesta del 2026-12-05 (19:14): "fai in modo che il gizmo si posso comandare puntando il controller alle sue parti, se c'è quel gizmo attivo ha la priorità su altri comandio che usano il puntatore".
+
+- **Il gizmo si comanda col raggio del controller.** Prima serviva avvicinare la mano a una maniglia (4 cm); ora basta **puntarla**, da qualsiasi distanza: la maniglia attraversata (o sfiorata, entro circa 4,5 cm dal raggio) si schiarisce e senti un piccolo impulso. Grilletto e muovi il controller, senza muovere il corpo.
+  - **Freccia (Move)**: l'oggetto va dove il raggio passa piu' vicino al suo asse; resta solo su quell'asse.
+  - **Anello (Rotate)**: il raggio incontra il piano dell'anello e l'oggetto ruota dell'angolo che quel punto spazza attorno al centro (anche oltre mezzo giro, con l'etichetta dei gradi). La linea gialla va dal centro al punto del piano. **Se guardi l'anello di taglio (raggio quasi parallelo al suo piano) l'oggetto resta fermo** invece di saltare: spostati o inclina il controller verso il piano.
+  - **Cubetto (Scale)**: scala l'asse seguendo dove il raggio passa piu' vicino all'asse. **Cubetto centrale**: scala tutto; mano su = piu' grande, mano giu' = piu' piccolo (il movimento verso l'alto del controller, misurato su un piano davanti a te).
+  - Se il raggio e' quasi parallelo all'asse di una freccia o di un cubetto (meno di circa 11 gradi) la posizione sull'asse non e' affidabile: l'oggetto resta fermo finche' non lo punti di traverso.
+- **Priorita' sul puntatore.** Con il gizmo acceso: (1) lo strumento sta prima di tutti gli altri strumenti del puntatore (seleziona, deseleziona, forme, lame...), quindi il grilletto su una maniglia va al gizmo; (2) mentre una maniglia e' sotto il raggio, o in presa, il bordo dell'oggetto che c'e' dietro non si accende; (3) con il raggio **sul pannello** vince il pannello (le maniglie non si accendono e il grilletto preme il pulsante). Un grilletto lontano dalle maniglie passa agli altri strumenti come prima.
+- Annulla durante la presa, un solo passo di annullamento per presa, genitori prima dei figli, interruttore e click dello stick destro: invariati.
+- Non provato nel visore. Provato senza visore: nucleo (865 test, +13: raggio contro punto, segmento e anello, parametro lungo l'asse, intersezione con il piano, scelta della maniglia da lontano e da vicino, tolleranza, anello visto di taglio, trascinata di ogni tipo con raggi veri, priorita' sul pannello e sull'oggetto dietro, ordine degli strumenti) e Blender 5.2.5 (493 test, invariati). **Non provato: il visore, se 4,5 cm di tolleranza del raggio sono comodi a distanza (a 3 m sono circa un grado), la scelta fra maniglie sovrapposte lungo il raggio (vince la piu' vicina al raggio, a parita' quella elencata prima), il comportamento con l'anello di taglio, se il punto sul piano dell'anello segue bene la mano, se la scala col cubetto centrale e' troppo sensibile.**
+
 ## 0.41.0
 Richiesta del 2026-12-05 (18:41): "nel panel object, nel pulsante add, aggiungi un altro pulsante che permette di aggiungere quell'oggetto al centro del mondo. poi l'orientamento della cam quando inizia la sessione fai in modo che guardi il centro del mondo. poi facciamo che quando si preme l'analogico destro compare un gizmo al centro dell'oggetto con tutti i comandi di trasformazione. mantieni lo stile di blender".
 

@@ -8,13 +8,22 @@ PIVOT = (1.0, 2.0, 3.0)
 Z = (0.0, 0.0, 1.0)
 
 
-def at(offset, size=SIZE):
+def at(offset):
     return mathx.add(PIVOT, offset)
+
+
+EYE = at((0.3, -1.2, 0.5))
+SIDE = at((0.0, -1.0, 0.0))
+ABOVE = at((0.0, -0.4, 1.0))
+
+
+def toward(origin, target):
+    return origin, mathx.normalize(mathx.sub(target, origin))
 
 
 class PickTests(unittest.TestCase):
     def test_each_handle_is_found_where_it_is_drawn(self):
-        head = gizmo_math.HEAD[0] * SIZE + 0.02
+        head = gizmo_math.SHAFT[1] * SIZE * 0.9
         ring = gizmo_math.RING * SIZE * math.cos(math.pi / 4.0)
         box = gizmo_math.BOX_AT * SIZE
         cases = [((head, 0.0, 0.0), ("move", 0)), ((0.0, head, 0.0), ("move", 1)),
@@ -23,22 +32,73 @@ class PickTests(unittest.TestCase):
                  ((0.0, 0.0, 0.0), ("uniform", None)), ((ring, ring, 0.0), ("rotate", 2)),
                  ((0.0, ring, ring), ("rotate", 0)), ((ring, 0.0, ring), ("rotate", 1))]
         for offset, expected in cases:
-            self.assertEqual(gizmo_math.pick(at(offset), PIVOT, SIZE), expected, offset)
+            self.assertEqual(gizmo_math.pick(*toward(EYE, at(offset)), PIVOT, SIZE), expected, offset)
 
-    def test_far_from_everything_picks_nothing(self):
-        self.assertIsNone(gizmo_math.pick(at((1.0, 1.0, 1.0)), PIVOT, SIZE))
-        self.assertIsNone(gizmo_math.pick(at((0.0, 0.0, 0.4)), PIVOT, SIZE))
+    def test_a_ray_that_only_passes_near_a_handle_still_picks_it(self):
+        target = at((gizmo_math.BOX_AT * SIZE, 0.0, 0.0))
+        for shift in (0.0, 0.03, -0.03):
+            ray = toward(EYE, mathx.add(target, (0.0, 0.0, shift)))
+            self.assertEqual(gizmo_math.pick(*ray, PIVOT, SIZE), ("scale", 0), shift)
+        for shift in (0.08, -0.08):
+            ray = toward(EYE, mathx.add(target, (0.0, 0.0, shift)))
+            self.assertIsNone(gizmo_math.pick(*ray, PIVOT, SIZE), shift)
+
+    def test_a_ray_aimed_elsewhere_or_away_picks_nothing(self):
+        self.assertIsNone(gizmo_math.pick(*toward(EYE, at((1.0, 1.0, 1.0))), PIVOT, SIZE))
+        self.assertIsNone(gizmo_math.pick(*toward(EYE, at((0.0, 0.0, 0.5))), PIVOT, SIZE))
+        away = mathx.normalize(mathx.sub(EYE, PIVOT))
+        self.assertIsNone(gizmo_math.pick(EYE, away, PIVOT, SIZE))
 
     def test_the_picking_grows_with_the_size(self):
-        point = at((0.0, 0.0, gizmo_math.BOX_AT * 0.36 + 0.05))
-        self.assertIsNone(gizmo_math.pick(point, PIVOT, SIZE))
-        self.assertEqual(gizmo_math.pick(point, PIVOT, 0.36), ("scale", 2))
+        target = at((0.0, 0.0, gizmo_math.BOX_AT * 0.36 + 0.05))
+        self.assertIsNone(gizmo_math.pick(*toward(SIDE, target), PIVOT, SIZE))
+        self.assertEqual(gizmo_math.pick(*toward(SIDE, target), PIVOT, 0.36), ("scale", 2))
 
-    def test_the_nearest_handle_wins_and_ties_keep_the_listed_order(self):
-        on_two_rings = at((gizmo_math.RING * SIZE, 0.0, 0.0))
-        self.assertEqual(gizmo_math.pick(on_two_rings, PIVOT, SIZE), ("rotate", 1))
-        closer = at((gizmo_math.RING * SIZE, 0.0, 0.01))
-        self.assertEqual(gizmo_math.pick(closer, PIVOT, SIZE), ("rotate", 1))
+    def test_the_closest_handle_wins(self):
+        near_ring = at((gizmo_math.RING * SIZE, 0.0, 0.012))
+        self.assertEqual(gizmo_math.pick(*toward(ABOVE, near_ring), PIVOT, SIZE), ("rotate", 1))
+        near_cube = at((gizmo_math.BOX_AT * SIZE, 0.0, 0.0))
+        self.assertEqual(gizmo_math.pick(*toward(SIDE, near_cube), PIVOT, SIZE), ("scale", 0))
+
+
+class RayTests(unittest.TestCase):
+    def test_the_distance_to_a_segment_clamps_at_both_ends_and_behind_the_hand(self):
+        start, end = (0.0, 0.0, 0.0), (1.0, 0.0, 0.0)
+        cross = gizmo_math.ray_segment_distance((0.5, -1.0, 0.3), (0.0, 1.0, 0.0), start, end)
+        self.assertAlmostEqual(cross, 0.3)
+        past = gizmo_math.ray_segment_distance((2.0, -1.0, 0.0), (0.0, 1.0, 0.0), start, end)
+        self.assertAlmostEqual(past, 1.0)
+        behind = gizmo_math.ray_segment_distance((0.5, 1.0, 0.0), (0.0, 1.0, 0.0), start, end)
+        self.assertAlmostEqual(behind, 1.0)
+        along = gizmo_math.ray_segment_distance((-1.0, 0.0, 0.2), (1.0, 0.0, 0.0), start, end)
+        self.assertAlmostEqual(along, 0.2)
+
+    def test_the_axis_parameter_is_where_the_ray_passes_closest_to_the_axis(self):
+        axis = (1.0, 0.0, 0.0)
+        reach = gizmo_math.axis_param((0.7, -2.0, 1.0), (0.0, 1.0, 0.0), (0.2, 0.0, 0.0), axis)
+        self.assertAlmostEqual(reach, 0.5)
+        slanted = gizmo_math.axis_param((0.0, -1.0, 0.0), mathx.normalize((1.0, 1.0, 0.0)), (0.0, 0.0, 0.0), axis)
+        self.assertAlmostEqual(slanted, 1.0)
+
+    def test_a_ray_along_the_axis_gives_no_parameter(self):
+        axis = (1.0, 0.0, 0.0)
+        self.assertIsNone(gizmo_math.axis_param((-1.0, 0.3, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 0.0), axis))
+        near = mathx.normalize((1.0, 0.1, 0.0))
+        self.assertIsNone(gizmo_math.axis_param((-1.0, 0.3, 0.0), near, (0.0, 0.0, 0.0), axis))
+
+    def test_the_plane_hit_needs_a_ray_that_faces_the_plane_from_the_front(self):
+        hit = gizmo_math.plane_hit((0.0, 0.0, 2.0), (0.0, 0.0, -1.0), (1.0, 1.0, 0.5), Z)
+        self.assertEqual(hit, (0.0, 0.0, 0.5))
+        self.assertIsNone(gizmo_math.plane_hit((0.0, 0.0, 2.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.5), Z))
+        self.assertIsNone(gizmo_math.plane_hit((0.0, 0.0, 2.0), (1.0, 0.0, 0.0), (0.0, 0.0, 0.5), Z))
+        self.assertIsNone(gizmo_math.plane_hit((0.0, 0.0, 2.0), mathx.normalize((1.0, 0.0, -0.1)), (0.0, 0.0, 0.5), Z))
+
+    def test_a_rings_points_lie_on_its_circle(self):
+        points = gizmo_math.ring_points(Z, PIVOT, SIZE)
+        self.assertEqual(len(points), gizmo_math.RING_SAMPLES)
+        for point in points:
+            self.assertAlmostEqual(point[2], PIVOT[2])
+            self.assertAlmostEqual(mathx.distance(point, PIVOT), gizmo_math.RING * SIZE)
 
 
 class AngleTests(unittest.TestCase):
