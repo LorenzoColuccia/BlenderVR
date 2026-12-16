@@ -72,8 +72,7 @@ def settings():
     prefs = preferences()
     if prefs is None:
         return {}
-    return {"grab_boost": prefs.grab_boost, "fly_speed": prefs.fly_speed,
-            "scale_world": prefs.scale_world}
+    return {"grab_boost": prefs.grab_boost, "scale_world": prefs.scale_world}
 
 
 def record_enabled():

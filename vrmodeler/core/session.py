@@ -1,7 +1,7 @@
 import time
 import traceback
 
-from . import shortcuts
+from . import pivot, shortcuts
 from .blade import BladeTool
 from .calibrate import Calibration
 from .commands import Commands, register_builtin
@@ -27,7 +27,7 @@ MAX_SELECTED_BOXES = 32
 LOG_REPEATS = 3
 LOG_EVERY = 100
 MAX_KINDS = 40
-DEFAULT_SETTINGS = {"grab_boost": 1.2, "fly_speed": 6.5, "scale_world": False}
+DEFAULT_SETTINGS = {"grab_boost": 1.2, "scale_world": False}
 
 
 class Session:
@@ -47,9 +47,8 @@ class Session:
         self.settings = {**DEFAULT_SETTINGS, **(settings or {})}
         self.navigation = NavigationTool(navigator, haptics,
                                          boost=self.settings["grab_boost"],
-                                         fly_speed=self.settings["fly_speed"],
-                                         busy=lambda side: side in self.grab.held,
-                                         scale_world=self.settings["scale_world"])
+                                         scale_world=self.settings["scale_world"],
+                                         center=lambda: pivot.view_pivot(scene))
         note = recorder.note if recorder is not None else None
         self.tool_state = ToolState()
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,

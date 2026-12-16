@@ -1,5 +1,14 @@
 # Novita'
 
+## 0.39.0
+Richiesta del 2026-12-05 (17:31): liberare gli analogici e muoversi nella scena solo con il Grab.
+
+- **Analogici liberi dalla navigazione.** Tolti il **volo** con lo stick sinistro e il **giro a scatti di 30 gradi** con lo stick destro; tolta anche la preferenza "Fly Speed". Gli assi degli stick non muovono piu' la scena. Restano il click dello stick (torna al punto di partenza) e due usi che non sono navigazione: stick destro su/giu' = raggio del pennello / dimensione della forma / della sfera di Deform, e stick su/giu' della mano che trascina un oggetto con il grilletto = lo avvicina o lo allontana.
+- **Grip nel vuoto = muovere la scena** (gia' cosi': vicino a un oggetto il grip lo prende, lontano afferra il mondo). Con la mano destra, ora, **anche la rotazione del controller gira la scena**: la scena si comporta come un oggetto tenuto in mano. Se visto dall'alto giri il controller in senso antiorario la scena gira in senso antiorario, cioe' **la camera si muove in senso orario** attorno al centro; se lo giri in senso orario, il contrario. Conta solo la rotazione attorno alla verticale (girarsi a destra e a sinistra); inclinare il polso non fa nulla.
+- **Il centro della rotazione**: l'**oggetto selezionato** (il centro del gruppo se sono piu' d'uno; in Sculpt o Edit senza selezione, l'oggetto su cui lavori) oppure, senza niente, l'**origine del mondo**. Si prende quando premi il grip. Una **croce gialla** (tre trattini da 8 cm di mondo) segna il centro mentre tieni il mondo con la sola mano destra.
+- Movimento e rotazione insieme: la mano trascina la scena come prima (con "Grab Boost") e la rotazione gira la scena attorno al centro nello stesso momento. La mano sinistra sposta soltanto; con due mani sposti, ruoti e (con "Scale World") scali come prima, senza guardare i polsi.
+- Non provato nel visore. Provato senza visore: nucleo (775 test, +15: segno e verso della rotazione, centro sull'oggetto selezionato e sull'origine, ogni piccolo giro somma, mano ferma senza deriva, spostare e girare insieme, inclinare non gira, sinistra solo sposta, due mani come prima, analogici inerti, centro preso alla pressione, croce gialla; tolti 5 test dei vecchi analogici) e Blender 5.2.5 (478 test). **Non provato: il visore, che la rotazione di presa del controller venga letta nello spazio del mondo con la navigazione applicata** (la documentazione di Blender dice "world space", non l'ho verificato con una scena ruotata), che il gesto sia comodo, e se la rotazione involontaria del polso dà fastidio mentre trascini la scena.
+
 ## 0.38.0
 Richiesta 4 della lista del 2026-12-05: un comando per spostare, ruotare e scalare l'oggetto selezionato.
 

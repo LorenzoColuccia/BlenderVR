@@ -6,6 +6,7 @@ from . import (
     mathx,
     metro_lines,
     mirror_planes,
+    pivot,
     mirror_rings,
     ring_spec,
     shape_lines,
@@ -134,6 +135,8 @@ def segments(view):
         out += mirror_planes.segments(item)
     for item in view.get("xforms", ()):
         out += xform_lines.segments(item)
+    for item in view.get("nav_pivot", ()):
+        out += pivot.segments(item)
     return out
 
 

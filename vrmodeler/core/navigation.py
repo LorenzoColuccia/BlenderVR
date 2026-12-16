@@ -28,6 +28,13 @@ def yaw(angle):
     return mathx.q_from_axis_angle((0.0, 0.0, 1.0), angle)
 
 
+def yaw_of(q):
+    angle = 2.0 * math.atan2(q[3], q[0])
+    if angle > math.pi:
+        return angle - 2.0 * math.pi
+    return angle + 2.0 * math.pi if angle <= -math.pi else angle
+
+
 def heading(v):
     return math.atan2(v[1], v[0])
 

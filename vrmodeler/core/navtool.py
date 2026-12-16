@@ -1,42 +1,26 @@
-import math
-
-from . import mathx
+from . import mathx, pivot
 from .inputs import HANDS
-from .navigation import one_hand, sim_compose, turn_around, two_hands
+from .navigation import one_hand, sim_apply, sim_compose, turn_around, two_hands, yaw_of
 
-TURN_ANGLE = math.radians(30.0)
 TURN_HAND = "right"
-FLY_HAND = "left"
-STICK_PRESS = 0.7
-STICK_RELEASE = 0.3
-FLY_DEADZONE = 0.15
 SPEED_FLOOR = 0.3
 ACCEL = 3.0
 GAIN_MAX = 6.0
 SMOOTHING = 0.3
-UP = (0.0, 0.0, 1.0)
-
-
-def stick_curve(value):
-    size = abs(value)
-    if size <= FLY_DEADZONE:
-        return 0.0
-    return math.copysign(((size - FLY_DEADZONE) / (1.0 - FLY_DEADZONE)) ** 2, value)
+NO_TURN = (mathx.ORIGIN, mathx.IDENTITY_Q, 1.0)
 
 
 class NavigationTool:
-    def __init__(self, navigator, haptics=None, boost=1.0, fly_speed=1.5, busy=None,
-                 scale_world=False):
+    def __init__(self, navigator, haptics=None, boost=1.0, scale_world=False, center=None):
         self.navigator = navigator
         self.haptics = haptics
         self.boost = boost
-        self.fly_speed = fly_speed
-        self.busy = busy or (lambda side: False)
         self.scale_world = scale_world
+        self.center = center or (lambda: mathx.ORIGIN)
         self.anchors = {}
-        self.armed = True
+        self.rots = {}
+        self.axis = None
         self.home = None
-        self.turns = 0
         self.speed = 0.0
         self.gain = 1.0
         self.last_t = None
@@ -44,9 +28,13 @@ class NavigationTool:
     def available(self):
         return self.navigator is not None and self.navigator.get() is not None
 
+    def anchor(self, side, frame):
+        grip = frame.hand(side).grip
+        self.anchors[side], self.rots[side] = grip[0], grip[1]
+
     def reanchor(self, frame):
         for side in list(self.anchors):
-            self.anchors[side] = frame.hand(side).grip[0]
+            self.anchor(side, frame)
         self.speed = 0.0
 
     def handle(self, frame, events):
@@ -54,10 +42,12 @@ class NavigationTool:
         for event in events:
             if event.button == "squeeze":
                 if event.pressed:
-                    self.anchors[event.hand] = frame.hand(event.hand).grip[0]
+                    self.anchor(event.hand, frame)
+                    self.axis = self.center() if event.hand == TURN_HAND else self.axis
                     self.pulse(event.hand, 0.15)
                 else:
                     self.anchors.pop(event.hand, None)
+                    self.rots.pop(event.hand, None)
                 self.reanchor(frame)
             else:
                 rest.append(event)
@@ -67,19 +57,26 @@ class NavigationTool:
         if self.available():
             self.navigator.set(self.home)
             self.anchors.clear()
+            self.rots.clear()
             self.pulse(side, 0.5)
 
     def one_hand_delta(self, side, frame, scale, dt):
+        hand = frame.hand(side)
         anchor = self.anchors[side]
-        current = frame.hand(side).grip[0]
+        current = hand.grip[0]
         moved = mathx.sub(current, anchor)
         if dt > 0.0:
             instant = mathx.length(moved) / scale / dt
             self.speed += (instant - self.speed) * SMOOTHING
         self.gain = min(GAIN_MAX, 1.0 + self.boost * ACCEL * max(0.0, self.speed - SPEED_FLOOR))
-        delta = one_hand(anchor, current)
-        delta = (mathx.mul(delta[0], self.gain), delta[1], delta[2])
-        self.anchors[side] = mathx.add(current, delta[0])
+        turn = NO_TURN
+        if side == TURN_HAND and self.axis is not None:
+            angle = -yaw_of(mathx.q_mul(hand.grip[1], mathx.q_conj(self.rots[side])))
+            turn = turn_around(self.axis, angle)
+        move = mathx.mul(one_hand(anchor, current)[0], self.gain)
+        delta = (mathx.add(turn[0], move), turn[1], 1.0)
+        self.anchors[side] = sim_apply(delta, current)
+        self.rots[side] = mathx.q_normalize(mathx.q_mul(delta[1], hand.grip[1]))
         return delta
 
     def grab_delta(self, frame, current, dt):
@@ -94,33 +91,6 @@ class NavigationTool:
                              frame.left.grip[0], frame.right.grip[0], *limits)
         return None
 
-    def turn_delta(self, frame):
-        hand = frame.hand(TURN_HAND)
-        x = hand.stick[0] if hand.active else 0.0
-        if self.armed and abs(x) >= STICK_PRESS:
-            self.armed = False
-            if not self.anchors:
-                self.turns += 1
-                angle = -TURN_ANGLE if x > 0.0 else TURN_ANGLE
-                return turn_around(frame.head[0], angle)
-        elif abs(x) <= STICK_RELEASE:
-            self.armed = True
-        return None
-
-    def fly_delta(self, frame, scale, dt):
-        hand = frame.hand(FLY_HAND)
-        if self.anchors or not hand.active or self.busy(FLY_HAND) or dt <= 0.0:
-            return None
-        forward_amount = stick_curve(hand.stick[1])
-        side_amount = stick_curve(hand.stick[0])
-        if forward_amount == 0.0 and side_amount == 0.0:
-            return None
-        forward = mathx.pose_forward(hand.aim)
-        right = mathx.normalize(mathx.cross(forward, UP))
-        velocity = mathx.add(mathx.mul(forward, forward_amount), mathx.mul(right, side_amount))
-        step = self.fly_speed * scale * dt
-        return (mathx.mul(velocity, step), mathx.IDENTITY_Q, 1.0)
-
     def update(self, frame, events):
         if not self.available():
             return events
@@ -131,9 +101,7 @@ class NavigationTool:
             self.home = current
         rest = self.handle(frame, events)
         current = self.navigator.get()
-        grab = self.grab_delta(frame, current, dt)
-        turn = self.turn_delta(frame)
-        delta = grab or turn or self.fly_delta(frame, current[2], dt)
+        delta = self.grab_delta(frame, current, dt)
         if delta is not None:
             self.navigator.set(sim_compose(delta, current))
         return rest
@@ -144,11 +112,19 @@ class NavigationTool:
 
     def cancel(self):
         self.anchors.clear()
+        self.rots.clear()
+
+    def turning(self):
+        return list(self.anchors) == [TURN_HAND] and self.axis is not None
 
     def view(self):
         current = self.navigator.get() if self.navigator is not None else None
-        return {
+        out = {
             "world_hands": sorted(self.anchors),
             "nav_scale": None if current is None else current[2],
             "grab_gain": self.gain,
+            "nav_pivot": [],
         }
+        if current is not None and self.turning():
+            out["nav_pivot"] = [{"point": self.axis, "size": pivot.SIZE * current[2]}]
+        return out
