@@ -1,25 +1,26 @@
 import time
 import traceback
 
+from . import shortcuts
+from .blade import BladeTool
+from .calibrate import Calibration
 from .commands import Commands, register_builtin
+from .deform_tool import DeformTool
 from .edit import EditTool
 from .grab import GrabTool
 from .inputs import POINTERS, Buttons, Frame
-from .blade import BladeTool
-from .calibrate import Calibration
-from . import shortcuts
-from .menu import MENU_HAND, POINTER_HAND, MenuTool
-from .toolstate import ToolState
-from .navtool import NavigationTool
-from .deform_tool import DeformTool
 from .knife_tool import KnifeTool
+from .menu import MENU_HAND, POINTER_HAND, MenuTool
 from .metro_tool import MetroTool
-from .shape_tool import ShapeTool
+from .navtool import NavigationTool
 from .perf import FrameStats
 from .place_tool import PlaceTool
 from .quickmode import QuickMode
 from .sculpt import SculptTool
+from .shape_tool import ShapeTool
+from .toolstate import ToolState
 from .undolog import UndoLog
+from .xform_tool import XformTool
 
 MAX_ERRORS_IN_A_ROW = 20
 MAX_SELECTED_BOXES = 32
@@ -58,6 +59,7 @@ class Session:
         self.sculpt.stroke_mode = self.quick.stroke_mode
         self.shape = ShapeTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.place = PlaceTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
+        self.xform = XformTool(scene, self.commands, self.tool_state, haptics, note)
         self.knife = KnifeTool(scene, self.undo_log, self.tool_state, haptics, note)
         self.deform = DeformTool(scene, self.undo_log, self.sculpt, self.tool_state, haptics, note)
         self.metro = MetroTool(scene, self.tool_state, haptics, note)
@@ -72,8 +74,8 @@ class Session:
         self.menu.shortcuts = self.shortcuts
         self.menu.show_status = self.prefs.status
         self.tools = [self.shortcuts, self.quick, self.menu, self.blade, self.sculpt, self.shape,
-                      self.knife, self.deform, self.metro, self.edit, self.place, self.grab,
-                      self.navigation]
+                      self.knife, self.deform, self.metro, self.edit, self.place, self.xform,
+                      self.grab, self.navigation]
         self.last_frame = None
         self.errors = 0
         self.errors_in_a_row = 0
@@ -102,7 +104,7 @@ class Session:
         return events
 
     def history(self, kind):
-        if self.grab.interrupt() or self.edit.interrupt():
+        if self.grab.interrupt() or self.edit.interrupt() or self.xform.interrupt():
             return ("none", None)
         return self.undo_log.plan(kind)
 
@@ -151,6 +153,7 @@ class Session:
         data.update(self.blade.view())
         data.update(self.shape.view())
         data.update(self.place.view())
+        data.update(self.xform.view())
         data.update(self.knife.view())
         data.update(self.deform.view())
         data.update(self.metro.view())
@@ -160,13 +163,8 @@ class Session:
         data.update(self.menu.view())
         if data["panel"] is not None:
             hidden = {side for side in (MENU_HAND, POINTER_HAND) if self.menu.covers(side)}
-            data["brushes"] = [b for b in data["brushes"] if b["side"] not in hidden]
-            data["blades"] = [b for b in data["blades"] if b["side"] not in hidden]
-            data["shapes"] = [b for b in data["shapes"] if b["side"] not in hidden]
-            data["places"] = [b for b in data["places"] if b["side"] not in hidden]
-            data["knives"] = [b for b in data["knives"] if b["side"] not in hidden]
-            data["spheres"] = [b for b in data["spheres"] if b["side"] not in hidden]
-            data["edit_hover"] = [h for h in data["edit_hover"] if h["side"] not in hidden]
+            for key in ("brushes", "blades", "shapes", "places", "knives", "spheres", "edit_hover"):
+                data[key] = [b for b in data[key] if b["side"] not in hidden]
         self.mirror_view(data)
         data["boxes"] = self.boxes(data)
         data["outline"] = self.prefs.outline

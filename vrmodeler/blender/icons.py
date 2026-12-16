@@ -14,7 +14,8 @@ TOOL_ICONS = {"shape": "ops.mesh.primitive_sphere_add_gizmo",
               "line_mask": "ops.sculpt.line_mask", "knife": "ops.mesh.knife_tool",
               "deform": "ops.transform.tosphere", "metro": "ops.view3d.ruler",
               "select": "ops.generic.select",
-              "move": "ops.transform.translate", "extrude": "ops.mesh.extrude_region_move",
+              "move": "ops.transform.translate", "rotate": "ops.transform.rotate",
+              "scale": "ops.transform.resize", "extrude": "ops.mesh.extrude_region_move",
               "inset": "ops.mesh.inset", "bevel": "ops.mesh.bevel"}
 NEW_TEXTURES_PER_FRAME = 4
 CACHE = {"catalog": None, "size": 0, "pixels": {}, "textures": {}, "tools": {}, "budget": 0}

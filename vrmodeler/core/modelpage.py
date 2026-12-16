@@ -16,6 +16,10 @@ OBJECT_OPS = (("shade_smooth", "Shade Smooth"), ("shade_flat", "Shade Flat"),
               ("duplicate", "Duplicate"), ("apply_scale", "Apply Scale"), ("delete", "Delete"))
 SELECT_MODES = ("vert", "edge", "face")
 SIGNS = (("add", "Add"), ("subtract", "Subtract"))
+XFORMS = (("move", "Move"), ("rotate", "Rotate"), ("scale", "Scale"))
+XAXES = (("free", "Free"), ("x", "X"), ("y", "Y"), ("z", "Z"))
+XHINTS = {"move": "Hold the trigger and move the hand", "rotate": "Hold the trigger and turn the hand",
+          "scale": "Hold the trigger: hand away = bigger"}
 PRIM_TILE = 0.034
 
 
@@ -59,8 +63,22 @@ def add_card(rows, state):
             rows.row([cell("pnote", state["place_note"], "label")])
 
 
+def xform_card(rows, state):
+    chosen = state.get("xform")
+    rows.card("Transform")
+    rows.row([cell("xf:" + key, label, "tile", on=key == chosen, icon=("tool", key), lines=2)
+              for key, label in XFORMS], TILE)
+    if chosen:
+        rows.row([cell("xfaxis:" + key, label, "toggle", on=state.get("xform_axis") == key)
+                  for key, label in XAXES])
+        rows.row([cell("xhint", XHINTS[chosen], "label")])
+        if state.get("xform_note"):
+            rows.row([cell("xnote", state["xform_note"], "label")])
+
+
 def object_page(rows, state):
     add_card(rows, state)
+    xform_card(rows, state)
     rows.card("Object")
     rows.grid([cell("obj:" + key, label, enabled=bool(state.get("can_edit")))
                for key, label in OBJECT_OPS], ROW, 2)
