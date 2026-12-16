@@ -187,6 +187,9 @@ Il gizmo di trasformazione si comanda **puntando il controller** alle sue parti 
 ### Gizmo locale che segue l'oggetto (0.43.0)
 Il gizmo di trasformazione usa gli **assi dell'oggetto** (Local) e **segue l'oggetto** mentre lo sposti, lo ruoti o lo scali. Il click dello stick destro gira fra **locale, globale e spento**; nella scheda Transform c'e' la riga Gizmo con Local e Global. Non provato nel visore.
 
+### Pannellino dei tasti sulla mano (0.44.0)
+Girando il controller destro verso il viso compare un **pannellino** con cosa fa ogni tasto adesso (stato del gizmo, blocco del pannello, "-" dove un tasto non serve nel modo corrente). Settings > Display: **Button hints at the right controller**. Non provato nel visore.
+
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
 

@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.44.0
+Richiesta del 2026-12-05 (19:31): "forse sarebbe il caso di rendere l'azione del tasto contestuale, magari troviamo un modo per mostrare cosa fanno i tasti, un piccolo pannellino ancorato alla mano". Scelta fatta con te: **solo il pannellino** (le assegnazioni dei tasti restano quelle di Settings, uguali in tutte le modalita').
+
+- **Pannellino dei tasti.** Guardando il controller destro (entro 30 gradi dallo sguardo, per un quarto di secondo) compare sopra di lui, rivolto verso di te, un pannellino con **tutti e sei i tasti** e quello che fanno adesso: Right A, Right B, Right stick, Left X, Left Y, Left stick. Resta finche' lo guardi (entro 45 gradi) e si nasconde mezzo secondo dopo che distogli lo sguardo. **Non si apre se il controller punta lontano da te** (mentre stai puntando verso la scena), cosi' non ti salta davanti mentre lavori: lo vedi quando giri il controller verso il viso (una volta aperto, resta finche' lo guardi).
+- **Il testo segue il contesto**: il click dello stick destro dice cosa fara' il prossimo click ("Show gizmo (local)", poi "Gizmo: global", poi "Hide gizmo"; fuori da Object Mode "-"); il tasto del pannello dice "Pin panel" o "Unpin panel"; le azioni che servono solo in Sculpt (Stabilizer, Topology lens, Multires) mostrano "-" fuori da Sculpt; un tasto senza azione mostra "-". Il testo viene dalle assegnazioni di Settings, quindi se cambi un tasto cambia anche il pannellino.
+- **Settings > Display**: nuovo interruttore **Button hints at the right controller** (acceso di serie).
+- Il pannellino sta sul controller destro e mostra anche i tasti del sinistro: sul sinistro c'e' gia' il pannello principale, che si apre quando guardi il polso.
+- **Non fatto**: tasti che fanno cose diverse per modalita' (Object/Sculpt/Edit): hai scelto di non farlo ora.
+- Non provato nel visore. Provato senza visore: nucleo (891 test, +17: descrizione contestuale di ogni azione in ogni modalita', righe nell'ordine e con le assegnazioni correnti, posizione sopra la mano e rivolta verso la testa, comparsa dopo lo sguardo e non prima, nascosto se il controller punta lontano o se guardi altrove o se perdi la mano, interruttore di Settings e salvataggio, testo che segue il gizmo, il modo e il blocco del pannello), Blender 5.2.5 (499 test, +3: il pannellino fa parte del passaggio di disegno, senza profondita', e niente se non c'e') e un disegno su schermo fuori campo del pannellino (`tools/render_panel.py`, `hints.png`). **Non provato: il visore: se compare nei momenti giusti (angolo di 30 gradi, quarto di secondo, regola del controller che punta lontano, che e' un'ipotesi), se si legge (testo da 11 mm, pannellino di circa 17 x 10 cm sopra il controller a 7 cm), se disturba o si sovrappone al raggio, e il comportamento con il pannello principale aperto.**
+
 ## 0.43.0
 Richiesta del 2026-12-05 (19:31): "la cosa che non mi convince è che il gizmo non segue l'oggetto, facciamo che adesso la deformazione è locale e il gizmo segue l'oggetto, se hai qualche idea per fare la divisione tra locale e globale falla".
 

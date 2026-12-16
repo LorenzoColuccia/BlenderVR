@@ -1,11 +1,25 @@
 from ..core import glyphs
 from . import icons, panel_shapes, panel_text, prim_icons, theme, thumbs, widgets
-from .gpu_draw import (TEXT_PAD, colored, colored_batch, draw_batch, fit, image, pose_matrix,
-                       square, text, text_width)
+from .gpu_draw import (
+    TEXT_PAD,
+    colored,
+    colored_batch,
+    draw_batch,
+    fit,
+    image,
+    pose_matrix,
+    square,
+    text,
+    text_width,
+)
 
 TOOLTIP = 0.018
 BADGE_HEIGHT = 0.012
 BADGE_COLOR = (0.07, 0.07, 0.09, 0.7)
+HINT_HEIGHT = 0.011
+HINT_ROW = 0.016
+HINT_PAD = 0.006
+HINT_KEY = (0.7, 0.72, 0.78, 0.95)
 WHITE = (1.0, 1.0, 1.0, 0.95)
 TOOLTIP_KINDS = ("bigtab",)
 TOOL_BATCHES = {}
@@ -113,3 +127,18 @@ def draw_badge(data):
     rect = (-width / 2.0 - 0.004, -BADGE_HEIGHT, width / 2.0 + 0.004, BADGE_HEIGHT * 0.6)
     colored(matrix, [(widgets.rounded(rect, 0.004), BADGE_COLOR)])
     text(matrix, data["text"], rect, WHITE, BADGE_HEIGHT)
+
+
+def draw_hints(data):
+    matrix = pose_matrix(data["pose"])
+    rows = data["lines"]
+    keys = max(text_width(key, HINT_HEIGHT) for key, _ in rows) + 2.0 * TEXT_PAD
+    values = max(text_width(value, HINT_HEIGHT) for _, value in rows) + 2.0 * TEXT_PAD
+    width, height = keys + values + 3.0 * HINT_PAD, HINT_ROW * len(rows) + 2.0 * HINT_PAD
+    colored(matrix, [(widgets.rounded((-width / 2.0, 0.0, width / 2.0, height), 0.005), BADGE_COLOR)])
+    for index, (key, value) in enumerate(rows):
+        top = height - HINT_PAD - index * HINT_ROW
+        left = -width / 2.0 + HINT_PAD
+        text(matrix, key, (left, top - HINT_ROW, left + keys, top), HINT_KEY, HINT_HEIGHT, "left")
+        text(matrix, value, (left + keys + HINT_PAD, top - HINT_ROW, width / 2.0 - HINT_PAD, top), WHITE,
+             HINT_HEIGHT, "left")

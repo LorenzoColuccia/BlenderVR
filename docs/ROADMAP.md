@@ -60,6 +60,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.41.0 (in prova): pulsante Add at world origin; la vista di partenza si gira verso il centro del mondo; click dello stick destro = gizmo di trasformazione stile Blender (frecce, anelli, cubetti) al centro dell'oggetto selezionato.
 - 0.42.0 (in prova): il gizmo si comanda puntando il controller (raggio) alle sue parti; quando e' attivo ha la priorita' sugli altri comandi che usano il puntatore.
 - 0.43.0 (in prova): il gizmo usa gli assi dell'oggetto (Local) e segue l'oggetto mentre lo sposti, lo giri o lo scali; Globale e' l'alternativa; il click dello stick destro gira fra locale, globale e spento.
+- 0.44.0 (in prova): pannellino ancorato al controller destro che mostra cosa fa ogni tasto adesso (testo contestuale); si spegne da Settings.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

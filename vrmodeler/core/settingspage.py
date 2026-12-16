@@ -35,6 +35,7 @@ def display(rows, settings):
                 for name in OUTLINES])
     rows.row([cell("showstatus", "Mode and brush label at the left hand", "toggle",
                    on=settings["status"])])
+    rows.row([cell("showhints", "Button hints at the right controller", "toggle", on=settings["hints"])])
     rows.row([cell("showaxes", "Show mirror axes (X red, Y green, Z blue)", "toggle",
                    on=settings["axes"])])
     rows.row([cell("showhalo", "Light up the plane of an active symmetry", "toggle",

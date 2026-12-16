@@ -89,12 +89,12 @@ STATES = {
                                             "left:a": "mode_edit", "left:b": "panel",
                                             "right:stick_click": "delete",
                                             "left:stick_click": "home"},
-                              "outline": "corners", "status": False, "axes": True, "halo": True, "choosing": None,
+                              "outline": "corners", "status": False, "hints": True, "axes": True, "halo": True, "choosing": None,
                               "capture": None, "assigned": "right:stick_click",
                               "placing": False, "placement": placement.DEFAULTS,
                               "start": {"distance": 0.8, "height": 0.5}}},
     "settings_place": {"mode": "OBJECT", "page": "Settings", "object": "Cube",
-                       "settings": {"shortcuts": {}, "outline": "corners", "status": False, "axes": True, "halo": True,
+                       "settings": {"shortcuts": {}, "outline": "corners", "status": False, "hints": True, "axes": True, "halo": True,
                                     "choosing": None, "capture": None, "assigned": None,
                                     "placing": True,
                                     "start": {"distance": 0.8, "height": 0.5},
@@ -140,30 +140,42 @@ def ortho(x0, x1, y0, y1):
                    (0.0, 0.0, -1.0, 0.0), (0.0, 0.0, 0.0, 1.0)))
 
 
-def render(name, folder, hover=None, back=False):
-    built = frame_layout.layout(state_for(name))
-    width = int(panel.WIDTH * PIXELS_PER_METER)
-    height = int(built.height * PIXELS_PER_METER)
+def capture(width, height, bounds, draw, path, background=(0.05, 0.05, 0.05, 1.0)):
     offscreen = gpu.types.GPUOffScreen(width, height)
-    data = {"pose": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 1.0), "height": built.height,
-            "items": built.items, "regions": built.regions, "hover": hover, "back": back,
-            "border": built.border, "accent": built.accent}
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
-        fb.clear(color=(0.05, 0.05, 0.05, 1.0))
+        fb.clear(color=background)
         gpu.state.blend_set("ALPHA")
         with gpu.matrix.push_pop(), gpu.matrix.push_pop_projection():
             gpu.matrix.load_matrix(Matrix.Identity(4))
-            gpu.matrix.load_projection_matrix(ortho(-panel.WIDTH / 2.0, panel.WIDTH / 2.0,
-                                                    -built.height, 0.0))
+            gpu.matrix.load_projection_matrix(ortho(*bounds))
             for _ in range(10):
-                panel_draw.draw_panel(data)
+                draw()
         buffer = fb.read_color(0, 0, width, height, 4, 0, "UBYTE")
     offscreen.free()
     buffer.dimensions = width * height * 4
-    path = os.path.join(folder, f"panel_{name}{'_back' if back else ''}.png")
     write_png(path, width, height, list(buffer))
     return path
+
+
+def render(name, folder, hover=None, back=False):
+    built = frame_layout.layout(state_for(name))
+    data = {"pose": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 1.0), "height": built.height,
+            "items": built.items, "regions": built.regions, "hover": hover, "back": back,
+            "border": built.border, "accent": built.accent}
+    path = os.path.join(folder, f"panel_{name}{'_back' if back else ''}.png")
+    return capture(int(panel.WIDTH * PIXELS_PER_METER), int(built.height * PIXELS_PER_METER),
+                   (-panel.WIDTH / 2.0, panel.WIDTH / 2.0, -built.height, 0.0),
+                   lambda: panel_draw.draw_panel(data), path)
+
+
+def render_hints(folder):
+    from vrmodeler.core import hand_hints, shortcuts
+    from vrmodeler.core.toolstate import ToolState
+    rows = hand_hints.lines(shortcuts.DEFAULTS, "OBJECT", ToolState(), False)
+    item = {"pose": ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0), 1.0), "lines": rows}
+    return capture(600, 300, (-0.1, 0.1, -0.01, 0.14), lambda: panel_draw.draw_hints(item),
+                   os.path.join(folder, "hints.png"), (0.3, 0.3, 0.35, 1.0))
 
 
 def main():
@@ -175,6 +187,7 @@ def main():
     for name in STATES:
         print(render(name, folder, hovers.get(name)))
     print(render("sculpt", folder, back=True))
+    render_hints(folder)
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
