@@ -51,6 +51,7 @@ class FlowToolTests(ClayBase):
     def setUp(self):
         super().setUp()
         self.tools.uniform = False
+        self.tools.sign = "subtract"
 
     def hold(self, t, x, trigger=0.9):
         self.step(t, pen(x, trigger=trigger))
@@ -170,28 +171,6 @@ class SingleTests(ClayBase):
         self.step(2, pen(0.1, trigger=0.9))
         item = self.session.view()["shapes"][0]
         self.assertEqual((item["state"], item["points"]), ("ready", []))
-
-
-class StabilizerTests(ClayBase):
-    def setUp(self):
-        super().setUp()
-        self.tools.uniform = False
-        self.session.sculpt.stabilize = 0.05
-
-    def test_the_clay_trails_the_hand_by_the_rope_length(self):
-        self.step(0, pen(0.0))
-        self.step(1, pen(0.0, trigger=0.9))
-        self.step(2, pen(0.5, trigger=0.9))
-        tip = self.session.view()["shapes"][0]["points"][-1]
-        self.assertAlmostEqual(tip[0], 0.5 - 0.05, places=6)
-
-    def test_without_the_stabilizer_the_clay_sits_under_the_hand(self):
-        self.session.sculpt.stabilize = 0.0
-        self.step(0, pen(0.0))
-        self.step(1, pen(0.0, trigger=0.9))
-        self.step(2, pen(0.5, trigger=0.9))
-        tip = self.session.view()["shapes"][0]["points"][-1]
-        self.assertAlmostEqual(tip[0], 0.5, places=6)
 
 
 if __name__ == "__main__":

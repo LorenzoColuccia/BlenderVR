@@ -13,7 +13,7 @@ from mathutils import Vector
 from render_panel import write_png
 from render_ring import EYE, HEIGHT, WIDTH, look_at, make_sphere, perspective
 
-from vrmodeler.blender import blade_draw, shape_ops, surface
+from vrmodeler.blender import blade_draw, clay_volume, shape_ops, surface
 from vrmodeler.core import mathx, shapes
 from vrmodeler.core.inputs import Frame, Hand
 
@@ -46,7 +46,7 @@ def draw_mesh(obj):
     batch.draw(shader)
 
 
-def render(obj, name, folder, items=(), frame=None, eye=EYE):
+def pixels(obj, items=(), frame=None, eye=EYE, extra=None):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
     with offscreen.bind():
         fb = gpu.state.active_framebuffer_get()
@@ -57,12 +57,17 @@ def render(obj, name, folder, items=(), frame=None, eye=EYE):
             gpu.matrix.load_matrix(look_at(eye, Vector((0.0, 0.0, 0.0))))
             if obj is not None:
                 draw_mesh(obj)
-            blade_draw.draw({"shapes": list(items), "frame": frame})
+            blade_draw.draw({"shapes": list(items), "frame": frame, **(extra or {})})
         buffer = fb.read_color(0, 0, WIDTH, HEIGHT, 4, 0, "UBYTE")
     offscreen.free()
     buffer.dimensions = WIDTH * HEIGHT * 4
+    return np.array(list(buffer), dtype=np.uint8).reshape(HEIGHT, WIDTH, 4)
+
+
+def render(obj, name, folder, items=(), frame=None, eye=EYE, extra=None):
+    found = pixels(obj, items, frame, eye, extra)
     path = os.path.join(folder, f"clay_{name}.png")
-    write_png(path, WIDTH, HEIGHT, list(buffer))
+    write_png(path, WIDTH, HEIGHT, list(found.reshape(-1)))
     return path
 
 
@@ -73,6 +78,14 @@ def hands(left=None, right=None):
     turn = mathx.q_from_axis_angle((1.0, 0.0, 0.0), 2.2)
     return Frame(left=Hand(grip=((-0.06, 0.0, 0.0), turn), active=True, **(left or {})),
                  right=Hand(grip=((0.06, 0.0, 0.0), turn), active=True, **(right or {})))
+
+
+def grown(kind, points, radius=RADIUS):
+    volume = clay_volume.ClayVolume(kind, radius, RIGHT, UP)
+    for point in points:
+        volume.grow(point)
+    volume.settle()
+    return volume
 
 
 def apply(kind, sign, points):
@@ -92,6 +105,12 @@ def main():
                  [item("sphere", "add", ARC[-1], ARC, "active")]))
     print(render(obj, "stroke_beam", folder,
                  [item("cube", "subtract", ARC[-1], ARC, "active")]))
+    ball = grown("sphere", ARC)
+    print(render(obj, "volume_ball", folder, [item("sphere", "add", ARC[-1], (), "active")],
+                 extra={"volumes": [ball]}))
+    box = grown("cube", ARC[:18], 0.045)
+    print(render(obj, "volume_cube", folder, [item("cube", "add", ARC[17], (), "active")],
+                 extra={"volumes": [box]}))
     print(render(None, "controllers_idle", folder, frame=hands(), eye=CLOSE))
     print(render(None, "controllers_pressed", folder, eye=CLOSE,
                  frame=hands({"a": 1.0, "stick": (0.9, 0.3)}, {"b": 1.0, "stick_click": 1.0})))

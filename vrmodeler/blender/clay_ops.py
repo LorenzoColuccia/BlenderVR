@@ -31,7 +31,7 @@ def select_only(obj):
 
 
 def create(shape, radius):
-    if not shape["faces"]:
+    if not len(shape["faces"]):
         return False, "Clay failed", 0
     mesh = bpy.data.meshes.new(NAME)
     mesh.from_pydata(shape["vertices"], [], shape["faces"])

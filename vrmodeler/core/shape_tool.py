@@ -1,20 +1,18 @@
-import time
 
-from . import clay_flow, mathx, shape_path, shapes, stabilizer
+from . import clay_flow, mathx, shape_path, stabilizer
 from .inputs import POINTERS
 from .sculpt import RADIUS_HAND, ray_point
+from .shape_stroke import StrokeMixin
 from .toolstate import SHAPE, SHAPE_SIGNS, ToolState
 
 REACH = 0.3
 SPACING = 0.5
 MIN_SPACING = 0.002
-END_FRACTION = 0.2
-FLOW_PULSE = 0.12
 RIGHT = (1.0, 0.0, 0.0)
 UP = (0.0, 1.0, 0.0)
 
 
-class ShapeTool:
+class ShapeTool(StrokeMixin):
     def __init__(self, scene, log, sculpt, tools=None, haptics=None, note=None):
         self.scene = scene
         self.log = log
@@ -85,19 +83,29 @@ class ShapeTool:
         rope = None
         if self.sculpt.stabilize > 0.0:
             rope = stabilizer.Rope(ghost["tip"])
-        self.stroke = stroke = {"side": side, "kind": self.tools.shape, "sign": self.sign(),
+        sign = self.sign()
+        volume = None
+        if sign == SHAPE_SIGNS[0] and not self.tools.clay_single:
+            volume = self.scene.clay_volume(self.tools.shape, radius, ghost["right"], ghost["up"])
+        self.stroke = stroke = {"side": side, "kind": self.tools.shape, "sign": sign,
                                 "radius": radius, "right": ghost["right"], "up": ghost["up"],
                                 "spacing": max(SPACING * radius, MIN_SPACING * self.sculpt.scale),
                                 "points": [ghost["tip"]], "flow": clay_flow.Flow(now), "total": 1,
-                                "rope": rope}
+                                "rope": rope, "volume": volume}
         self.pulse(side, 0.2)
-        self.deposit(stroke, now)
+        if volume is None:
+            self.deposit(stroke, now)
+        else:
+            volume.grow(ghost["tip"])
 
     def follow(self, now):
         stroke = self.stroke
         if stroke is None:
             return
         tip = self.ghost[stroke["side"]]["tip"]
+        if stroke["volume"] is not None:
+            self.grow(stroke, tip, now)
+            return
         points = stroke["points"]
         if mathx.distance(tip, points[-1]) >= stroke["spacing"]:
             points.append(tip)
@@ -110,48 +118,17 @@ class ShapeTool:
             self.reach(stroke)
             self.deposit(stroke, now)
 
-    def reach(self, stroke):
-        tip = self.ghost[stroke["side"]]["tip"]
-        if mathx.distance(tip, stroke["points"][-1]) > END_FRACTION * stroke["spacing"]:
-            stroke["points"].append(tip)
-            stroke["total"] += 1
-
-    def deposit(self, stroke, now):
-        shape = shapes.build(stroke["kind"], stroke["points"], stroke["right"], stroke["up"],
-                             stroke["radius"])
-        flow = stroke["flow"]
-        began = time.perf_counter()
-        created = self.scene.sculpt_target() is None
-        done, text = self.stamp(shape, stroke)
-        flow.record(now, 0.0 if created else time.perf_counter() - began, done, text)
-        stroke["points"] = stroke["points"][-1:]
-        if done:
-            self.pulse(stroke["side"], FLOW_PULSE)
-
-    def stamp(self, shape, stroke):
-        if self.scene.sculpt_target() is not None:
-            return self.scene.shape_stamp(shape, stroke["sign"])
-        flow = stroke["flow"]
-        if flow.applied:
-            return False, "Open Sculpt Mode to keep working"
-        done, text, steps = self.scene.clay_create(shape, stroke["radius"], False)
-        flow.steps += steps
-        if done:
-            self.tools.enter_clay()
-            if self.scene.sculpt_target() is None:
-                flow.stop(text)
-        return done, text
-
     def finish(self, now):
         stroke, self.stroke = self.stroke, None
         flow = stroke["flow"]
-        if not self.tools.clay_single:
+        if not self.tools.clay_single and stroke["volume"] is None:
             self.reach(stroke)
             if len(stroke["points"]) > 1 and flow.failure is None:
                 self.deposit(stroke, now)
         self.close(stroke, True)
 
     def close(self, stroke, remesh):
+        self.land(stroke)
         flow = stroke["flow"]
         steps, text = flow.steps, flow.failure
         if flow.applied:
@@ -181,7 +158,7 @@ class ShapeTool:
             self.close(stroke, False)
 
     def view(self):
-        out = []
+        out, volumes = [], []
         for side, ghost in self.ghost.items():
             stroke = self.stroke if self.stroke is not None and self.stroke["side"] == side else None
             item = {"side": side, "center": ghost["tip"], "right": ghost["right"],
@@ -189,6 +166,10 @@ class ShapeTool:
                     "radius": self.sculpt.world_radius(), "state": "ready", "points": []}
             if stroke is not None and not self.tools.clay_single:
                 item.update({key: stroke[key] for key in ("right", "up", "kind", "sign", "radius")},
-                            state="active", points=stroke["points"] + [ghost["tip"]])
+                            state="active")
+                if stroke["volume"] is None:
+                    item["points"] = stroke["points"] + [ghost["tip"]]
+                else:
+                    volumes.append(stroke["volume"])
             out.append(item)
-        return {"shapes": out}
+        return {"shapes": out, "volumes": volumes}

@@ -1,4 +1,4 @@
-from . import clay_ops, shape_ops, steps
+from . import clay_ops, clay_volume, shape_ops, steps
 from .scene_modeling import changed
 
 
@@ -21,6 +21,9 @@ class ClayScene:
         result = clay_ops.remesh()
         changed()
         return result
+
+    def clay_volume(self, kind, radius, right, up):
+        return clay_volume.ClayVolume(kind, radius, right, up)
 
     def shape_stamp(self, shape, sign):
         done, text, _ = shape_ops.apply(shape, sign, undo=False)

@@ -11,7 +11,9 @@ from ..core import (
     overlay,
 )
 from ..core.inputs import HANDS
-from . import place_ghost
+from . import clay_draw, place_ghost
+
+CACHE = {}
 
 
 def colored(triangles, rgb, alpha):
@@ -20,7 +22,9 @@ def colored(triangles, rgb, alpha):
 
 
 def batches(view):
-    out = []
+    out = [found for found in map(clay_draw.batch, view.get("volumes", ())) if len(found[0])]
+    if not view.get("volumes"):
+        clay_draw.CACHE.clear()
     for shape in view.get("blades", ()):
         rgb = overlay.COLORS["blade_" + shape["state"]][:3]
         out.append(colored(blade.sheet_of(shape), rgb, blade.ALPHA[shape["state"]]))
@@ -28,8 +32,10 @@ def batches(view):
         triangles = knife_lines.beam_triangles(item)
         if triangles and knife_lines.ALPHA[item["state"]] > 0.0:
             out.append(colored(triangles, knife_lines.BEAM_RGB, knife_lines.ALPHA[item["state"]]))
+    growing = bool(view.get("volumes"))
     for item in view.get("shapes", ()):
-        out.append(colored(clay_lines.triangles(item), clay_lines.rgb(item), clay_lines.alpha(item)))
+        if not (growing and item["state"] == "active"):
+            out.append(colored(clay_lines.triangles(item), clay_lines.rgb(item), clay_lines.alpha(item)))
     for item in view.get("spheres", ()):
         out.append(colored(deform_lines.triangles(item), deform_lines.BALL_RGB[item["state"]],
                            deform_lines.ALPHA[item["state"]]))
@@ -48,15 +54,26 @@ def controllers(frame):
             for side in HANDS if frame.hand(side).active]
 
 
+def build(shader, positions, colors, key):
+    if key is not None and CACHE.get("key") == key:
+        return CACHE["batch"]
+    batch = batch_for_shader(shader, "TRIS", {"pos": positions, "color": colors})
+    if key is not None:
+        CACHE.update(key=key, batch=batch)
+    return batch
+
+
 def draw(view):
     found = batches(view)
+    if not any(len(item) > 3 for item in found):
+        CACHE.clear()
     if not found:
         return
     shader = gpu.shader.from_builtin("SMOOTH_COLOR")
     gpu.state.depth_test_set("LESS_EQUAL")
     for positions, colors, *solid in found:
         gpu.state.depth_mask_set(bool(solid and solid[0]))
-        batch = batch_for_shader(shader, "TRIS", {"pos": positions, "color": colors})
+        batch = build(shader, positions, colors, solid[1] if len(solid) > 1 else None)
         shader.bind()
         batch.draw(shader)
     gpu.state.depth_mask_set(False)
