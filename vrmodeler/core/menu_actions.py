@@ -6,6 +6,7 @@ from . import (
     deform_actions,
     dyntopo_actions,
     file_actions,
+    gizmo_tool,
     image_actions,
     lens_actions,
     look_actions,
@@ -38,12 +39,14 @@ def on_place(menu, name, item):
     menu.tools.place = None if menu.tools.place == name else name
     menu.tools.place_note = None
     menu.tools.xform = None
+    menu.tools.gizmo = False
 
 
 def on_xform(menu, name, item):
     menu.tools.xform = None if menu.tools.xform == name else name
     menu.tools.xform_note = None
     menu.tools.place = None
+    menu.tools.gizmo = False
 
 
 def on_edit(kind):
@@ -68,6 +71,7 @@ HANDLERS = {
     "op": on_edit("op"),
     "prim": on_place,
     "xf": on_xform,
+    "gizmo": lambda menu, name, item: gizmo_tool.toggle(menu.scene, menu.tools),
     "xfaxis": lambda menu, name, item: setattr(menu.tools, "xform_axis", name),
     "primsign": lambda menu, name, item: setattr(menu.tools, "place_sign", name),
     "obj": lambda menu, name, item: object_step(menu, menu.scene.object_op(name), item.label),

@@ -64,6 +64,8 @@ STATES = {
               "xform_axis": "z", "xform_note": "Rotate 35 deg"},
     "origin": {"mode": "OBJECT", "page": "Object", "object": "Cube", "xform": "origin",
                "xform_axis": "free"},
+    "gizmo": {"mode": "OBJECT", "page": "Object", "object": "Cube", "gizmo": True,
+              "place": "cone", "place_sign": "add", "xform_note": "Rotate 35 deg"},
     "deform": {"mode": "SCULPT", "tool": "deform", "brush": "Draw", "radius": 0.06, "voxel": 0.005,
                "voxel_faces": 48000.0, "object": "Head", "mirror": (True, False, False), "page": "Brushes",
                "direction": None, "strength": 0.5, "stabilizer": 0.02, "deform_distance": 0.3,

@@ -20,6 +20,14 @@ class MirrorFrameTests(unittest.TestCase):
         if self.cube.mode != "OBJECT":
             bpy.ops.object.mode_set(mode="OBJECT")
 
+    def test_the_scene_gives_the_theme_axis_colours_to_the_gizmo(self):
+        colors = self.scene.axis_colors()
+        self.assertEqual(len(colors), 3)
+        for color in colors:
+            self.assertEqual(len(color), 3)
+            self.assertTrue(all(0.0 <= c <= 1.0 for c in color))
+        self.assertEqual(colors, theme.axis_colors())
+
     def test_nothing_without_a_sculpt_or_edit_object(self):
         self.assertIsNone(self.scene.mirror_frame())
         self.assertIsNone(mirror_frame.frame("Missing"))

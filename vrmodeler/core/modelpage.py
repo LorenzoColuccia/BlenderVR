@@ -59,6 +59,7 @@ def add_card(rows, state):
     if chosen:
         sign = state.get("place_sign")
         rows.row([cell("primsign:" + key, label, "toggle", on=sign == key) for key, label in SIGNS])
+        rows.row([cell("org:new", "Add at world origin")])
         rows.row([cell("phint", "Trigger places it. Right stick: size", "label")])
         if state.get("place_note"):
             rows.row([cell("pnote", state["place_note"], "label")])
@@ -69,6 +70,7 @@ def xform_card(rows, state):
     rows.card("Transform")
     rows.row([cell("xf:" + key, label, "tile", on=key == chosen, icon=("tool", key), lines=2)
               for key, label in XFORMS], TILE)
+    rows.row([cell("gizmo", "Gizmo (right stick)", "toggle", on=bool(state.get("gizmo")))])
     if chosen:
         if chosen != "origin":
             rows.row([cell("xfaxis:" + key, label, "toggle", on=state.get("xform_axis") == key)

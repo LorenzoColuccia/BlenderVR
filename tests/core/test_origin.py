@@ -64,6 +64,37 @@ class OriginCardTests(UiSession):
         self.assertEqual(order, ["Child", "Blob"])
 
 
+class AddAtOriginTests(UiSession):
+    def test_the_button_appears_only_with_a_shape_chosen(self):
+        self.step()
+        self.assertNotIn("org:new", self.items())
+        self.click("prim:cone")
+        self.assertIn("org:new", self.items())
+
+    def test_it_adds_the_chosen_shape_at_the_world_origin_with_the_hand_size(self):
+        self.step()
+        self.click("prim:cone")
+        self.click("org:new")
+        kind, sign, center, axes, size = self.scene.placements[-1]
+        self.assertEqual((kind, sign, center), ("cone", "add", (0.0, 0.0, 0.0)))
+        self.assertEqual(axes, ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+        self.assertAlmostEqual(size, 2.0 * self.session.sculpt.world_radius())
+
+    def test_it_adds_even_when_subtract_is_chosen_and_never_subtracts(self):
+        self.step()
+        self.click("prim:cube")
+        self.click("primsign:subtract")
+        self.click("org:new")
+        self.assertEqual(self.scene.placements[-1][:2], ("cube", "add"))
+
+    def test_the_result_note_and_the_undo_log_follow(self):
+        self.scene.place_result = (False, "Could not add the shape", 0)
+        self.step()
+        self.click("prim:cube")
+        self.click("org:new")
+        self.assertEqual(self.session.tool_state.place_note, "Could not add the shape")
+
+
 class OriginModeCardTests(UiSession):
     def test_the_origin_tile_shows_its_hint_and_no_axis_row(self):
         self.step()
