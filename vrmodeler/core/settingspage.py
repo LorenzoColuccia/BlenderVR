@@ -1,4 +1,4 @@
-from . import file_actions, placement, start_view
+from . import brush_distance, file_actions, placement, start_view
 from .panel import ROW, cell
 from .shortcuts import ACTIONS, INPUTS, OUTLINES
 
@@ -42,6 +42,16 @@ def display(rows, settings):
                    on=settings["halo"])])
 
 
+def brush_card(rows_, distance):
+    rows_.card("Brushes")
+    rows_.row([cell("bd-label", "Sphere distance", "label", weight=2.0),
+               cell("bd:-1", "-", weight=1.0),
+               cell("bd-value", brush_distance.text(distance), "label", weight=2.0),
+               cell("bd:1", "+", weight=1.0)])
+    rows_.row([cell("bd-hint", "Every brush works with a sphere at this distance from the controller",
+                    "label")])
+
+
 def start_card(rows_, values):
     rows_.card("Start view")
     for name in start_view.NAMES:
@@ -66,6 +76,7 @@ def rows(rows_, state):
         file_actions.card(rows_, state)
         shortcuts(rows_, settings)
         display(rows_, settings)
+        brush_card(rows_, settings["distance"])
         start_card(rows_, settings["start"])
         rows_.card("Panel")
         rows_.row([cell("plcopen", "Panel position", "panelhead")])

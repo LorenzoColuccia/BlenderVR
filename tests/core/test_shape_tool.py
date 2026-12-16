@@ -105,12 +105,14 @@ class ShapeToolTests(unittest.TestCase):
 
     def test_the_trigger_is_not_used_for_brush_strokes_while_shapes_are_on(self):
         self.scene.hit_distance = 0.5
+        self.scene.touch_anywhere = True
         self.stamp()
         self.assertEqual(self.scene.dabs, [])
         self.assertEqual(self.session.view()["brushes"], [])
 
     def test_the_brush_gets_the_trigger_back_when_the_tool_changes(self):
         self.scene.hit_distance = 0.5
+        self.scene.touch_anywhere = True
         self.session.tool_state.choose(BRUSH)
         self.step(0, pen(0.0))
         self.step(1, pen(0.0, trigger=0.9))

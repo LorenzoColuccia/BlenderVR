@@ -54,7 +54,7 @@ class Session:
                                          start=None if navigator is None else start_view.StartView(
                                              navigator, lambda: self.prefs.start))
         note = recorder.note if recorder is not None else None
-        self.tool_state = ToolState()
+        self.tool_state = ToolState(self.prefs.brush_distance)
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,
                                  busy=lambda side: self.menu.covers(side),
                                  stabilize=self.prefs.stabilizer)
@@ -162,7 +162,7 @@ class Session:
         data.update(self.menu.view())
         if data["panel"] is not None:
             hidden = {side for side in (MENU_HAND, POINTER_HAND) if self.menu.covers(side)}
-            for key in ("brushes", "blades", "shapes", "places", "knives", "spheres", "edit_hover"):
+            for key in ("brushes", "blades", "shapes", "places", "knives", "spheres", "balls", "edit_hover"):
                 data[key] = [b for b in data[key] if b["side"] not in hidden]
         self.mirror_view(data)
         if self.gizmo.owns_pointer():

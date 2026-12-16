@@ -35,6 +35,7 @@ class MenuTests(unittest.TestCase):
         self.scene.add("Blob", (0.0, 2.0, 1.0), radius=0.5)
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
+        self.scene.touch_anywhere = True
         self.session = Session(self.scene)
         fakes.open_menu(self)
 
@@ -84,6 +85,7 @@ class MenuTests(unittest.TestCase):
         view = self.session.view()
         self.assertEqual(view["panel"]["hover"], "brush:Clay Strips")
         self.assertEqual(view["brushes"], [])
+        self.assertEqual(view["balls"], [])
         self.click(2, "brush:Clay Strips", left)
         self.assertEqual(self.scene.brush["name"], "Clay Strips")
         self.assertEqual(self.scene.dabs, [])

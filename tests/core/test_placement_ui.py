@@ -87,6 +87,7 @@ class BackOfThePanel(unittest.TestCase):
         self.scene.add("Blob", (0.0, 2.0, 1.0), radius=0.5)
         self.scene.sculpt_object = "Blob"
         self.scene.hit_distance = 1.0
+        self.scene.touch_anywhere = True
         self.session = Session(self.scene)
         fakes.open_menu(self)
 

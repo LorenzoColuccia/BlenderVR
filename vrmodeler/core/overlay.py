@@ -126,7 +126,7 @@ def segments(view):
         out.append((shape_lines.color(item), shape_lines.lines(item), False))
     for item in view.get("knives", ()):
         out.append((knife_lines.COLORS[item["state"]], knife_lines.lines(item), False))
-    for item in view.get("spheres", ()):
+    for item in (*view.get("spheres", ()), *view.get("balls", ())):
         out.append((deform_lines.COLORS[item["state"]], deform_lines.lines(item), False))
     for item in view.get("rulers", ()):
         out.append((metro_lines.COLORS[item["state"]], metro_lines.lines(item), False))

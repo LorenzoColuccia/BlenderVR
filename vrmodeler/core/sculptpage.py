@@ -73,18 +73,15 @@ def metro_settings(rows, state):
 
 def deform_settings(rows, state):
     radius = state.get("radius", 0.05)
-    distance = state.get("deform_distance", 0.3)
     strength = state.get("deform_strength", 1.0)
     rows.row([cell("radius", f"Radius {radius * 100.0:.1f} cm", "slider", value=radius_unit(radius)),
-              cell("deform_distance", deform_spec.text("distance", distance), "slider",
-                   value=deform_spec.to_unit("distance", distance)),
               cell("deform_strength", deform_spec.text("strength", strength), "slider",
                    value=deform_spec.to_unit("strength", strength))])
     rows.row([cell("deformrot", "Rotation", "toggle", on=state.get("deform_rotate", True)),
               cell("deformflow", "Continuous", "toggle", on=state.get("deform_continuous", False)),
               cell("deformnormal", "Normal", "toggle", on=state.get("deform_normal", False)),
               cell("deformfall", deform_spec.falloff_text(state.get("deform_falloff")), weight=1.4)])
-    rows.row([cell("hint", "Geometry in the sphere + trigger: move or turn the hand", "label")])
+    rows.row([cell("hint", "Geometry in the sphere + trigger: move or turn the hand. Sphere distance: Settings", "label")])
 
 
 def mirror_row(rows, state):

@@ -1,5 +1,6 @@
 from . import (
     boolean_actions,
+    brush_distance,
     color_actions,
     file_actions,
     gizmo_state,
@@ -52,6 +53,7 @@ class Preferences:
         self.placement = placement.clean(data.get("placement"))
         self.start = start_view.clean(data.get("start_view"))
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
+        self.brush_distance = brush_distance.clean(data.get("brush_distance"))
         self.lens = lens.clean(data.get("lens"))
         self.saver = save
 
@@ -59,7 +61,8 @@ class Preferences:
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status, "hints": self.hints,
                 "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
                 "image_sort": self.image_sort, "placement": dict(self.placement), "start_view": dict(self.start),
-                "stabilizer": self.stabilizer, "lens": self.lens, "gizmo_key": True}
+                "stabilizer": self.stabilizer, "brush_distance": self.brush_distance,
+                "lens": self.lens, "gizmo_key": True}
 
     def save(self):
         if self.saver is not None:

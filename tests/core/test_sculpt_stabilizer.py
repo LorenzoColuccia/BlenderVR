@@ -13,7 +13,7 @@ class StabilizedStrokeTests(unittest.TestCase):
         self.scene = fakes.FakeScene()
         self.scene.add("Blob", (0.0, 0.0, 0.0), radius=1.0)
         self.scene.sculpt_object = "Blob"
-        self.scene.hit_distance = 0.5
+        self.scene.surface_z = 0.7
         self.session = Session(self.scene)
         self.session.sculpt.stabilize = 0.02
         self.notes = []
@@ -36,9 +36,9 @@ class StabilizedStrokeTests(unittest.TestCase):
             self.step(t, pen(x, trigger=0.8))
         self.assertEqual(len(self.scene.dabs), 1)
         brush = self.brush()
-        self.assertEqual(brush["center"], (0.0, 0.0, 0.5))
-        self.assertEqual(brush["pull"], (0.018, 0.0, 0.5))
-        self.assertEqual(self.session.sculpt.anchor, (0.0, 0.0, 0.5))
+        self.assertEqual(brush["center"], (0.0, 0.0, 0.7))
+        self.assertEqual(brush["pull"], (0.018, 0.0, 0.7))
+        self.assertEqual(self.session.sculpt.anchor, (0.0, 0.0, 0.7))
 
     def test_past_the_rope_the_brush_trails_the_hand_by_its_length_and_dabs_with_spacing(self):
         self.step(0, pen(0.0, trigger=0.8))
@@ -78,7 +78,7 @@ class StabilizedStrokeTests(unittest.TestCase):
 
     def test_the_first_dab_is_where_the_hand_is_and_the_stroke_ends_where_the_brush_is(self):
         self.step(0, pen(0.0, trigger=0.8))
-        self.assertEqual(self.tips()[0], (0.0, 0.0, 0.5))
+        self.assertEqual(self.tips()[0], (0.0, 0.0, 0.7))
         self.step(1, pen(0.2, trigger=0.8))
         self.step(2, pen(0.2))
         self.assertEqual(self.notes, [("stroke", {"hand": "right", "dabs": 2, "failed": 0,
@@ -92,14 +92,14 @@ class StabilizedStrokeTests(unittest.TestCase):
         self.step(1, pen(0.2, trigger=0.8))
         self.step(2, pen(0.2))
         self.step(3, pen(0.5, trigger=0.8))
-        self.assertEqual(self.tips()[-1], (0.5, 0.0, 0.5))
+        self.assertEqual(self.tips()[-1], (0.5, 0.0, 0.7))
 
     def test_brushes_that_drag_the_surface_follow_the_hand_without_a_rope(self):
         self.scene.brush_kind = "GRAB"
         self.step(0, pen(0.0, trigger=0.8))
         self.step(1, pen(0.01, trigger=0.8))
         self.step(2, pen(0.1, trigger=0.8))
-        self.assertEqual(self.tips()[-1], (0.1, 0.0, 0.5))
+        self.assertEqual(self.tips()[-1], (0.1, 0.0, 0.7))
         self.assertNotIn("pull", self.brush())
         self.step(3, pen(0.1))
         self.assertNotIn("rope_cm", self.notes[-1][1])
@@ -117,7 +117,7 @@ class StabilizedStrokeTests(unittest.TestCase):
         self.session.sculpt.stabilize = 0.0
         self.step(0, pen(0.0, trigger=0.8))
         self.step(1, pen(0.1, trigger=0.8))
-        self.assertEqual(self.tips()[-1], (0.1, 0.0, 0.5))
+        self.assertEqual(self.tips()[-1], (0.1, 0.0, 0.7))
         self.assertNotIn("pull", self.brush())
 
     def test_the_rope_is_drawn_from_the_brush_to_the_hand_only_while_stroking(self):

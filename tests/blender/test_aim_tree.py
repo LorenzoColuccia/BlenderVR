@@ -1,5 +1,6 @@
 import random
 import unittest
+from unittest import mock
 
 import bl
 import bmesh
@@ -105,6 +106,80 @@ class AimTreeTests(unittest.TestCase):
         empty.build(flat, np.empty((0, 3), dtype=np.int32))
         self.assertIsNone(empty.cast((0.0, 0.0, 5.0), (0.0, 0.0, -1.0)))
         empty.fit(flat)
+
+    def test_the_closest_point_agrees_with_blender_inside_and_outside(self):
+        rng = random.Random(11)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        found = missing = 0
+        for _ in range(250):
+            point = Vector((rng.gauss(0, 0.9), rng.gauss(0, 0.9), rng.gauss(0, 0.9)))
+            radius = rng.uniform(0.02, 0.6)
+            ok, location, normal, _ = self.orb.closest_point_on_mesh(point, distance=radius,
+                                                                    depsgraph=depsgraph)
+            mine = self.tree.closest(point, radius)
+            self.assertEqual(mine is not None, ok)
+            if not ok:
+                missing += 1
+                continue
+            found += 1
+            self.assertAlmostEqual(mine[2], (location - point).length, places=4)
+            self.assertAlmostEqual((Vector(mine[0]) - point).length, mine[2], places=4)
+            self.assertLess((Vector(mine[0]) - location).length, 2e-3)
+            self.assertGreater(Vector(mine[1]).dot(normal), 0.97)
+        self.assertGreater(found, 60)
+        self.assertGreater(missing, 20)
+
+    def test_the_closest_point_of_a_flat_triangle_is_the_foot_an_edge_or_a_corner(self):
+        flat = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=np.float32)
+        tree = AimTree()
+        tree.build(flat, np.array([[0, 1, 2]], dtype=np.int32))
+        point, normal, gap = tree.closest((0.2, 0.2, 0.3), 1.0)
+        self.assertEqual(tuple(round(v, 6) for v in point), (0.2, 0.2, 0.0))
+        self.assertAlmostEqual(gap, 0.3, places=6)
+        self.assertAlmostEqual(abs(normal[2]), 1.0)
+        point, _, gap = tree.closest((1.0, 1.0, 0.0), 1.0)
+        self.assertEqual(tuple(round(v, 6) for v in point), (0.5, 0.5, 0.0))
+        self.assertAlmostEqual(gap, 0.5 ** 0.5, places=6)
+        point, _, _ = tree.closest((-0.4, -0.3, 0.1), 1.0)
+        self.assertEqual(tuple(round(v, 6) for v in point), (0.0, 0.0, 0.0))
+        self.assertIsNone(tree.closest((0.2, 0.2, 0.3), 0.29))
+
+    def test_the_closest_point_ignores_what_lies_beyond_the_radius_and_survives_empty_meshes(self):
+        self.assertIsNone(self.tree.closest((5.0, 0.0, 0.0), 0.5))
+        self.assertIsNotNone(self.tree.closest((5.0, 0.0, 0.0), 4.1))
+        flat = np.array([[0, 0, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=np.float32)
+        tree = AimTree()
+        tree.build(flat, np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int32))
+        _, _, gap = tree.closest((0.2, 0.2, 0.5), 1.0)
+        self.assertAlmostEqual(gap, 0.5, places=6)
+        empty = AimTree()
+        self.assertIsNone(empty.closest((0.0, 0.0, 0.0), 1.0))
+
+    def test_a_wide_search_stops_after_the_nearest_chunks(self):
+        calls = []
+        original = AimTree.nearest_point
+
+        def counted(tree, chunks, center):
+            calls.append(len(chunks))
+            return original(tree, chunks, center)
+
+        fine = sphere(6)
+        positions, triangles = meshdata.geometry(fine)
+        tree = AimTree()
+        tree.build(positions, triangles)
+        with mock.patch.object(AimTree, "nearest_point", counted):
+            found = tree.closest((0.0, 0.0, 1.02), 50.0)
+        self.assertAlmostEqual(found[2], 0.02, delta=0.01)
+        self.assertGreater(len(tree.starts), 100)
+        self.assertLessEqual(len(calls), 4)
+
+    def test_the_closest_point_follows_a_refit(self):
+        stretched = self.positions.copy()
+        stretched[:, 1] *= 2.0
+        self.assertAlmostEqual(self.tree.closest((0.0, 1.5, 0.0), 1.0)[2], 0.5, delta=0.02)
+        self.tree.fit(stretched)
+        self.assertAlmostEqual(self.tree.closest((0.0, 1.5, 0.0), 1.0)[2], 0.5, delta=0.02)
+        self.assertAlmostEqual(self.tree.closest((0.0, 2.5, 0.0), 1.0)[2], 0.5, delta=0.04)
 
 
 if __name__ == "__main__":

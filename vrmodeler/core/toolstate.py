@@ -1,9 +1,10 @@
+from . import brush_distance
+
 BRUSH = "brush"
 SHAPE = "shape"
 KNIFE = "knife"
 DEFORM = "deform"
 METRO = "metro"
-DEFORM_DISTANCE = 0.3
 DEFORM_STRENGTH = 1.0
 SHAPE_KINDS = ("sphere", "cube")
 SHAPE_SIGNS = ("add", "subtract")
@@ -18,7 +19,7 @@ MODE_TABS = {"SCULPT": ("Brushes", "Mask"), "EDIT": ("Mesh",), "OBJECT": ("Objec
 
 
 class ToolState:
-    def __init__(self):
+    def __init__(self, distance=brush_distance.DEFAULT):
         self.tool = BRUSH
         self.mode = "OBJECT"
         self.last = {}
@@ -53,7 +54,7 @@ class ToolState:
         self.gizmo = False
         self.xform_axis = "free"
         self.xform_note = None
-        self.deform_distance = DEFORM_DISTANCE
+        self.brush_distance = distance
         self.deform_strength = DEFORM_STRENGTH
         self.deform_rotate = True
         self.deform_continuous = False

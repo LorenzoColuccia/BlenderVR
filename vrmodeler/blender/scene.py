@@ -85,6 +85,9 @@ class BlenderScene(ModelingScene, ImageScene, LookScene, CollectionScene, FileSc
     def sculpt_hit(self, origin, direction):
         return self.bridge.hit(origin, direction)
 
+    def sculpt_touch(self, center, radius):
+        return self.bridge.touch(center, radius)
+
     def sculpt_begin(self):
         self.bridge.begin()
 

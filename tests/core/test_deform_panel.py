@@ -5,8 +5,6 @@ from test_interface import UiSession, overlapping
 from vrmodeler.core import deform_spec, frame_layout, panel
 from vrmodeler.core.toolstate import DEFORM
 
-KEYS = ("deform_distance", "deform_strength")
-
 
 class DeformPanelTests(UiSession):
     def setUp(self):
@@ -37,11 +35,11 @@ class DeformPanelTests(UiSession):
         self.step()
         self.assertTrue(self.items()["tool:deform"].on)
 
-    def test_the_page_shows_radius_distance_strength_and_a_hint(self):
+    def test_the_page_shows_radius_strength_and_a_hint_without_its_own_distance(self):
         self.pick()
         self.step()
         items = self.items()
-        self.assertEqual(items["deform_distance"].label, "Distance 30 cm")
+        self.assertNotIn("deform_distance", items)
         self.assertEqual(items["deform_strength"].label, "Strength 1.00")
         self.assertTrue(items["radius"].label.startswith("Radius"))
         self.assertIn("hint", items)
@@ -88,11 +86,9 @@ class DeformPanelTests(UiSession):
                                 "Falloff Smooth"])
         self.assertEqual(self.session.tool_state.deform_falloff, "smooth")
 
-    def test_the_sliders_change_the_distance_and_the_strength(self):
+    def test_the_slider_changes_the_strength(self):
         self.pick()
         self.step()
-        self.click("deform_distance", 1.0 - 0.02)
-        self.assertAlmostEqual(self.session.tool_state.deform_distance, 0.8, delta=0.02)
         self.click("deform_strength", 0.5)
         value = self.session.tool_state.deform_strength
         self.assertAlmostEqual(value, 0.525, delta=0.006)
@@ -117,7 +113,7 @@ class DeformPanelTests(UiSession):
     def test_every_sculpt_page_fits_with_the_new_row(self):
         for tool in ("brush", "shape", "knife", "deform"):
             state = {"mode": "SCULPT", "page": "Brushes", "tabs": ("Brushes", "Mask"), "tool": tool,
-                     "radius": 0.05, "strength": 0.5, "deform_distance": 0.3,
+                     "radius": 0.05, "strength": 0.5, "brush_distance": 0.3,
                      "deform_strength": 1.0, "deform_continuous": True, "deform_normal": True,
                      "deform_falloff": "round", "stabilizer": 0.02, "mirror": (False, False, False)}
             built = frame_layout.layout(state)
@@ -127,21 +123,17 @@ class DeformPanelTests(UiSession):
 
 
 class DeformSpecTests(unittest.TestCase):
-    def test_both_sliders_convert_both_ways_inside_their_limits(self):
-        for prop, value in (("distance", 0.45), ("strength", 0.3)):
-            unit = deform_spec.to_unit(prop, value)
-            self.assertAlmostEqual(deform_spec.from_unit(prop, unit), value, places=2)
+    def test_the_slider_converts_both_ways_inside_its_limits(self):
+        unit = deform_spec.to_unit("strength", 0.3)
+        self.assertAlmostEqual(deform_spec.from_unit("strength", unit), 0.3, places=2)
 
     def test_the_ends_and_overshoots_are_clamped(self):
-        self.assertEqual(deform_spec.from_unit("distance", -1.0), 0.1)
-        self.assertEqual(deform_spec.from_unit("distance", 2.0), 0.8)
         self.assertEqual(deform_spec.from_unit("strength", 0.0), 0.05)
         self.assertEqual(deform_spec.from_unit("strength", 1.0), 1.0)
         self.assertEqual(deform_spec.clamp("strength", 5.0), 1.0)
-        self.assertEqual(deform_spec.to_unit("distance", 0.0), 0.0)
+        self.assertEqual(deform_spec.to_unit("strength", 0.0), 0.0)
 
     def test_labels_name_the_unit(self):
-        self.assertEqual(deform_spec.text("distance", 0.3), "Distance 30 cm")
         self.assertEqual(deform_spec.text("strength", 0.5), "Strength 0.50")
 
 

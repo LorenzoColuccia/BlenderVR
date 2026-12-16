@@ -7,7 +7,7 @@ import bl
 import numpy as np
 
 from vrmodeler.blender import blade_draw
-from vrmodeler.core import blade, knife_lines, overlay
+from vrmodeler.core import blade, deform_lines, knife_lines, overlay
 
 SOFTWARE_GPU = os.environ.get("VRM_GPU_TESTS") == "1"
 SHAPE = {"side": "right", "state": "ready", "origin": (0.0, 0.0, 0.0), "forward": (0.0, -1.0, 0.0),
@@ -30,6 +30,24 @@ class BladeBatchTests(unittest.TestCase):
             alphas = [c[3] for c in colors]
             self.assertAlmostEqual(max(alphas), blade.ALPHA[state])
             self.assertEqual(min(alphas), 0.0)
+
+
+class BallBatchTests(unittest.TestCase):
+    BALL = MappingProxyType({"side": "right", "state": "ready", "center": (0.0, 0.0, 0.0),
+                             "radius": 0.05})
+
+    def test_a_brush_sphere_is_one_translucent_ball_in_its_state_colour(self):
+        found = blade_draw.batches({"balls": [self.BALL]})
+        self.assertEqual(len(found), 1)
+        positions, colors = found[0]
+        self.assertEqual(len(positions), len(colors))
+        self.assertGreater(len(positions), 100)
+        self.assertTrue(all(c[:3] == deform_lines.BALL_RGB["ready"] for c in colors))
+        self.assertAlmostEqual(max(c[3] for c in colors), deform_lines.ALPHA["ready"])
+
+    def test_deform_spheres_and_brush_spheres_are_drawn_together(self):
+        found = blade_draw.batches({"balls": [self.BALL], "spheres": [dict(self.BALL, state="miss")]})
+        self.assertEqual(len(found), 2)
 
 
 class KnifeBatchTests(unittest.TestCase):

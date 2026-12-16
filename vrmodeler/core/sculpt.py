@@ -1,11 +1,10 @@
 import math
 from dataclasses import dataclass
 
-from . import brushes, mathx, stabilizer
+from . import brushes, mathx, sculpt_view, sphere_touch, stabilizer
 from .inputs import POINTERS
 from .toolstate import BRUSH, ToolState
 
-DEFAULT_REACH = 0.5
 SPACING = 0.25
 MIN_RADIUS = 0.003
 MAX_RADIUS = 0.5
@@ -17,9 +16,8 @@ MIN_PRESSURE = 0.05
 
 @dataclass
 class Stroke:
-    last: tuple
-    reach: float
     normal: tuple
+    last: tuple = None
     dabs: int = 0
     failed: int = 0
     rope: object = None
@@ -41,8 +39,8 @@ class SculptTool:
         self.stabilize = stabilizer.clean(stabilize)
         self.previous = 0.0
         self.strokes = {}
-        self.reach = {}
-        self.tips = {}
+        self.centers = {}
+        self.touches = {}
         self.pulls = {}
         self.normals = {}
         self.scale = 1.0
@@ -60,10 +58,8 @@ class SculptTool:
         self.last_t = frame.t
         self.scale = frame.scale()
         if not self.active():
-            self.tips.clear()
-            self.pulls.clear()
-            self.reach.clear()
-            self.normals.clear()
+            for store in (self.centers, self.touches, self.pulls, self.normals):
+                store.clear()
             for side in list(self.strokes):
                 self.end(side)
             return events
@@ -78,20 +74,29 @@ class SculptTool:
                 self.end(event.hand)
         self.resize(frame.hand(RADIUS_HAND), dt)
         for side, stroke in list(self.strokes.items()):
-            tip = self.follow(frame, side, stroke)
-            self.tips[side] = tip
-            self.anchor = tip
-            if mathx.distance(tip, stroke.last) >= SPACING * self.world_radius():
-                self.dab(frame, side, tip)
-                stroke.last = tip
+            self.carry(frame, side, stroke)
         return rest
 
-    def follow(self, frame, side, stroke):
-        raw = ray_point(frame.hand(side), stroke.reach)
-        if stroke.rope is None:
-            return raw
-        self.pulls[side] = raw
-        return stroke.rope.follow(raw, self.stabilize * self.scale)
+    def distance(self):
+        return self.tools.brush_distance * self.scale
+
+    def probe(self, center):
+        return sphere_touch.probe(self.scene, center, self.world_radius(), MIN_RADIUS * self.scale)
+
+    def carry(self, frame, side, stroke):
+        raw = ray_point(frame.hand(side), self.distance())
+        center = raw
+        if stroke.rope is not None:
+            self.pulls[side] = raw
+            center = stroke.rope.follow(raw, self.stabilize * self.scale)
+        touch = self.touches[side] = self.probe(center)
+        self.centers[side] = center
+        if touch is None:
+            return
+        self.anchor = touch.point
+        if stroke.last is None or (mathx.distance(touch.point, stroke.last)
+                                   >= SPACING * touch.footprint):
+            self.dab(frame, side, stroke, touch)
 
     def toggle_stabilize(self):
         if self.stabilize > 0.0:
@@ -101,27 +106,21 @@ class SculptTool:
         return self.stabilize
 
     def aim(self, frame):
-        self.tips = {}
         self.pulls = {}
         for side in POINTERS:
             hand = frame.hand(side)
             if not hand.active:
-                self.reach.pop(side, None)
-                self.normals.pop(side, None)
+                for store in (self.centers, self.touches, self.normals):
+                    store.pop(side, None)
                 continue
-            forward = mathx.pose_forward(hand.aim)
+            self.centers[side] = ray_point(hand, self.distance())
             if side in self.strokes:
                 self.normals[side] = self.strokes[side].normal
-            else:
-                hit = self.scene.sculpt_hit(hand.aim[0], forward)
-                if hit is None:
-                    self.reach.pop(side, None)
-                    self.normals[side] = mathx.mul(forward, -1.0)
-                else:
-                    self.reach[side], self.normals[side] = hit
-                    if not self.busy(side):
-                        self.anchor = ray_point(hand, hit[0])
-            self.tips[side] = ray_point(hand, self.reach.get(side, DEFAULT_REACH * self.scale))
+                continue
+            touch = self.touches[side] = self.probe(self.centers[side])
+            self.normals[side] = touch.normal if touch else mathx.mul(mathx.pose_forward(hand.aim), -1.0)
+            if touch and not self.busy(side):
+                self.anchor = touch.point
 
     def world_radius(self):
         return self.radius * self.scale
@@ -135,23 +134,25 @@ class SculptTool:
     def begin(self, frame, side):
         if not self.strokes:
             self.scene.sculpt_begin()
-        reach = self.reach.get(side, DEFAULT_REACH * self.scale)
-        tip = ray_point(frame.hand(side), reach)
+        center = ray_point(frame.hand(side), self.distance())
+        touch = self.touches.get(side)
         normal = self.normals.get(side, mathx.mul(mathx.pose_forward(frame.hand(side).aim), -1.0))
         rope = None
         if self.stabilize > 0.0 and brushes.follows_rope(self.scene.sculpt_brush()):
-            rope = stabilizer.Rope(tip)
-        self.strokes[side] = Stroke(last=tip, reach=reach, normal=normal, rope=rope)
-        self.dab(frame, side, tip)
+            rope = stabilizer.Rope(center)
+        self.strokes[side] = stroke = Stroke(normal=normal, rope=rope)
+        if touch is not None:
+            self.dab(frame, side, stroke, touch)
 
-    def dab(self, frame, side, tip):
-        hand = frame.hand(side)
-        stroke = self.strokes[side]
-        pressure = max(MIN_PRESSURE, hand.trigger)
-        points = brushes.points(self.scene.sculpt_brush(), stroke.last, tip,
+    def dab(self, frame, side, stroke, touch):
+        pressure = max(MIN_PRESSURE, frame.hand(side).trigger)
+        if stroke.last is None:
+            stroke.normal = touch.normal
+        points = brushes.points(self.scene.sculpt_brush(), stroke.last or touch.point, touch.point,
                                 stroke.dabs + stroke.failed)
-        ok = self.scene.sculpt_dab(points, pressure, self.world_radius(), hand.aim[0],
+        ok = self.scene.sculpt_dab(points, pressure, touch.footprint, sphere_touch.eye(touch),
                                    self.stroke_mode())
+        stroke.last = touch.point
         if ok:
             stroke.dabs += 1
             self.total_dabs += 1
@@ -178,22 +179,7 @@ class SculptTool:
     def state(self, side):
         if side in self.strokes:
             return "active"
-        return "ready" if side in self.reach else "miss"
-
-    def brush_view(self, side, tip):
-        item = {"side": side, "center": tip, "normal": self.normals[side],
-                "radius": self.world_radius(), "state": self.state(side),
-                "invert": self.stroke_mode() == "INVERT"}
-        if side in self.pulls:
-            item["pull"] = self.pulls[side]
-        return item
+        return "ready" if self.touches.get(side) else "miss"
 
     def view(self):
-        if not self.tips:
-            return {"brushes": [], "sculpt": None}
-        look = self.scene.brush_look()
-        return {
-            "brushes": [dict(self.brush_view(side, tip), **look) for side, tip in self.tips.items()],
-            "sculpt": {"radius_cm": self.radius * 100.0, "strokes": self.stroke_count,
-                       "dabs": self.total_dabs, "failed": self.total_failed},
-        }
+        return sculpt_view.build(self)

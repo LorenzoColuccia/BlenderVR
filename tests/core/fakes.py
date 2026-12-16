@@ -10,6 +10,7 @@ from fakes_look import FakeLookMixin
 from fakes_deform import FakeDeformMixin
 from fakes_modeling import FakeModelingMixin
 from fakes_nav import FakeNavigator, Rig
+from fakes_sculpt import FakeSculptMixin
 from vrmodeler.core import mathx
 from vrmodeler.core.inputs import Frame, Hand
 
@@ -18,7 +19,7 @@ CORNERS = ((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1),
 
 
 class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingMixin,
-                FakeDeformMixin, FakeFileMixin):
+                FakeDeformMixin, FakeFileMixin, FakeSculptMixin):
     def __init__(self):
         self.setup_edit()
         self.setup_look()
@@ -168,22 +169,6 @@ class FakeScene(FakeEditMixin, FakeLookMixin, FakeCollectionMixin, FakeModelingM
         self.sculpt_object = name if mode == "SCULPT" else None
         self.edit_object = name if mode == "EDIT" else None
         return True
-
-    def sculpt_hit(self, origin, direction):
-        if self.hit_distance is None:
-            return None
-        return self.hit_distance, self.hit_normal
-
-    def sculpt_begin(self):
-        self.sculpt_calls.append("begin")
-
-    def sculpt_dab(self, points, pressure, radius, eye, mode="NORMAL"):
-        self.dabs.append((list(points), pressure, radius, eye))
-        self.dab_modes.append(mode)
-        return self.dab_ok
-
-    def sculpt_end(self):
-        self.sculpt_calls.append("end")
 
 
 def hand_at(loc, rot=mathx.IDENTITY_Q, squeeze=0.0, trigger=0.0, aim=None, stick=(0.0, 0.0)):
