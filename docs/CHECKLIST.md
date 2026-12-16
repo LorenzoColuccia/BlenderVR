@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-12 (0.50.0 pronta, in attesa di prove). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-16 (0.50.0 unita in `main`). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -65,7 +65,7 @@ Aggiornata il 2026-12-12 (0.50.0 pronta, in attesa di prove). `[x]` = fatto e pr
 
 ## In attesa di te
 - [x] Quali pennelli tenere: scelti il 2026-12-10 (Clay Strips, Crease Sharp, Flatten/Contrast e Deform, 0.47.0)
-- [ ] Prove nel visore dalla 0.33.0 alla 0.50.0 (punti AA-AR in `docs/PROVE.md`); prima ancora, le versioni elencate in `docs/STATO.md`
+- [x] Prove nel visore dalla 0.33.0 alla 0.50.0 (punti AA-AR in `docs/PROVE.md`): dichiarate fatte da te il 2026-12-16 ("ho provato gia' tutto"), senza il dettaglio per punto; prima ancora, le versioni elencate in `docs/STATO.md`
 - [ ] Permesso di eseguire `tools/spikes/dyntopo_probe.py` (non l'ho mai eseguito)
 - [ ] Domande vecchie: icona "monitor" delle collection, Turn contro roll, Left Y (ora il menu) e Left X (ora Invert)
 - [ ] Le release le fai tu
@@ -95,4 +95,4 @@ Aggiornata il 2026-12-12 (0.50.0 pronta, in attesa di prove). `[x]` = fatto e pr
 - [x] 0.27.0 Deform+ (curve, presa continua, vincolo Normal)
 - [x] 0.26.0 Smooth e Invert tenuti
 - [x] Miglioramenti dalla ricerca sui programmi simili: fatti tutti tranne i punti 7, 9 e 10, che hai escluso il 2026-12-04
-- [x] Pull request #3-#36 unite in `main` il 2026-12-05 (#37-#48 aperte, impilate: vanno unite in ordine)
+- [x] Pull request #3-#36 unite in `main` il 2026-12-05 e #37-#50 il 2026-12-16 ("puoi unire", in ordine, CI verde su ognuna)
