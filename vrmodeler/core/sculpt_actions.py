@@ -41,6 +41,19 @@ def on_sign(menu, name, item):
         menu.tools.sign = name
 
 
+def on_uniform(menu, name, item):
+    menu.tools.uniform = not menu.tools.uniform
+
+
+def on_clay(menu, name, item):
+    tools = menu.tools
+    tools.clay_new = not tools.clay_new
+    tools.place = None
+    tools.xform = None
+    tools.gizmo = False
+    tools.note = None
+
+
 def save_stabilizer(menu):
     if menu.shortcuts is not None:
         menu.shortcuts.prefs.stabilizer = menu.sculpt.stabilize
@@ -59,4 +72,5 @@ def slide(menu, key, unit):
 
 
 HANDLERS = {"maskop": on_mask, "maskbrush": on_mask_brush, "remesh": on_remesh,
-            "shape": on_shape, "sign": on_sign}
+            "shape": on_shape, "sign": on_sign, "uniform": on_uniform,
+            "clay": on_clay}

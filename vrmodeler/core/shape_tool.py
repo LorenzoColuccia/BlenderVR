@@ -1,7 +1,7 @@
 from . import mathx, shape_path, shapes
 from .inputs import POINTERS
 from .sculpt import RADIUS_HAND, ray_point
-from .toolstate import SHAPE, ToolState
+from .toolstate import SHAPE, SHAPE_SIGNS, ToolState
 
 REACH = 0.3
 SPACING = 0.5
@@ -26,7 +26,16 @@ class ShapeTool:
         self.failed = 0
 
     def active(self):
-        return self.tools.tool == SHAPE and self.scene.sculpt_target() is not None
+        if self.scene.sculpt_target() is not None:
+            return self.tools.tool == SHAPE
+        return self.tools.clay_new and self.scene.current_mode() == "OBJECT"
+
+    def sign(self):
+        if self.scene.sculpt_target() is None:
+            return SHAPE_SIGNS[0]
+        if self.sculpt.stroke_mode() == "INVERT":
+            return SHAPE_SIGNS[1 - SHAPE_SIGNS.index(self.tools.sign)]
+        return self.tools.sign
 
     def update(self, frame, events):
         dt = 0.0 if self.last_t is None else max(0.0, frame.t - self.last_t)
@@ -62,7 +71,7 @@ class ShapeTool:
     def begin(self, side):
         ghost = self.ghost[side]
         radius = self.sculpt.world_radius()
-        self.stroke = {"side": side, "kind": self.tools.shape, "sign": self.tools.sign,
+        self.stroke = {"side": side, "kind": self.tools.shape, "sign": self.sign(),
                        "radius": radius, "right": ghost["right"], "up": ghost["up"],
                        "spacing": max(SPACING * radius, MIN_SPACING * self.sculpt.scale),
                        "points": [ghost["tip"]]}
@@ -88,7 +97,7 @@ class ShapeTool:
             points.append(tip)
         shape = shapes.build(stroke["kind"], points, stroke["right"], stroke["up"],
                              stroke["radius"])
-        done, text, steps = self.scene.shape_apply(shape, stroke["sign"])
+        done, text, steps = self.apply(shape, stroke)
         self.log.push("shape", steps)
         self.tools.note = text
         self.placed += 1 if done else 0
@@ -97,6 +106,20 @@ class ShapeTool:
         if self.note is not None:
             self.note("shape", {"kind": stroke["kind"], "sign": stroke["sign"],
                                 "points": len(points), "done": bool(done)})
+
+    def apply(self, shape, stroke):
+        uniform = self.tools.uniform
+        if self.scene.sculpt_target() is None:
+            done, text, steps = self.scene.clay_create(shape, stroke["radius"], uniform)
+            if done:
+                self.tools.enter_clay()
+            return done, text, steps
+        done, text, steps = self.scene.shape_apply(shape, stroke["sign"])
+        if done and uniform:
+            fixed, note = self.scene.clay_remesh()
+            steps += 1 if fixed else 0
+            text = text or note
+        return done, text, steps
 
     def pulse(self, side, amplitude):
         if self.haptics is not None:
@@ -111,7 +134,7 @@ class ShapeTool:
         for side, ghost in self.ghost.items():
             stroke = self.stroke if self.stroke is not None and self.stroke["side"] == side else None
             item = {"side": side, "center": ghost["tip"], "right": ghost["right"],
-                    "up": ghost["up"], "kind": self.tools.shape, "sign": self.tools.sign,
+                    "up": ghost["up"], "kind": self.tools.shape, "sign": self.sign(),
                     "radius": self.sculpt.world_radius(), "state": "ready", "points": []}
             if stroke is not None:
                 item.update({key: stroke[key] for key in ("right", "up", "kind", "sign", "radius")},

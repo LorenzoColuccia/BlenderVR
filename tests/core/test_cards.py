@@ -107,18 +107,17 @@ class SculptPageTests(unittest.TestCase):
         self.assertLess(sliders[1].rect[2], sliders[2].rect[0])
         self.assertLess(sliders[0].rect[3], tools[0].rect[1])
 
-    def test_the_brushes_card_has_the_pages_of_the_catalog_in_its_title_row(self):
-        built = build("SCULPT", "Brushes", expanded=False, catalog=[("Add", ["Draw", "Clay"])])
+    def test_the_brushes_card_has_only_the_three_vr_brushes(self):
+        built = build("SCULPT", "Brushes", catalog=[("Add", ["Draw", "Clay"])])
         items = by_key(built)
-        title = items["title:Brushes"]
+        self.assertIn("title:Brushes", items)
         for key in ("brushes:fav", "brushes:all"):
-            self.assertGreater(items[key].rect[0], title.rect[2] - 1e-9)
-            self.assertAlmostEqual(items[key].rect[3], title.rect[3])
-        self.assertAlmostEqual(items["brushes:all"].rect[2], panel.BODY / 2.0 - panel.PAD - panel.CARD_PAD)
+            self.assertNotIn(key, items)
         tiles = [i for i in built.items if i.key.startswith("brush:")]
+        self.assertEqual([t.key for t in tiles],
+                         ["brush:Clay Strips", "brush:Crease Sharp", "brush:Flatten/Contrast"])
         self.assertEqual({t.lines for t in tiles}, {2})
         self.assertEqual({t.kind for t in tiles}, {"tile"})
-        self.assertEqual(len({t.rect[0] for t in tiles}), 6)
 
     def test_the_remesh_card_is_only_on_the_brushes_page(self):
         self.assertIn("remesh", by_key(build("SCULPT", "Brushes")))

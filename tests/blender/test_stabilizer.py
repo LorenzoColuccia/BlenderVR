@@ -10,6 +10,7 @@ from vrmodeler.blender.scene import BlenderScene
 from vrmodeler.blender.sources import SimSource
 from vrmodeler.core import mathx
 from vrmodeler.core.session import Session
+from vrmodeler.core.toolstate import BRUSH
 
 HEAD = (mathx.ORIGIN, mathx.IDENTITY_Q)
 DEPTH = -1.4
@@ -41,6 +42,7 @@ class StabilizedStrokeInBlenderTests(unittest.TestCase):
         self.current = runtime.start(self.source, record=False)
         self.session = self.current.session
         self.session.sculpt.stabilize = 0.02
+        self.session.tool_state.choose(BRUSH)
 
     def tearDown(self):
         runtime.stop("test done")

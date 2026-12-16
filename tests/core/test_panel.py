@@ -27,7 +27,7 @@ class PanelLayoutTests(unittest.TestCase):
         items, height = built.items, built.height
         self.assertEqual(sum(1 for i in items if i.key.startswith("brush:")), len(pages.FAVORITES))
         self.assertEqual([i.key for i in items if i.key.startswith("tool:")],
-                         ["tool:brush", "tool:shape", "tool:line_project", "tool:line_trim",
+                         ["tool:shape", "tool:brush", "tool:line_project", "tool:line_trim",
                           "tool:line_mask", "tool:knife", "tool:deform", "tool:metro"])
         for item in items:
             self.assertTrue(-panel.WIDTH / 2.0 <= item.rect[0] < item.rect[2] <= panel.WIDTH / 2.0)
@@ -92,20 +92,16 @@ class PanelToolsTests(unittest.TestCase):
         self.assertLess(mathx.distance(before[0], after[0]), 1e-9)
         self.assertLess(mathx.q_angle(before[1], after[1]), 1e-6)
 
-    def test_expand_shows_catalog_tabs_and_brush_icons(self):
+    def test_the_brush_tiles_are_the_three_vr_brushes_with_icons(self):
         self.step(0)
-        self.assertIn("brush:Mask", self.keys())
-        self.click(1, "brushes:all")
         keys = self.keys()
-        self.assertIn("cat:Transform", keys)
-        self.assertIn("brush:Clay", keys)
-        self.assertNotIn("brush:Mask", keys)
-        self.click(3, "cat:Transform")
-        self.assertIn("brush:Snake Hook", self.keys())
-        tile = next(i for i in self.session.view()["panel"]["items"] if i.key == "brush:Grab")
-        self.assertEqual(tile.icon, ("brush", "Grab"))
-        self.click(5, "brush:Grab")
-        self.assertEqual(self.scene.brush["name"], "Grab")
+        self.assertEqual([k for k in keys if k.startswith("brush:")],
+                         ["brush:Clay Strips", "brush:Crease Sharp", "brush:Flatten/Contrast"])
+        self.assertNotIn("brushes:all", keys)
+        tile = next(i for i in self.session.view()["panel"]["items"] if i.key == "brush:Crease Sharp")
+        self.assertEqual(tile.icon, ("brush", "Crease Sharp"))
+        self.click(1, "brush:Crease Sharp")
+        self.assertEqual(self.scene.brush["name"], "Crease Sharp")
 
     def test_knife_tile_turns_trigger_into_a_knife_and_shows_how_to_use_it(self):
         self.step(0)
@@ -156,7 +152,7 @@ class PanelToolsTests(unittest.TestCase):
         self.left = palm_toward(HEAD[0])
         self.session.menu.pinned = True
         self.step(8)
-        self.click(9, "brush:Clay")
+        self.click(9, "brush:Clay Strips")
         self.assertEqual(self.session.tool_state.tool, "brush")
 
 

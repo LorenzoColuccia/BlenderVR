@@ -1,6 +1,8 @@
 SMOOTH = "smooth_hold"
 INVERT = "invert_hold"
+PANEL = "panel"
 HOLD_ACTIONS = (SMOOTH, INVERT)
+HELD = HOLD_ACTIONS + (PANEL,)
 SMOOTH_BRUSH = "Smooth"
 
 
@@ -10,9 +12,12 @@ class QuickMode:
         self.sculpt = sculpt
         self.held = {}
         self.saved = None
+        self.on_panel = lambda pressed: None
 
     def hold(self, key, action, pressed):
-        if pressed:
+        if action == PANEL:
+            self.on_panel(pressed)
+        elif pressed:
             self.held[key] = action
         else:
             self.held.pop(key, None)

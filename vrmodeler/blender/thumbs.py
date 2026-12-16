@@ -156,5 +156,7 @@ def texture(path):
 
 
 def stop():
-    REQUESTS.put(None)
+    thread = CACHE["thread"]
+    if thread is not None and thread.is_alive():
+        REQUESTS.put(None)
     CACHE["thread"] = None

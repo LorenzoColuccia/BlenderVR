@@ -119,7 +119,7 @@ def voxel_grid(obj):
     return {"cell": edges, "origin": tuple(matrix.translation), "center": tuple(center)}
 
 
-def voxel_remesh():
+def voxel_remesh(limit=MAX_FACES):
     obj = sculpt_object()
     if obj is None:
         return False, None
@@ -127,7 +127,7 @@ def voxel_remesh():
     if flat is not None:
         return False, flat
     faces = estimate(obj, voxel_size(obj))
-    if faces > MAX_FACES:
+    if faces > limit:
         return False, f"Voxel too small: about {faces / 1e6:.1f}M faces"
     done = run(bpy.ops.object.voxel_remesh)
     surface.mark_changed()

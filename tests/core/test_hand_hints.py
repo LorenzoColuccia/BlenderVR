@@ -32,8 +32,8 @@ class DescribeTests(unittest.TestCase):
         self.assertEqual(self.describe("gizmo", mode="SCULPT"), hand_hints.NOTHING)
 
     def test_the_panel_button_follows_the_pin(self):
-        self.assertEqual(self.describe("panel"), "Pin panel")
-        self.assertEqual(self.describe("panel", pinned=True), "Unpin panel")
+        self.assertEqual(self.describe("panel"), "Menu (hold)")
+        self.assertEqual(self.describe("panel", pinned=True), "Close menu")
 
     def test_the_sculpt_only_actions_do_nothing_elsewhere(self):
         for action in ("stabilizer", "lens", "mres_up", "mres_down"):
@@ -47,11 +47,11 @@ class DescribeTests(unittest.TestCase):
                 self.assertTrue(self.describe(action, mode=mode))
 
     def test_the_rows_cover_the_six_buttons_in_hand_order_with_the_current_bindings(self):
-        rows = hand_hints.lines(dict(shortcuts.DEFAULTS, **{"left:a": "mode_edit"}), "OBJECT", ToolState(), False)
+        rows = hand_hints.lines(dict(shortcuts.DEFAULTS, **{"left:a": "mode_sculpt"}), "OBJECT", ToolState(), False)
         self.assertEqual([name for name, _ in rows],
                          ["Right A", "Right B", "Right stick", "Left X", "Left Y", "Left stick"])
         self.assertEqual([text for _, text in rows],
-                         ["Undo", "Redo", "Show gizmo (local)", "Edit Mode", "Pin panel", "Reset view"])
+                         ["Undo", "Redo", "Show gizmo (local)", "Sculpt Mode", "Menu (hold)", "Reset view"])
 
     def test_the_pose_sits_above_the_hand_and_faces_the_head(self):
         origin, rot, scale = hand_hints.pose(HAND, HEAD, 2.0)
@@ -107,10 +107,10 @@ class HintToolTests(unittest.TestCase):
         self.scene.sculpt_object = "Blob"
         self.assertEqual(self.wait(STEP)[0]["lines"][2][1], hand_hints.NOTHING)
 
-    def test_the_pin_button_reads_unpin_while_the_panel_is_pinned(self):
-        self.assertEqual(self.wait(0.6)[0]["lines"][4], ("Left Y", "Pin panel"))
+    def test_the_menu_button_reads_close_while_the_panel_is_pinned(self):
+        self.assertEqual(self.wait(0.6)[0]["lines"][4], ("Left Y", "Menu (hold)"))
         self.session.menu.pinned = True
-        self.assertEqual(self.wait(STEP)[0]["lines"][4], ("Left Y", "Unpin panel"))
+        self.assertEqual(self.wait(STEP)[0]["lines"][4], ("Left Y", "Close menu"))
 
     def test_it_is_on_by_default_and_the_choice_is_kept(self):
         self.assertTrue(shortcuts.Preferences(None).hints)

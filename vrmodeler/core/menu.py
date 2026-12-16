@@ -4,6 +4,7 @@ from . import (
     gaze,
     mathx,
     menu_actions,
+    menu_hold,
     menu_state,
     panel,
     placement,
@@ -25,6 +26,8 @@ class MenuTool:
         self.haptics = haptics
         self.fps = fps or (lambda: 0.0)
         self.pinned = False
+        self.holding = menu_hold.MenuHold()
+        self.now = 0.0
         self.gaze = gaze.WristGaze()
         self.show_status = False
         self.shortcuts = None
@@ -46,6 +49,7 @@ class MenuTool:
         self.noted = None
 
     def update(self, frame, events):
+        self.now = frame.t
         self.head = frame.head
         self.scale = frame.scale()
         hand = frame.hand(MENU_HAND)
@@ -85,10 +89,16 @@ class MenuTool:
             return False
         holding = self.capture or self.drag is not None
         looked = self.gaze.watch(frame, hand, self.values(), self.height, holding)
-        return self.pinned or looked
+        return self.pinned or self.holding.held or looked
 
     def toggle_pin(self):
         self.pinned = not self.pinned
+
+    def hold(self, pressed):
+        if pressed:
+            self.holding.press(self.now)
+        elif self.holding.release(self.now):
+            self.toggle_pin()
 
     def dismiss(self):
         self.pinned = False
@@ -167,6 +177,7 @@ class MenuTool:
 
     def cancel(self):
         self.pinned = False
+        self.holding.held = False
         self.gaze.reset()
         self.badge = None
         self.close()
@@ -176,17 +187,10 @@ class MenuTool:
             return False
         return side == MENU_HAND or (side == POINTER_HAND and self.pointer is not None)
 
-    def voxel_view(self):
-        grid = self.last_state.get("voxel_grid")
-        if grid is None or "voxel" not in (self.hover, self.drag):
-            return None
-        return {"center": self.sculpt.anchor or grid["center"], "origin": grid["origin"],
-                "cell": grid["cell"]}
-
     def view(self):
         if self.pose is None:
             return {"panel": None, "badge": self.badge, "voxel": None}
-        return {"badge": None, "voxel": self.voxel_view(),
+        return {"badge": None, "voxel": menu_state.voxel_view(self),
                 "panel": {"pose": self.pose, "height": self.height,
                           "items": self.items, "regions": self.regions,
                           "hover": self.hover, "pointer": self.pointer,

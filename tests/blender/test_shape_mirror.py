@@ -123,11 +123,11 @@ class ShapeMirrorTests(unittest.TestCase):
         ball = stamp("sphere", (0.05, 0.0, 0.5))
         with mock.patch.object(shape_ops, "cut", flaky):
             self.assertEqual(shape_ops.apply(ball, "add"),
-                             (True, "Only part of the Shape applied", 1))
+                             (True, "Only part of the Clay applied", 1))
         self.assertNotEqual(counts(self.obj), start)
         grown = counts(self.obj)
         with mock.patch.object(shape_ops, "cut", lambda *args: False):
-            self.assertEqual(shape_ops.apply(ball, "add"), (False, "Shape failed", 0))
+            self.assertEqual(shape_ops.apply(ball, "add"), (False, "Clay failed", 0))
         self.assertEqual(counts(self.obj), grown)
         self.assertEqual(list(self.obj.modifiers), [])
         self.assertEqual({o.name for o in bpy.data.objects}, {"Clay"})

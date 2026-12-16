@@ -22,7 +22,8 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Click dello stick destro | Gizmo di trasformazione sull'oggetto selezionato (Object Mode): locale, globale, spento; lo comandi puntandolo col controller |
 | Click dello stick sinistro | Torni alla vista di partenza (davanti all'origine del mondo, rivolto verso il centro, scala 1:1) |
 | A / B destro | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
-| B sinistro, o palmo sinistro girato verso di te | Apre il menu sul polso (vedi sotto) |
+| Y sinistro | Menu sul polso: tenuto, c'e' finche' lo tieni; un colpo breve lo fissa aperto (0.47.0, vedi sotto) |
+| X sinistro (tenuto) | Invert: Clay e pennelli tolgono invece di aggiungere e viceversa (0.47.0) |
 
 Nel pannello: "Grab Boost" (0 = mondo sempre 1:1 con la mano), "Scale World" (scala del mondo con due mani, spenta di default).
 
@@ -39,8 +40,8 @@ Metti un oggetto in modalita' scultura (dal menu sul polso o sul PC con Ctrl+Tab
 
 ### Menu sul polso (0.5.0)
 Compare quando guardi il polso sinistro con il palmo verso di te (vedi sotto). Il pannello e' attaccato al controller sinistro e lo segue come un oggetto rigido. Punta con la mano destra e premi il grilletto.
-- In scultura: strumenti (Brush, Shape, Line Project, Line Trim, Line Mask, Knife, Deform), 12 pennelli preferiti con le icone di Blender, "All Brushes" per vederli tutti divisi in schede, raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello (anche tenuta con un tasto: Smooth e Invert), simmetria X/Y/Z.
-- Modalita': Object, Sculpt, Edit nell'intestazione (vedi sotto).
+- In scultura: strumenti (Clay, Brush, Line Project, Line Trim, Line Mask, Knife, Deform), tre pennelli (Clay Strips, Crease Sharp, Flatten/Contrast, dalla 0.47.0), raggio e forza (tieni premuto il grilletto e scorri), stabilizzatore del tratto, direzione del pennello (anche tenuta con un tasto: Smooth e Invert), simmetria X/Y/Z.
+- Modalita': Object e Sculpt nell'intestazione (Edit Mode non e' piu' nel menu dalla 0.47.0).
 - Annulla e ripeti non sono nel menu: A e B destro.
 
 ### Pannello in stile Blender (0.6.0, disposizione sostituita dalla 0.18.0)
@@ -56,8 +57,8 @@ In alto le modalita' (Object, Sculpt, Edit); a sinistra gli strumenti della moda
 - Solo la mano destra ha il raggio e usa il grilletto.
 
 ### Menu e tasti (0.8.0)
-- Il menu compare guardando il polso sinistro (dalla 0.17.0): vedi "Pannello a sguardo" qui sotto. Si nasconde con la X in alto a destra (finche' continui a guardare la mano) o guardando altrove.
-- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A e X annulla, B ripeti, click sinistro vista iniziale, click destro gizmo di trasformazione (chi aveva ancora l'assegnazione di serie sul destro la trova cambiata una volta). Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
+- Il menu compare tenendo premuto Y sinistro (dalla 0.47.0; prima si apriva guardando il polso, ora spento di serie: vedi "Pannello a sguardo"). Un colpo breve lo fissa aperto, un secondo lo chiude; si chiude anche con la X in alto a destra.
+- Scheda Settings: ad A, B, X e al click delle levette assegni un'azione dalla lista, oppure scegli l'azione e premi il tasto che vuoi. Iniziali: A destro annulla, B destro ripeti, X sinistro Invert (tenuto) e Y sinistro il menu (dalla 0.47.0: prima A e X annullavano), click sinistro vista iniziale, click destro gizmo di trasformazione (chi aveva ancora l'assegnazione di serie sul destro la trova cambiata una volta). Dalla 0.17.0 anche Y sinistro e' nella lista (di serie "Pin panel"). Li' scegli anche il contorno degli oggetti (angoli, scatola, niente).
 - Delete nella scheda Object elimina gli oggetti selezionati.
 
 ### Collection nel pannello (0.19.0)
@@ -74,9 +75,9 @@ Il pannello ha tre schede grandi a sinistra (Object, Edit, Sculpt) e quattro a d
 - Sostituisce la disposizione descritta nelle sezioni 0.6.0 e 0.9.0 (intestazione in alto, barra degli strumenti a sinistra, schede verticali a destra); le funzioni sono le stesse.
 
 ### Pannello a sguardo (0.17.0)
-Il pannello compare quando guardi il polso sinistro con il palmo girato verso di te e sparisce quando guardi altrove: niente pulsante da premere. "Guardare" e' la direzione della testa (non degli occhi): dopo circa un quarto di secondo di sguardo sul punto dove sta il pannello si apre; dopo circa mezzo secondo che guardi altrove si chiude. Resta aperto mentre punti e mentre trascini un cursore. Non si apre se il palmo e' girato via da te o se tieni stretto il grip sinistro.
+Dalla 0.47.0 questo e' spento di serie (Settings > Panel position > Gaze angle = 0: il menu si apre con Y sinistro); se rimetti un angolo funziona cosi': il pannello compare quando guardi il polso sinistro con il palmo girato verso di te e sparisce quando guardi altrove. "Guardare" e' la direzione della testa (non degli occhi): dopo circa un quarto di secondo di sguardo sul punto dove sta il pannello si apre; dopo circa mezzo secondo che guardi altrove si chiude. Resta aperto mentre punti e mentre trascini un cursore. Non si apre se il palmo e' girato via da te o se tieni stretto il grip sinistro.
 - Settings > Panel position > "Gaze angle": quanto devi guardare con precisione (30 gradi di partenza, da 5 a 60; 0 = non compare da solo).
-- Y sinistro e' un tasto assegnabile come gli altri (riga "Left Y" in Settings). Di serie fa "Pin panel", una nuova azione che tiene il pannello aperto dovunque guardi (un secondo colpo lo rilascia): se lo sguardo non ti serve, assegna a Left Y quello che vuoi.
+- Y sinistro e' un tasto assegnabile come gli altri (riga "Left Y" in Settings). Dalla 0.47.0 di serie fa "Menu (hold)": tenuto mostra il pannello, un colpo breve lo tiene aperto dovunque guardi (un secondo colpo lo rilascia).
 - La pallina nella mano sinistra non c'e' piu'. L'ancoraggio al controller e' lo stesso di prima.
 
 ### Lente topologica: gli spigoli veri intorno al pennello (0.16.0)
@@ -98,7 +99,7 @@ In scultura, con lo strumento Brush, il cursore "Stabilizer" del pannello (sotto
 - Vale per i pennelli che disegnano lungo il percorso; i pennelli che trascinano la superficie (Grab, Snake Hook, Thumb, Elastic Deform, Pose, Rotate, Boundary, Cloth, Nudge) seguono la mano come prima. Il valore resta salvato. In Settings c'e' l'azione "Stabilizer" per un tasto: alterna spento e ultimo valore.
 
 ### Forme: palla e cubo da piazzare o trascinare (0.13.0)
-In scultura la seconda icona della barra e' Shape. Davanti al controller destro (a 30 cm) compare una palla (tre cerchi) o un cubo (dodici spigoli) grande come il raggio del pennello, verde se aggiungi e rossa se togli.
+Dalla 0.47.0 Shape si chiama Clay ed e' il primo strumento (vedi sotto: il filo e' diventato un volume traslucido). In scultura la seconda icona della barra era Shape. Davanti al controller destro (a 30 cm) compare una palla (tre cerchi) o un cubo (dodici spigoli) grande come il raggio del pennello, verde se aggiungi e rossa se togli.
 - Grilletto premuto e rilasciato subito: la forma resta dove si trova. Grilletto tenuto mentre muovi la mano: lascia un tubo (rotondo con la palla, quadrato con il cubo).
 - Stick destro su e giu': grandezza. Nel pannello: Sphere / Cube e Add / Subtract. In Settings: azioni per i tasti (Shape tool, Add / Subtract, Sphere / Cube).
 - La forma si unisce alla mesh (o ne toglie il volume) con un Boolean di Blender; A e B annullano e ripetono la forma intera. Con la simmetria della mesh attiva la forma si ripete sull'altro lato. Serve una mesh chiusa: se non lo e' compare una nota e non cambia niente.
@@ -196,6 +197,12 @@ In scultura ogni pennello e' una **sfera davanti al controller destro**, a una d
 ### Sfera del pennello discreta (0.46.0)
 La sfera del pennello e' molto trasparente, senza cerchi intorno, **verde** se il pennello aggiunge, **rossa** se toglie (quasi bianca per i pennelli senza segno) e non cambia colore premendo il grilletto; la linea di intersezione resta sull'oggetto. Non provato nel visore.
 
+### Clay, menu a pulsante e controller nella scena (0.47.0)
+- **Menu**: tieni premuto **Y sinistro** e il menu c'e' finche' lo tieni; un colpo breve lo fissa aperto, un secondo lo chiude. Guardare il polso non lo apre piu' di serie. Non c'e' piu' Edit Mode nel menu.
+- **Pennelli**: Clay Strips, Crease Sharp, Flatten/Contrast, piu' lo strumento Deform.
+- **Clay**: lo strumento principale (la vecchia Shape, per prima nella barra). Palla o cubo davanti al controller, volume traslucido verde (aggiunge) o rosso (toglie); al rilascio si unisce con il Boolean e, con **Keep uniform** acceso (di serie), la mesh viene rifatta a maglie uniformi. **X sinistro tenuto** inverte aggiungi/togli (anche per i pennelli). Da zero: pagina Object, Add Mesh, **New Clay**.
+- **Controller nella scena**: un cilindro schiacciato per mano, con due tasti e uno stick che si abbassano e diventano arancioni quando li premi o li muovi. Misure e disposizione sono una stima, non provate nel visore.
+
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.
 
@@ -233,7 +240,7 @@ Non serve l'add-on "VR Scene Inspection". Se e' attivo, durante la sessione vale
 Scheda "VR Modeler" > Simulate Controllers, poi con il mouse sopra la vista 3D:
 - mouse: punta il controller; rotella: avvicina o allontana la mano; Ctrl+rotella: zoom della vista
 - tasto sinistro: grilletto (seleziona, tenendo premuto trascina); tasto destro: grip (presa da vicino)
-- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; M: tasto B (sulla mano sinistra, di serie "Pin panel": tiene aperto il menu); Tab: cambia mano; Esc: chiude il simulatore
+- Ctrl+Z / Ctrl+Shift+Z: annulla / ripeti (come sempre in Blender); S: click dello stick; M: tasto B (sulla mano sinistra, di serie il menu: tenuto lo mostra, un colpo breve lo fissa); Tab: cambia mano; Esc: chiude il simulatore
 - Nel simulatore non ci si muove nella scena: la navigazione funziona solo in VR.
 
 ## Registrazioni

@@ -9,7 +9,7 @@ DEFORM_STRENGTH = 1.0
 SHAPE_KINDS = ("sphere", "cube")
 SHAPE_SIGNS = ("add", "subtract")
 LINE_TOOLS = ("line_project", "line_trim", "line_mask")
-SCULPT_TOOLS = (BRUSH, SHAPE) + LINE_TOOLS + (KNIFE, DEFORM, METRO)
+SCULPT_TOOLS = (SHAPE, BRUSH) + LINE_TOOLS + (KNIFE, DEFORM, METRO)
 EDIT_TOOLS = ("select", "move", "extrude", "inset", "bevel")
 MODE_TOOLS = {"SCULPT": SCULPT_TOOLS, "EDIT": EDIT_TOOLS, "OBJECT": ()}
 UTILITIES = ("Images", "Modifiers", "Look", "Settings")
@@ -23,8 +23,6 @@ class ToolState:
         self.tool = BRUSH
         self.mode = "OBJECT"
         self.last = {}
-        self.expanded = False
-        self.tab = None
         self.page = {}
         self.utility = None
         self.collection = None
@@ -47,6 +45,8 @@ class ToolState:
         self.dyntopo_note = None
         self.shape = SHAPE_KINDS[0]
         self.sign = SHAPE_SIGNS[0]
+        self.uniform = True
+        self.clay_new = False
         self.place = None
         self.place_sign = SHAPE_SIGNS[0]
         self.place_note = None
@@ -67,6 +67,7 @@ class ToolState:
             self.last[self.mode] = self.tool
             self.mode = mode
             self.adding = False
+            self.clay_new = False
             self.place = None
             self.xform = None
             self.gizmo = False
@@ -76,6 +77,11 @@ class ToolState:
                 fallback = self.tool if self.tool in tools else tools[0]
                 self.tool = remembered if remembered in tools else fallback
         return self.mode
+
+    def enter_clay(self):
+        self.tool = SHAPE
+        self.last["SCULPT"] = SHAPE
+        self.clay_new = False
 
     def choose(self, tool):
         if tool in SCULPT_TOOLS or tool in EDIT_TOOLS:

@@ -10,7 +10,7 @@ FIELDS = (("depth", "Depth", 0.10, -0.10, 0.30, 0.02),
           ("tilt", "Tilt", 0.0, -45.0, 45.0, 5.0),
           ("turn", "Turn", 0.0, -45.0, 45.0, 5.0),
           ("size", "Size", 1.0, 0.7, 1.3, 0.05),
-          ("gaze", "Gaze angle", 30.0, 0.0, 60.0, 5.0))
+          ("gaze", "Gaze angle", 0.0, 0.0, 60.0, 5.0))
 NAMES = tuple(field[0] for field in FIELDS)
 LABELS = {field[0]: field[1] for field in FIELDS}
 DEFAULTS = {field[0]: field[2] for field in FIELDS}

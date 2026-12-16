@@ -63,7 +63,7 @@ class ShortcutTests(UiSession):
         self.step()
         self.click("ptab:Settings")
         self.assertEqual(self.items()["in:left:b"].label, "Left Y")
-        self.assertEqual(self.items()["scset:left:b"].label, "Pin panel")
+        self.assertEqual(self.items()["scset:left:b"].label, "Menu (hold)")
         self.click("scset:left:b")
         self.click("scpick:redo")
         self.assertEqual(self.scene.preferences["shortcuts"]["left:b"], "redo")
@@ -89,9 +89,9 @@ class ShortcutTests(UiSession):
         self.step()
         self.click("ptab:Settings")
         self.click("scset:left:a")
-        self.click("scpick:mode_edit")
+        self.click("scpick:mode_sculpt")
         self.press("left", "a")
-        self.assertEqual(self.scene.edit_object, "Blob")
+        self.assertEqual(self.scene.current_mode(), "SCULPT")
         self.press("left", "a")
         self.step()
         self.click("outline:off")
@@ -115,9 +115,9 @@ class ShortcutTests(UiSession):
         self.step()
         self.session.prefs.assign("left:a", "next_tool")
         self.press("left", "a")
-        self.assertEqual(self.session.tool_state.tool, "shape")
-        self.press("left", "a")
         self.assertEqual(self.session.tool_state.tool, "line_project")
+        self.press("left", "a")
+        self.assertEqual(self.session.tool_state.tool, "line_trim")
 
 
 if __name__ == "__main__":

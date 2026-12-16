@@ -20,6 +20,7 @@ class ShapeSessionTests(unittest.TestCase):
         self.current = runtime.start(self.source, record=False)
         self.session = self.current.session
         self.session.tool_state.choose(toolstate.SHAPE)
+        self.session.tool_state.uniform = False
 
     def tearDown(self):
         runtime.stop("test done")

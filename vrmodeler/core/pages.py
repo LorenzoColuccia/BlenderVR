@@ -33,7 +33,7 @@ def status(state):
         parts.append("{} {:.1f} cm".format(state.get("brush") or "-",
                                           state.get("radius", 0.0) * 100.0))
     elif mode == "SCULPT" and state.get("tool") == SHAPE:
-        parts.append("Shape {} {} {:.1f} cm".format(
+        parts.append("Clay {} {} {:.1f} cm".format(
             "Cube" if state.get("shape") == "cube" else "Sphere",
             "Sub" if state.get("sign") == "subtract" else "Add", state.get("radius", 0.0) * 100.0))
     elif mode == "SCULPT":

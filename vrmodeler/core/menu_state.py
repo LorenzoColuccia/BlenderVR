@@ -17,11 +17,12 @@ def build(menu, detail=True):
     mode = menu.tools.sync(state.get("mode"))
     tools = menu.tools
     state.update(mode=mode, radius=menu.sculpt.radius, fps=menu.fps(), tool=tools.tool,
-                 expanded=tools.expanded, cat=tools.tab, page=tools.current_page(),
+                 page=tools.current_page(),
                  tabs=MODE_TABS[mode], extend=tools.extend, segments=tools.segments,
                  adding=tools.adding, open_mod=tools.open_mod, note=tools.note, bool_note=tools.bool_note,
                  array_note=tools.array_note,
-                 shape=tools.shape, sign=tools.sign, stabilizer=menu.sculpt.stabilize,
+                 shape=tools.shape, sign=tools.sign, uniform=tools.uniform,
+                 clay_new=tools.clay_new, stabilizer=menu.sculpt.stabilize,
                  brush_distance=tools.brush_distance, deform_strength=tools.deform_strength,
                  deform_rotate=tools.deform_rotate, deform_continuous=tools.deform_continuous,
                  deform_normal=tools.deform_normal, deform_falloff=tools.deform_falloff,
@@ -35,8 +36,6 @@ def build(menu, detail=True):
     if state["page"] == COLLECTION:
         state["selected_count"] = len(menu.scene.selected())
         state["outliner"] = outliner(menu, tools)
-    if mode == "SCULPT" and state["page"] == "Brushes":
-        state["catalog"] = menu.scene.brush_catalog()
     if state["page"] == "Settings" and menu.shortcuts is not None:
         state["settings"] = settings_actions.state(menu)
         state["file"] = dict(menu.scene.file_state(), note=tools.file_note)
@@ -51,3 +50,11 @@ def build(menu, detail=True):
         state["modifiers"] = menu.scene.modifier_state()
     state["status"] = pages.status(state)
     return state
+
+
+def voxel_view(menu):
+    grid = menu.last_state.get("voxel_grid")
+    if grid is None or "voxel" not in (menu.hover, menu.drag):
+        return None
+    return {"center": menu.sculpt.anchor or grid["center"], "origin": grid["origin"],
+            "cell": grid["cell"]}

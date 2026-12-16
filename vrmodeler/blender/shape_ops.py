@@ -106,7 +106,7 @@ def shared(mesh):
 def problem(obj, parts, sign):
     mesh = obj.data
     if sign not in OPERATIONS or not parts[0]["faces"]:
-        return "Shape failed"
+        return "Clay failed"
     flat = mask_ops.not_flat(obj)
     if flat is not None:
         return flat
@@ -115,7 +115,7 @@ def problem(obj, parts, sign):
     if shared(mesh):
         return "Mesh is shared with another object"
     if len(mesh.polygons) > MAX_FACES:
-        return "Too many faces for a Shape"
+        return "Too many faces for Clay"
     if sign == "subtract" and not any(overlaps(obj, part["vertices"]) for part in parts):
         return "Nothing to subtract here"
     if open_edges(mesh):
@@ -157,7 +157,7 @@ def stage(obj, group, sign):
 def apply(shape, sign):
     obj = mask_ops.sculpt_object()
     if obj is None:
-        return False, "Shape needs Sculpt Mode", 0
+        return False, "Clay needs Sculpt Mode", 0
     sweep()
     parts = copies(obj, shape)
     text = problem(obj, parts, sign)
@@ -170,7 +170,7 @@ def apply(shape, sign):
             continue
         if not stage(obj, group, sign):
             changed = counts(obj) != before
-            return changed, "Only part of the Shape applied" if changed else "Shape failed", steps
+            return changed, "Only part of the Clay applied" if changed else "Clay failed", steps
         steps += 1
     if counts(obj) == before:
         return False, "No change (inside or bad mesh)", steps
