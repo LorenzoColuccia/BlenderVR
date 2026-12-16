@@ -31,6 +31,13 @@ def sculpt_target(subdivisions=5):
     return obj
 
 
+def bare_target(subdivisions=5):
+    obj = sculpt_target(subdivisions)
+    while obj.data.uv_layers:
+        obj.data.uv_layers.remove(obj.data.uv_layers[0])
+    return obj
+
+
 def stamp(kind, center, radius=RADIUS):
     return shapes.build(kind, [center], RIGHT, UP, radius)
 

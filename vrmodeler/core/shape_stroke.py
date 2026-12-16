@@ -15,7 +15,7 @@ class StrokeMixin:
         if volume.full():
             self.land(stroke)
             stroke["volume"] = volume = self.scene.clay_volume(
-                stroke["kind"], stroke["radius"], stroke["right"], stroke["up"], stroke["sign"])
+                stroke["kind"], stroke["radius"], stroke["right"], stroke["up"], stroke["sign"], self.cell())
             if volume is None:
                 return
             volume.grow(tip, stroke["right"], stroke["up"])
@@ -35,7 +35,11 @@ class StrokeMixin:
         if volume.empty():
             return
         volume.settle()
-        done, text = self.stamp(volume.shape(), stroke)
+        if volume.solid:
+            stroke["solid"] = True
+            done, text = volume.finish()
+        else:
+            done, text = self.stamp(volume.shape(), stroke)
         stroke["flow"].record(stroke["flow"].last, 0.0, done, text)
 
     def reach(self, stroke):

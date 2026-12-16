@@ -35,6 +35,7 @@ def cell_keys(cells):
 
 class ClayVolume:
     drawn = True
+    solid = None
 
     def __init__(self, kind, radius, right, up):
         self.round = kind == SHAPE_KINDS[0]
@@ -80,6 +81,17 @@ class ClayVolume:
         self.write(low, field)
         return True
 
+    def blank(self, key):
+        return np.full((PAD, PAD, PAD), clay_stamps.BAND, dtype=np.float32)
+
+    def merge(self, old, new):
+        fresh = new < old
+        if not fresh.any():
+            return False
+        near = bool((fresh & (new < NEAR) & (old > -clay_stamps.BAND)).any())
+        np.minimum(old, new, out=old)
+        return near
+
     def write(self, low, field):
         high = low + np.array(field.shape) - 1
         self.fresh = (low, high)
@@ -91,14 +103,9 @@ class ClayVolume:
             key = (kx, ky, kz)
             tile = self.tiles.get(key)
             if tile is None:
-                tile = self.tiles[key] = np.full((PAD, PAD, PAD), clay_stamps.BAND, dtype=np.float32)
-            old = tile[tx, ty, tz]
-            fresh = new < old
-            if fresh.any():
-                near = bool((fresh & (new < NEAR) & (old > -clay_stamps.BAND)).any())
-                np.minimum(old, new, out=old)
-                if near:
-                    self.dirty.add(key)
+                tile = self.tiles[key] = self.blank(key)
+            if self.merge(tile[tx, ty, tz], new):
+                self.dirty.add(key)
 
     def pump(self, near=None, budget=None):
         budget = BUDGET if budget is None else budget

@@ -11,7 +11,7 @@ FILES = {"folder": "C:\\", "page": 0, "pages": 1, "error": None, "can_up": False
 SETTINGS = {"shortcuts": {}, "outline": "corners", "status": False, "hints": True, "distance": 0.3, "axes": False, "halo": True,
             "choosing": None,
             "capture": None, "assigned": None, "placing": False, "placement": placement.DEFAULTS,
-            "start": start_view.DEFAULTS}
+            "start": start_view.DEFAULTS, "volume": {"on": False, "cell": 0.006}}
 SCULPT = {"mode": "SCULPT", "tool": "brush", "brush": "Draw", "radius": 0.04, "strength": 0.5,
           "direction": "ADD", "mirror": (False, False, False), "can_edit": True, "voxel": 0.005}
 

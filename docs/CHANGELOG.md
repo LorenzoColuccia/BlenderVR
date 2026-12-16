@@ -1,5 +1,39 @@
 # Novita'
 
+## 0.51.0
+Richiesta del 2026-12-16 (23:49), dopo la scelta di "Oggetto come volume" come prossima funzione: "ok, vai, la risoluzione e' una impostazione fissata". La 0.50.0 e' unita in `main` (pull request #37-#50). Questa versione e' **sperimentale e spenta di serie**: il vecchio percorso resta per tutti i casi in cui l'interruttore e' spento o l'oggetto non si puo' convertire, cosi' li puoi confrontare nel visore.
+
+**Impostazioni**
+- Nuova card **Object volume (experimental)** in Settings, dopo Brushes: un interruttore e la **dimensione della cella** (da 2 a 30 mm, passo 1 mm, di serie 6 mm). La risoluzione non dipende dal pennello: e' quella che scegli. Le due scelte restano salvate nelle preferenze.
+- Il percorso nuovo parte solo se l'interruttore e' acceso **e** Keep uniform e' acceso (come il Boolean e il Remesh del vecchio percorso). Altrimenti tutto va come nella 0.50.0.
+
+**Cosa succede**
+- **Alla prima pressione** l'oggetto (mesh chiusa, in Sculpt Mode) e' convertito in un campo di distanze a blocchi da 8 voxel, lo stesso tipo del volume del tratto: campionamento dei triangoli, distanza esatta dalla mesh (albero BVH di Blender) nei voxel vicini alla superficie, segno dalla normale, resto del campo e interno delle cavita' dal segno. Il campo resta in memoria e **viene riusato dai tratti successivi** sullo stesso oggetto (impronta: nome, cella, numero di vertici, facce e loop, somma di controllo delle posizioni e della matrice); se la mesh o la matrice cambiano per altre vie (annulla, Deform, un altro strumento) alla pressione successiva si riconverte.
+- **Durante il tratto** la vista e' quella della 0.50.0 (l'aggiunta come materia piena, la sottrazione con i vertici spostati sulla superficie del taglio). Sotto, il campo dell'oggetto riceve il tratto: unione (minimo dei due campi) per l'aggiunta, differenza (massimo con il campo negato, tagliato a 3 voxel) per la sottrazione.
+- **Al rilascio** la mesh dell'oggetto e' **riscritta dalla superficie del campo** (surface nets, triangoli, ombreggiatura liscia, matrice dell'oggetto rispettata). **Niente Boolean e niente Remesh a voxel.** Un solo passo di annulla, come prima.
+- Se il volume del tratto si riempie a meta' (limite di blocchi) si riscrive la mesh e il tratto continua con un nuovo volume dal campo in memoria.
+
+**Superficie pulita: riparazione delle scacchiere**
+- Il reticolo del campo, dopo un'unione o una differenza, poteva avere facce con i segni a scacchiera: la superficie aveva spigoli condivisi da 4 facce (3-7 per tratto, 126 su 24 tratti a caso). `clay_repair` ora, per ogni faccia a scacchiera, porta a +-0,01 il vertice con il valore piu' piccolo; il cambio vale per **tutti** i blocchi che contengono quel punto (i blocchi si sovrappongono di 1 voxel). Dopo 3 giri passa a una fase che puo' solo togliere materia, cosi' finisce sempre. Risultato: 0 spigoli non manifold su 24 tratti a caso. Non controllato: i vertici non manifold (punti dove la superficie si pizzica).
+
+**Quando non si usa (ripiego con nota "Object volume off: ...")**
+- Mesh non chiusa, shape key, mesh condivisa, multires, dyntopo, troppe facce (stessi rifiuti del taglio a vertici).
+- Mesh con **mappe UV, attributi colore, maschere o face set**: il Remesh a voxel di Blender 5.2.5 li conserva, la nostra scrittura no, quindi l'oggetto e' rifiutato invece di perderli. **Le primitive di Blender hanno una mappa UV**: per provare, toglila da Object Data > UV Maps.
+- Simmetria (specchio) accesa, scala negativa, pennello piu' grande di 24 celle di raggio, oggetto troppo grande o mesh troppo rada per la cella (limiti: 6 milioni di campioni, 300.000 punti, 4.000 blocchi).
+- Il ripiego e' il percorso della 0.50.0, con la nota nel pannello che dice il motivo.
+
+**Misure [headless]** (Blender 5.2.5, nessuna GPU vera, sfera da 1 m, ogni cifra su piu' tratti)
+- Cella 2 cm, 12.000 vertici: rilascio **18-27 ms** (vecchio percorso: 156-460 ms); prima pressione 0,36 s (conversione).
+- Cella 1 cm, 49.000 vertici: rilascio **66-81 ms** (vecchio: 339-935 ms); prima pressione 1,5 s.
+- Secondo tratto sullo stesso oggetto: pressione in 10-58 ms (campo gia' in memoria).
+- Tempo per frame durante il tratto: in media circa 4 ms, uguale nei due percorsi.
+- Precisione della conversione: errore massimo vicino alla superficie 0,03 voxel su una sfera; interni, cavita' e isole corretti.
+- In tutte le misure: 0 errori e 0 spigoli aperti.
+
+**Non fatto**: bordo morbido (unione e differenza con minimo e massimo lasciano pieghe), simmetria in tempo reale, UV, colori e maschere (rifiutati, non conservati), Pressure, Hardness.
+
+**Non provato nel visore**: **tutto questo**, in particolare la riscrittura della mesh in una vera Sculpt Mode (come la struttura di scultura la prende), il blocco alla prima pressione (0,4-1,5 s misurati senza visore), l'annulla dopo un tratto, i rifiuti con la nota, la qualita' della superficie (pieghe), e la scheda in Settings. Provato senza visore: nucleo (1027 test, +15), Blender 5.2.5 (682 test, +64: conversione contro sfera, cubo, toro e guscio vuoto, sovrapposizione dei blocchi, limiti, unione e differenza, riparazione, cache e riconversione, scrittura della mesh, sessioni intere con aggiunta, sottrazione, rotolamento e ripiego) e 71 rotture volute dei test, tutte prese (piu' una modifica che da' lo stesso risultato, scartata).
+
 ## 0.50.0
 Richiesta del 2026-12-12 (01:59), dopo aver provato la 0.49.0 nel visore: "ok, si, funziona molto bene, cose da sistemare sono il subtract e il fatto che il cubo non segue la rotazione del controller". L'aggiunta a volume e' quindi **provata dall'utente nel visore** ("funziona molto bene"); restano questi due punti.
 
