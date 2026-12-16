@@ -46,6 +46,7 @@ class ToolState:
         self.shape = SHAPE_KINDS[0]
         self.sign = SHAPE_SIGNS[0]
         self.uniform = True
+        self.clay_single = False
         self.clay_new = False
         self.place = None
         self.place_sign = SHAPE_SIGNS[0]

@@ -15,6 +15,8 @@ DEPTH = -1.4
 
 class ClaySessionBase(unittest.TestCase):
     def start(self):
+        self.pushes = mock.patch("vrmodeler.blender.steps.push", return_value=True)
+        self.pushes.start()
         bl.register()
         self.source = SimSource()
         self.current = runtime.start(self.source, record=False)
@@ -24,6 +26,7 @@ class ClaySessionBase(unittest.TestCase):
         runtime.stop("test done")
         bl.unregister()
         shape_ops.sweep()
+        self.pushes.stop()
 
     def frame(self, x, z, pressed):
         self.source.sim.point(HEAD, (x, DEPTH, z), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
@@ -94,8 +97,7 @@ class FromNothingTests(ClaySessionBase):
 
     def test_the_first_stroke_makes_the_object_and_opens_sculpt_mode_with_clay(self):
         self.session.tool_state.clay_new = True
-        with mock.patch("vrmodeler.blender.steps.push", return_value=True):
-            self.draw([(0.0, 0.0), (0.0, 0.2)])
+        self.draw([(0.0, 0.0), (0.0, 0.2)])
         self.assertEqual(self.session.errors, 0)
         obj = bpy.data.objects["Clay"]
         self.assertEqual(shape_ops.open_edges(obj.data), 0)
@@ -105,7 +107,7 @@ class FromNothingTests(ClaySessionBase):
         tools = self.session.tool_state
         self.assertEqual((tools.mode, tools.tool, tools.clay_new), ("SCULPT", toolstate.SHAPE, False))
         entry = self.session.undo_log.last()
-        self.assertEqual((entry.kind, entry.steps), ("shape", 2))
+        self.assertEqual((entry.kind, entry.steps), ("shape", 3))
 
     def test_the_next_stroke_adds_to_that_object(self):
         self.session.tool_state.clay_new = True

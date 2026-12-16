@@ -53,13 +53,13 @@ def operator(group, name):
     return getattr(getattr(bpy.ops, group, None), name, None)
 
 
-def run(op, **kwargs):
+def run(op, undo=True, **kwargs):
     from .brush_settings import override
     with override():
         if op is None or not op.poll():
             return False
         try:
-            result = op("EXEC_DEFAULT", not bpy.app.background, **kwargs)
+            result = op("EXEC_DEFAULT", undo and not bpy.app.background, **kwargs)
         except (RuntimeError, TypeError):
             return False
     return "FINISHED" in result
