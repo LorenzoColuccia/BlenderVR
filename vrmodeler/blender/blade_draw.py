@@ -19,9 +19,11 @@ def batches(view):
         triangles = knife_lines.beam_triangles(item)
         if triangles and knife_lines.ALPHA[item["state"]] > 0.0:
             out.append(colored(triangles, knife_lines.BEAM_RGB, knife_lines.ALPHA[item["state"]]))
-    for item in (*view.get("spheres", ()), *view.get("balls", ())):
+    for item in view.get("spheres", ()):
         out.append(colored(deform_lines.triangles(item), deform_lines.BALL_RGB[item["state"]],
                            deform_lines.ALPHA[item["state"]]))
+    for item in view.get("balls", ()):
+        out.append(colored(deform_lines.triangles(item), item["rgb"], deform_lines.SOFT_ALPHA))
     out += [found for found in map(place_ghost.batch, view.get("places", ())) if found[0]]
     for item in view.get("mirror_planes", ()):
         out += [colored(triangles, rgb, alpha) for rgb, alpha, triangles in mirror_planes.planes(item)]

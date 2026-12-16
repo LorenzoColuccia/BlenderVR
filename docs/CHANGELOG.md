@@ -1,5 +1,15 @@
 # Novita'
 
+## 0.46.0
+Richiesta del 2026-12-05 (20:57), dopo aver provato la 0.45.0: "forrei pero' che abbia un aspetto che non distrai, rendi le sfere piu' trasparenti e non ci devono essere nessuna linea intorno, magari rendi la sfera rossa o verde in base al fatto che aggiunge o toglie materiale ma non deve cambiare colore quando premo il grilletto".
+
+- **Sfera del pennello piu' trasparente**: opacita' 0,06 per faccia (prima 0,16 quando pronta e 0,28 nel tratto).
+- **Niente linee intorno**: tolti i tre cerchi; resta solo la palla.
+- **Colore dato dal pennello**: **verde** se il pennello aggiunge, **rossa** se toglie, quasi bianca per i pennelli senza segno (Smooth, Grab, Snake Hook...); tenendo premuto Invert i due colori si scambiano (come l'anello sull'oggetto). **Non cambia piu' colore** con il grilletto, e nemmeno quando la sfera tocca o non tocca l'oggetto.
+- **Cosa resta**: la linea di intersezione sull'oggetto (l'avevi chiesta; e' il bordo del cerchio dove la sfera lo taglia, con l'alone della forza). Quella linea continua a scurirsi un po' quando premi il grilletto (e' dalla 0.33.0): se vuoi che resti uguale anche lei, dimmelo.
+- **Deform non e' cambiato**: li' i cerchi servono, perche' mostrano come ruota la mano, e il colore dice se dentro c'e' geometria. Se vuoi la stessa sfera discreta anche li' (con una piccola croce al centro per la rotazione), dimmelo.
+- Non provato nel visore: quanto si vede (opacita' 0,06 e' una scelta mia: se e' ancora troppo o troppo poco, dimmi quale). Provato senza visore: nucleo (916 test, +2: colore per segno, mai per stato, scambio con Invert, nessuna linea intorno alla palla), Blender 5.2.5 (515 test: opacita' e colore del disegno) e il disegno fuori campo (`tools/render_ring.py`, `ring_float_ball.png`).
+
 ## 0.45.0
 Richiesta del 2026-12-05 (20:27): "ogni singolo pennello sia come il deform, una sfera ad una certa distanza dal controller, l'intersezione tra sfera e oggetto ti dice quanto e' grande l'effetto, ci sara' sempre una linea a evidenziare l'intersezione, distanza si imposta nel pannello impostazioni".
 

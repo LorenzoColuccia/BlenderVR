@@ -13,6 +13,7 @@ from mathutils import Matrix, Vector
 from render_panel import write_png
 
 from vrmodeler.blender import blade_draw, surface
+from vrmodeler.core import ring_spec
 
 WIDTH = 900
 HEIGHT = 700
@@ -100,7 +101,7 @@ def blade(state):
 
 def ball_of(brush):
     return [{"side": "right", "center": brush["center"], "radius": brush["radius"],
-             "state": brush["state"]}] if brush else []
+             "rgb": ring_spec.PALETTES[ring_spec.kind(brush)]["ready"]}] if brush else []
 
 
 def pixels(obj, brush, cut=None, mirror=None, raised=0.0, ball=False):

@@ -1,3 +1,6 @@
+from . import ring_spec
+
+
 def item(tool, side, center):
     found = {"side": side, "center": center, "normal": tool.normals[side],
              "radius": tool.world_radius(), "state": tool.state(side),
@@ -11,11 +14,11 @@ def build(tool):
     if not tool.centers:
         return {"brushes": [], "balls": [], "sculpt": None}
     look = tool.scene.brush_look()
-    radius = tool.world_radius()
+    found = [dict(item(tool, side, center), **look) for side, center in tool.centers.items()]
     return {
-        "brushes": [dict(item(tool, side, center), **look) for side, center in tool.centers.items()],
-        "balls": [{"side": side, "center": center, "radius": radius, "state": tool.state(side)}
-                  for side, center in tool.centers.items()],
+        "brushes": found,
+        "balls": [{"side": brush["side"], "center": brush["center"], "radius": brush["radius"],
+                   "rgb": ring_spec.PALETTES[ring_spec.kind(brush)]["ready"]} for brush in found],
         "sculpt": {"radius_cm": tool.radius * 100.0, "strokes": tool.stroke_count,
                    "dabs": tool.total_dabs, "failed": tool.total_failed},
     }
