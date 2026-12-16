@@ -13,7 +13,7 @@ from mathutils import Vector
 from render_panel import write_png
 from render_ring import EYE, HEIGHT, WIDTH, look_at, make_sphere, perspective
 
-from vrmodeler.blender import blade_draw, clay_volume, shape_ops, surface
+from vrmodeler.blender import blade_draw, clay_carve, clay_volume, shape_ops, surface
 from vrmodeler.core import mathx, shapes
 from vrmodeler.core.inputs import Frame, Hand
 
@@ -21,6 +21,7 @@ RIGHT = (1.0, 0.0, 0.0)
 UP = (0.0, 1.0, 0.0)
 RADIUS = 0.06
 LIGHT = np.array([-0.4, -0.7, 0.6])
+CUT = [(0.2 * math.sin(a), -0.285 * math.cos(a), 0.05 * math.sin(2.0 * a)) for a in np.linspace(-0.9, 0.9, 30)]
 ARC = [(0.34 * math.sin(a), -0.2, 0.34 * math.cos(a)) for a in np.linspace(-0.9, 0.9, 30)]
 
 
@@ -88,6 +89,13 @@ def grown(kind, points, radius=RADIUS):
     return volume
 
 
+def carved(obj, kind, points, radius=RADIUS, spin=0.0):
+    cutter = clay_carve.CarvedVolume(kind, radius, RIGHT, UP, obj)
+    for i, point in enumerate(points):
+        cutter.grow(point, (math.cos(spin * i), 0.0, -math.sin(spin * i)), UP)
+    return cutter
+
+
 def apply(kind, sign, points):
     done = shape_ops.apply(shapes.build(kind, points, RIGHT, UP, RADIUS), sign)
     print(kind, sign, len(points), done)
@@ -111,6 +119,12 @@ def main():
     box = grown("cube", ARC[:18], 0.045)
     print(render(obj, "volume_cube", folder, [item("cube", "add", ARC[17], (), "active")],
                  extra={"volumes": [box]}))
+    cutter = carved(obj, "sphere", CUT)
+    print(render(obj, "carve_ball", folder, [item("sphere", "subtract", CUT[-1])]))
+    cutter.release()
+    cutter = carved(obj, "cube", CUT[:20], 0.045, 0.12)
+    print(render(obj, "carve_cube", folder, [item("cube", "subtract", CUT[19])]))
+    cutter.release()
     print(render(None, "controllers_idle", folder, frame=hands(), eye=CLOSE))
     print(render(None, "controllers_pressed", folder, eye=CLOSE,
                  frame=hands({"a": 1.0, "stick": (0.9, 0.3)}, {"b": 1.0, "stick_click": 1.0})))
@@ -119,6 +133,7 @@ def main():
     apply("cube", "add", [(0.2, -0.28, -0.12)])
     print(render(obj, "result_add", folder))
     apply("cube", "subtract", [(-0.1, -0.29, 0.14)])
+    print(render(obj, "result_cut", folder))
     apply("sphere", "subtract", [(0.3 * math.sin(a), -0.27, 0.3 * math.cos(a) - 0.2)
                                  for a in np.linspace(-0.7, 0.7, 24)])
     print(render(obj, "result_subtract", folder))

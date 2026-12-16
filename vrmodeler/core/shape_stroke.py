@@ -9,12 +9,16 @@ FLOW_PULSE = 0.12
 class StrokeMixin:
     def grow(self, stroke, tip, now):
         volume, flow = stroke["volume"], stroke["flow"]
-        volume.grow(tip)
+        ghost = self.ghost[stroke["side"]]
+        stroke["right"], stroke["up"] = ghost["right"], ghost["up"]
+        volume.grow(tip, stroke["right"], stroke["up"])
         if volume.full():
             self.land(stroke)
             stroke["volume"] = volume = self.scene.clay_volume(
-                stroke["kind"], stroke["radius"], stroke["right"], stroke["up"])
-            volume.grow(tip)
+                stroke["kind"], stroke["radius"], stroke["right"], stroke["up"], stroke["sign"])
+            if volume is None:
+                return
+            volume.grow(tip, stroke["right"], stroke["up"])
         volume.pump(tip)
         if mathx.distance(tip, stroke["points"][-1]) >= stroke["spacing"]:
             stroke["points"] = [tip]
@@ -25,7 +29,10 @@ class StrokeMixin:
 
     def land(self, stroke):
         volume, stroke["volume"] = stroke["volume"], None
-        if volume is None or volume.empty():
+        if volume is None:
+            return
+        volume.release()
+        if volume.empty():
             return
         volume.settle()
         done, text = self.stamp(volume.shape(), stroke)

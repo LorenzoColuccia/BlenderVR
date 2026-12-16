@@ -1,5 +1,24 @@
 # Novita'
 
+## 0.50.0
+Richiesta del 2026-12-12 (01:59), dopo aver provato la 0.49.0 nel visore: "ok, si, funziona molto bene, cose da sistemare sono il subtract e il fatto che il cubo non segue la rotazione del controller". L'aggiunta a volume e' quindi **provata dall'utente nel visore** ("funziona molto bene"); restano questi due punti.
+
+**Cubo che segue il controller**
+- Prima il cubo teneva l'orientamento che la mano aveva alla pressione. Ora a ogni frame il volume riceve la posa della mano (destra e su del controller, quelle che disegnano anche l'anteprima) e il cubo si orienta cosi' durante tutto il tratto.
+- Fra una posa e la successiva le impronte sono interpolate: la posizione in linea retta, l'orientamento mescolando i due assi e rendendoli di nuovo ortogonali. Il numero di impronte tiene conto di quanto si e' mosso **e di quanto ha ruotato** (un angolo che sposta lo spigolo di piu' di un voxel ne vuole un'altra), fino a 64 a frame: una rotazione sul posto di 90 gradi in un frame riempie il cerchio, non salta da un cubo all'altro. Una rotazione minima (sotto mezzo voxel di spigolo) non conta, come un movimento minimo.
+- La palla non cambia (la rotazione non la riguarda). L'anteprima in mano del cubo (e quella del tratto a pezzi) mostra la posa attuale.
+- Dopo un rotolamento il nuovo volume parte con la posa che la mano ha in quel momento.
+
+**Subtract e Invert a ogni frame**
+- Come per l'aggiunta, mentre tieni premuto si apre un volume di taglio (stesso `ClayVolume`: palla capsula, cubo con la posa del controller). In piu' il campo e' tenuto anche **dentro** fino a 9 voxel (prima 3): serve a sapere quanto un punto e' sotto la superficie.
+- **Cosa vedi**: i vertici dell'oggetto che finiscono dentro il volume di taglio vengono spostati sulla sua superficie, lungo il gradiente (due passaggi), a ogni frame. Il buco compare e si allarga sotto la mano con la **mesh dell'oggetto**, senza anteprima traslucida (resta la palla o il cubo rosso in mano). Si ricalcola sempre dalla posizione originale e solo per i vertici nella zona toccata in quel frame (indice ordinato su un asse), piu' quelli gia' spostati che il nuovo pezzo raggiunge. Costo: 2,7-3,2 ms a frame su mesh da 10.000 e 41.000 vertici, 6 ms su 164.000.
+- **Al rilascio** (o a mano persa, o a strumento cambiato) i vertici tornano **esattamente** dove erano (copia delle posizioni salvate alla pressione) e poi si applica **un solo Boolean** con il volume di taglio sulla mesh originale: il risultato finale e' esatto, la vista durante il tratto e' un'approssimazione. Un solo passo di annulla (come per l'aggiunta).
+- **Ripiego**: se l'oggetto non si puo' scavare cosi' (mesh non chiusa, shape key, mesh condivisa, troppe facce, piatto, nessun oggetto in Sculpt Mode) il subtract va come nella 0.49.0, a pezzi con il Boolean e l'anteprima traslucida; stessa cosa per Single. Se dopo un rotolamento l'oggetto non si puo' piu' scavare il tratto prosegue a pezzi.
+- **Mesh del volume**: il volume di taglio rifa la sua superficie solo ogni 4 frame (serve solo per il Boolean finale e per il limite di 60.000 triangoli): costa in media meno di 1 ms a frame.
+- Limiti: la **qualita' della vista dipende dalla densita' della mesh** (i vertici sono la risoluzione del buco: con spigoli di 2-4 cm il bordo e' a denti, con Keep uniform e raggi piccoli e' piu' liscio); lo **specchio** compare solo al rilascio (come per l'aggiunta); una mesh con maschere o parti nascoste viene scavata lo stesso (come fa il Boolean); alla pressione serve leggere e ordinare tutti i vertici (circa 5 ms su 41.000, 120 ms su 164.000); al rilascio il Boolean costa come prima (150 ms su 20.000 facce, 350 ms su 80.000, 1,2 s su 330.000).
+- Non fatto: simmetria in tempo reale nella vista, bordo liscio (smussatura locale dopo lo scavo), Pressure, Hardness.
+- Non provato nel visore: **tutto questo**: come si vede il buco con la tua mesh, la fluidita' su mesh dense, il salto fra la vista e il risultato esatto al rilascio, il cubo con la rotazione del polso, il blocco alla pressione su mesh grandi. Provato senza visore: nucleo (1012 test, +13), Blender 5.2.5 (618 test, +37: campionamento del campo, scavo sulla superficie e vertici lontani fermi, scavo a pezzi uguale a una passata sola, ripristino esatto, oggetto spostato/ruotato/scalato, Boolean sulla mesh originale, un solo passo di annulla, ripiego, rotazione del cubo con forma chiusa e volume giusto, rotazione grande in un frame) e 30 rotture volute dei test, tutte prese.
+
 ## 0.49.0
 Richiesta del 2026-12-12 (01:23), dopo la 0.48.0: "ancora non mi convince, credo che anche il metodo che usa substance sia diverso". Aveva ragione: la 0.48.0 imitava il comportamento (aggiunge mentre tieni premuto) ma con un metodo diverso (unioni Boolean su una mesh, a pezzi ogni 0,1 s o piu').
 

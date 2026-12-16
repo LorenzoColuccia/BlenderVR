@@ -1,16 +1,22 @@
 class FakeVolume:
-    def __init__(self, kind, radius, right, up):
-        self.kind, self.radius, self.right, self.up = kind, radius, right, up
+    def __init__(self, kind, radius, right, up, sign="add"):
+        self.kind, self.radius, self.right, self.up, self.sign = kind, radius, right, up, sign
         self.points, self.pumped, self.settled = [], [], 0
+        self.frames, self.released = [], 0
+        self.drawn = sign == "add"
         self.version = 0
         self.limit = None
 
     def full(self):
         return self.limit is not None and len(self.points) >= self.limit
 
-    def grow(self, point):
+    def grow(self, point, right=None, up=None):
         self.points.append(point)
+        self.frames.append((right, up))
         self.version += 1
+
+    def release(self):
+        self.released += 1
 
     def pump(self, near=None):
         self.pumped.append(near)
@@ -39,9 +45,12 @@ class FakeClayMixin:
         self.stamps = 0
         self.commits = 0
         self.volumes = []
+        self.carving = False
 
-    def clay_volume(self, kind, radius, right, up):
-        self.volumes.append(FakeVolume(kind, radius, right, up))
+    def clay_volume(self, kind, radius, right, up, sign="add"):
+        if sign != "add" and not self.carving:
+            return None
+        self.volumes.append(FakeVolume(kind, radius, right, up, sign))
         return self.volumes[-1]
 
     def shape_apply(self, shape, sign):

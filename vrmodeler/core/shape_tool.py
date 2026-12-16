@@ -85,8 +85,8 @@ class ShapeTool(StrokeMixin):
             rope = stabilizer.Rope(ghost["tip"])
         sign = self.sign()
         volume = None
-        if sign == SHAPE_SIGNS[0] and not self.tools.clay_single:
-            volume = self.scene.clay_volume(self.tools.shape, radius, ghost["right"], ghost["up"])
+        if not self.tools.clay_single:
+            volume = self.scene.clay_volume(self.tools.shape, radius, ghost["right"], ghost["up"], sign)
         self.stroke = stroke = {"side": side, "kind": self.tools.shape, "sign": sign,
                                 "radius": radius, "right": ghost["right"], "up": ghost["up"],
                                 "spacing": max(SPACING * radius, MIN_SPACING * self.sculpt.scale),
@@ -96,7 +96,7 @@ class ShapeTool(StrokeMixin):
         if volume is None:
             self.deposit(stroke, now)
         else:
-            volume.grow(ghost["tip"])
+            volume.grow(ghost["tip"], ghost["right"], ghost["up"])
 
     def follow(self, now):
         stroke = self.stroke
@@ -169,7 +169,7 @@ class ShapeTool(StrokeMixin):
                             state="active")
                 if stroke["volume"] is None:
                     item["points"] = stroke["points"] + [ghost["tip"]]
-                else:
+                elif stroke["volume"].drawn:
                     volumes.append(stroke["volume"])
             out.append(item)
         return {"shapes": out, "volumes": volumes}

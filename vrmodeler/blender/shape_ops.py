@@ -103,10 +103,8 @@ def shared(mesh):
     return mesh.users - (1 if mesh.use_fake_user else 0) > 1
 
 
-def problem(obj, parts, sign):
+def blocked(obj):
     mesh = obj.data
-    if sign not in OPERATIONS or not len(parts[0]["faces"]):
-        return "Clay failed"
     flat = mask_ops.not_flat(obj)
     if flat is not None:
         return flat
@@ -116,6 +114,20 @@ def problem(obj, parts, sign):
         return "Mesh is shared with another object"
     if len(mesh.polygons) > MAX_FACES:
         return "Too many faces for Clay"
+    return None
+
+
+def carvable(obj):
+    return blocked(obj) is None and not open_edges(obj.data)
+
+
+def problem(obj, parts, sign):
+    mesh = obj.data
+    if sign not in OPERATIONS or not len(parts[0]["faces"]):
+        return "Clay failed"
+    text = blocked(obj)
+    if text is not None:
+        return text
     if sign == "subtract" and not any(overlaps(obj, part["vertices"]) for part in parts):
         return "Nothing to subtract here"
     if open_edges(mesh):
