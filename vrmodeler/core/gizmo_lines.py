@@ -48,11 +48,11 @@ def around(pivot, coords):
     return [mathx.add(pivot, point) for point in coords]
 
 
-def handle_lines(handle, pivot, size):
+def handle_lines(handle, pivot, size, axes):
     kind, index = handle
     if kind == "uniform":
         return cube(pivot, CENTER * size)
-    axis = AXES[index]
+    axis = axes[index]
     if kind == "move":
         return around(pivot, arrow(axis, size))
     if kind == "scale":
@@ -65,14 +65,14 @@ def handle_lines(handle, pivot, size):
 
 def segments(item):
     colors = item.get("colors") or AXIS_RGB
-    pivot, size = item["pivot"], item["size"]
+    pivot, size, axes = item["pivot"], item["size"], item.get("axes") or AXES
     hover, drag = item.get("hover"), item.get("drag")
     out = []
     for handle in item["handles"]:
         if drag is not None and handle != drag:
             continue
         rgb = NEUTRAL if handle[1] is None else colors[handle[1]]
-        out.append((tint(rgb, handle, hover, drag), handle_lines(handle, pivot, size), False))
+        out.append((tint(rgb, handle, hover, drag), handle_lines(handle, pivot, size, axes), False))
     if drag is not None and item.get("hand") is not None and drag[0] != "move":
         out.append((ROPE, [pivot, item["hand"]], False))
     return out

@@ -19,7 +19,7 @@ Extension per Blender che porta la modellazione in VR. Versione 0.1.0: solo le f
 | Grilletto su un oggetto | Lo selezioni; tenendo premuto lo trascini a distanza |
 | Stick su/giu' mentre trascini | Allontani o avvicini l'oggetto (stick della mano che trascina) |
 | Grilletto nel vuoto | Deselezioni tutto |
-| Click dello stick destro | Mostra o nasconde il gizmo di trasformazione sull'oggetto selezionato (Object Mode); lo comandi puntandolo col controller |
+| Click dello stick destro | Gizmo di trasformazione sull'oggetto selezionato (Object Mode): locale, globale, spento; lo comandi puntandolo col controller |
 | Click dello stick sinistro | Torni alla vista di partenza (davanti all'origine del mondo, rivolto verso il centro, scala 1:1) |
 | A / B destro | Annulla / ripeti (se tieni un oggetto, la presa si interrompe; in scultura un tratto intero) |
 | B sinistro, o palmo sinistro girato verso di te | Apre il menu sul polso (vedi sotto) |
@@ -183,6 +183,9 @@ Add Mesh ha un pulsante **Add at world origin** (la forma scelta in 0, 0, 0). La
 
 ### Gizmo di trasformazione comandato puntando il controller (0.42.0)
 Il gizmo di trasformazione si comanda **puntando il controller** alle sue parti (frecce, anelli, cubetti) da qualsiasi distanza; finche' e' acceso ha la priorita' sugli altri comandi del puntatore (con il raggio sul pannello vince il pannello). Non provato nel visore.
+
+### Gizmo locale che segue l'oggetto (0.43.0)
+Il gizmo di trasformazione usa gli **assi dell'oggetto** (Local) e **segue l'oggetto** mentre lo sposti, lo ruoti o lo scali. Il click dello stick destro gira fra **locale, globale e spento**; nella scheda Transform c'e' la riga Gizmo con Local e Global. Non provato nel visore.
 
 ### Booleane (Bool +, Bool -, Intersect)
 Nella pagina Object, card Boolean: seleziona un oggetto e premi Bool + per unirlo a un altro, Bool - per scavarvi l'altro, Intersect per tenere solo la parte in comune. L'altro oggetto e' un secondo oggetto selezionato oppure il piu' vicino (che si tocca o sta entro 10 cm); dopo l'operazione sparisce. L'oggetto selezionato tiene nome, collection e modificatori. Bool - e Intersect vogliono che si tocchino. Richiede mesh chiuse, senza shape key e non condivise. In Settings si possono assegnare Bool + e Bool - a un tasto dei controller. Un solo passo di annulla.

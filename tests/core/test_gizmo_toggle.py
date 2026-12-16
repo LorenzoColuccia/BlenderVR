@@ -3,7 +3,7 @@ import unittest
 import fakes
 from test_interface import UiSession
 
-from vrmodeler.core import gizmo_tool, mathx, shortcuts
+from vrmodeler.core import gizmo_state, mathx, shortcuts
 from vrmodeler.core.inputs import Hand
 
 
@@ -36,18 +36,17 @@ class ToggleTests(UiSession):
         self.session.step(fakes.frame(self.t, right=hand))
         self.step(Hand(active=True))
 
-    def test_the_right_stick_click_turns_the_gizmo_on_and_off(self):
+    def test_the_right_stick_click_goes_round_local_global_off(self):
         tools = self.session.tool_state
-        self.click_stick()
-        self.assertTrue(tools.gizmo)
-        self.click_stick()
-        self.assertFalse(tools.gizmo)
+        for expected in ("local", "global", False, "local"):
+            self.click_stick()
+            self.assertEqual(tools.gizmo, expected)
 
     def test_turning_it_on_lets_go_of_a_transform_mode_and_a_shape(self):
         tools = self.session.tool_state
         tools.xform, tools.place = "move", "cube"
         self.click_stick()
-        self.assertEqual((tools.gizmo, tools.xform, tools.place), (True, None, None))
+        self.assertEqual((tools.gizmo, tools.xform, tools.place), ("local", None, None))
 
     def test_without_a_selection_it_says_to_select_one(self):
         self.scene.selection = []
@@ -58,19 +57,25 @@ class ToggleTests(UiSession):
         self.scene.sculpt_object = "Blob"
         self.click_stick()
         self.assertFalse(self.session.tool_state.gizmo)
-        self.assertFalse(gizmo_tool.toggle(self.scene, self.session.tool_state))
+        self.assertFalse(gizmo_state.toggle(self.scene, self.session.tool_state))
 
     def test_leaving_object_mode_switches_it_off(self):
         self.click_stick()
         self.session.tool_state.sync("SCULPT")
         self.assertFalse(self.session.tool_state.gizmo)
 
-    def test_the_transform_card_has_a_toggle_that_mirrors_the_state(self):
+    def test_the_transform_card_has_a_local_and_a_global_toggle_that_mirror_the_state(self):
         self.step()
-        self.assertFalse(self.items()["gizmo"].on)
-        self.click("gizmo")
-        self.assertTrue(self.session.tool_state.gizmo)
-        self.assertTrue(self.items()["gizmo"].on)
+        self.assertFalse(self.items()["gizmo:local"].on or self.items()["gizmo:global"].on)
+        self.click("gizmo:local")
+        self.assertEqual(self.session.tool_state.gizmo, "local")
+        self.assertTrue(self.items()["gizmo:local"].on)
+        self.click("gizmo:global")
+        self.assertEqual(self.session.tool_state.gizmo, "global")
+        self.assertFalse(self.items()["gizmo:local"].on)
+        self.click("gizmo:global")
+        self.assertFalse(self.session.tool_state.gizmo)
+        self.click("gizmo:local")
         self.click("xf:move")
         self.assertFalse(self.session.tool_state.gizmo)
         self.assertEqual(self.session.tool_state.xform, "move")

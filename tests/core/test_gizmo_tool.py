@@ -12,7 +12,7 @@ class GizmoToolTests(GizmoCase):
         self.session.tool_state.gizmo = False
         self.point(near((1.0, 1.0, 1.0)))
         self.assertIsNone(self.gizmo())
-        self.session.tool_state.gizmo = True
+        self.session.tool_state.gizmo = "local"
         self.scene.selection = []
         self.point(near((1.0, 1.0, 1.0)))
         self.assertIsNone(self.gizmo())

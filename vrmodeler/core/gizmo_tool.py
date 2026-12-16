@@ -1,38 +1,12 @@
-from dataclasses import dataclass
-
 from . import gizmo_math, mathx, xform_math
 from .commands import parents_first
+from .gizmo_state import Grip
 from .holds import Hold, commit
 from .inputs import POINTERS
 
 POINTER = POINTERS[0]
 CLOSE = 1e-5
 UP = (0.0, 1.0, 0.0)
-
-
-@dataclass
-class Grip:
-    handle: tuple
-    axis: tuple
-    items: list
-    pivot: tuple
-    plane: tuple
-    up: tuple
-    anchor: object = None
-    last: object = None
-    target: object = None
-    angle: float = 0.0
-
-
-def toggle(scene, tools):
-    if scene.current_mode() != "OBJECT":
-        return False
-    tools.gizmo = not tools.gizmo
-    tools.xform_note = None
-    if tools.gizmo:
-        tools.xform = tools.place = None
-        tools.xform_note = None if scene.selected() else "Select an object first"
-    return True
 
 
 class GizmoTool:
@@ -46,6 +20,7 @@ class GizmoTool:
         self.drag = None
         self.hover = None
         self.pivot = None
+        self.axes = gizmo_math.AXES
         self.ray = None
         self.size = gizmo_math.LENGTH
         self.done = 0
@@ -57,6 +32,15 @@ class GizmoTool:
     def owns_pointer(self):
         return self.hover is not None or self.drag is not None
 
+    def place(self):
+        names = self.scene.selected()
+        self.pivot = xform_math.center([self.scene.get_pose(n)[0] for n in names])
+        self.axes = gizmo_math.AXES
+        if self.tools.gizmo == "local" and names:
+            active = self.scene.active_name()
+            name = active if active in names else names[0]
+            self.axes = gizmo_math.frame(self.scene.get_pose(name)[1])
+
     def update(self, frame, events):
         if not self.active():
             self.cancel()
@@ -65,7 +49,7 @@ class GizmoTool:
         self.ray = (hand.aim[0], mathx.pose_forward(hand.aim)) if hand.active else None
         self.size = gizmo_math.LENGTH * frame.scale()
         if self.drag is None:
-            self.pivot = xform_math.center([self.scene.get_pose(n)[0] for n in self.scene.selected()])
+            self.place()
             self.look()
         rest = []
         for event in events:
@@ -78,14 +62,16 @@ class GizmoTool:
                 self.finish()
             else:
                 rest.append(event)
-        if self.drag is not None and self.ray is not None:
-            self.follow()
+        if self.drag is not None:
+            if self.ray is not None:
+                self.follow()
+            self.place()
         return rest
 
     def look(self):
         found = None
         if self.ray is not None and not self.busy():
-            found = gizmo_math.pick(*self.ray, self.pivot, self.size)
+            found = gizmo_math.pick(*self.ray, self.pivot, self.size, self.axes)
         if found is not None and found != self.hover:
             self.pulse(0.1)
         self.hover = found
@@ -94,11 +80,10 @@ class GizmoTool:
         if self.drag is not None or self.hover is None or self.ray is None:
             return False
         items = [(n, self.scene.get_pose(n), self.scene.get_scale(n)) for n in self.scene.selected()]
-        pivot = xform_math.center([pose[0] for _, pose, _ in items])
         direction = self.ray[1]
         up = gizmo_math.flat(mathx.q_rotate(hand.aim[1], UP), direction)
         up = mathx.normalize(up) if mathx.length(up) > gizmo_math.EPSILON else UP
-        self.drag = Grip(self.hover, gizmo_math.axis_of(self.hover), items, pivot, direction, up)
+        self.drag = Grip(self.hover, gizmo_math.axis_of(self.hover, self.axes), items, self.pivot, direction, up)
         self.tools.xform_note = None
         self.pulse(0.3)
         return True
@@ -185,5 +170,5 @@ class GizmoTool:
             return {"gizmos": []}
         return {"gizmos": [{"pivot": self.pivot, "size": self.size, "hover": self.hover,
                             "drag": self.drag.handle if self.drag else None,
-                            "hand": self.drag.target if self.drag else None,
+                            "hand": self.drag.target if self.drag else None, "axes": self.axes,
                             "handles": gizmo_math.HANDLES, "colors": self.scene.axis_colors()}]}

@@ -18,13 +18,18 @@ HANDLES = (tuple(("scale", i) for i in range(3)) + (("uniform", None),)
            + tuple(("move", i) for i in range(3)) + tuple(("rotate", i) for i in range(3)))
 
 
-def axis_of(handle):
-    return None if handle is None or handle[1] is None else AXES[handle[1]]
+def axis_of(handle, axes=AXES):
+    return None if handle is None or handle[1] is None else axes[handle[1]]
 
 
 def perpendicular(axis):
-    first = AXES[(AXES.index(axis) + 1) % 3]
+    other = min(AXES, key=lambda world: abs(mathx.dot(world, axis)))
+    first = mathx.normalize(mathx.cross(axis, other))
     return first, mathx.cross(axis, first)
+
+
+def frame(rotation):
+    return tuple(mathx.q_rotate(rotation, axis) for axis in AXES)
 
 
 def ray_point_distance(origin, direction, point):
@@ -60,11 +65,11 @@ def ring_points(axis, pivot, size):
             for i in range(RING_SAMPLES)]
 
 
-def distance(handle, origin, direction, pivot, size):
+def distance(handle, origin, direction, pivot, size, axes=AXES):
     kind, index = handle
     if kind == "uniform":
         return ray_point_distance(origin, direction, pivot)
-    axis = AXES[index]
+    axis = axes[index]
     if kind == "scale":
         return ray_point_distance(origin, direction, mathx.add(pivot, mathx.mul(axis, BOX_AT * size)))
     if kind == "move":
@@ -73,10 +78,10 @@ def distance(handle, origin, direction, pivot, size):
     return min(ray_point_distance(origin, direction, point) for point in ring_points(axis, pivot, size))
 
 
-def pick(origin, direction, pivot, size):
+def pick(origin, direction, pivot, size, axes=AXES):
     best, found = PICK * size, None
     for handle in HANDLES:
-        reach = distance(handle, origin, direction, pivot, size)
+        reach = distance(handle, origin, direction, pivot, size, axes)
         if reach < best:
             best, found = reach, handle
     return found

@@ -2,7 +2,7 @@ from . import (
     boolean_actions,
     color_actions,
     file_actions,
-    gizmo_tool,
+    gizmo_state,
     lens,
     mirror_planes,
     multires_actions,
@@ -107,7 +107,7 @@ def execute(session, action, hand):
     elif action == "next_tool":
         next_tool(session.tool_state)
     elif action == "gizmo":
-        session.navigation.pulse(hand, 0.3 if gizmo_tool.toggle(scene, session.tool_state) else 0.05)
+        session.navigation.pulse(hand, 0.3 if gizmo_state.toggle(scene, session.tool_state) else 0.05)
     elif action in SHAPE_ACTIONS:
         shape_action(session.tool_state, action)
     elif action in boolean_actions.SHORTCUTS:

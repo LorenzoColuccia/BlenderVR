@@ -17,6 +17,7 @@ OBJECT_OPS = (("shade_smooth", "Shade Smooth"), ("shade_flat", "Shade Flat"),
 SELECT_MODES = ("vert", "edge", "face")
 SIGNS = (("add", "Add"), ("subtract", "Subtract"))
 XFORMS = (("move", "Move"), ("rotate", "Rotate"), ("scale", "Scale"), ("origin", "Origin"))
+GIZMO_SPACES = (("local", "Local"), ("global", "Global"))
 XAXES = (("free", "Free"), ("x", "X"), ("y", "Y"), ("z", "Z"))
 XHINTS = {"move": "Hold the trigger and move the hand", "rotate": "Hold the trigger and turn the hand",
           "scale": "Hold the trigger: hand away = bigger",
@@ -70,7 +71,10 @@ def xform_card(rows, state):
     rows.card("Transform")
     rows.row([cell("xf:" + key, label, "tile", on=key == chosen, icon=("tool", key), lines=2)
               for key, label in XFORMS], TILE)
-    rows.row([cell("gizmo", "Gizmo (right stick)", "toggle", on=bool(state.get("gizmo")))])
+    rows.row([cell("gizmo-label", "Gizmo", "label", weight=1.0)]
+             + [cell("gizmo:" + key, label, "toggle", on=state.get("gizmo") == key, weight=1.5)
+                for key, label in GIZMO_SPACES])
+    rows.row([cell("ghint", "Right stick click: local, global, off", "label")])
     if chosen:
         if chosen != "origin":
             rows.row([cell("xfaxis:" + key, label, "toggle", on=state.get("xform_axis") == key)
