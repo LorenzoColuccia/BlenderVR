@@ -1,4 +1,4 @@
-from . import brush_distance, file_actions, placement, start_view
+from . import brush_distance, file_actions, placement, start_view, volume_prefs
 from .panel import ROW, cell
 from .shortcuts import ACTIONS, INPUTS, OUTLINES
 
@@ -52,6 +52,17 @@ def brush_card(rows_, distance):
                     "label")])
 
 
+def volume_card(rows_, volume):
+    rows_.card("Object volume (experimental)")
+    rows_.row([cell("ov", "Clay works on a volume of the object", "toggle", on=volume["on"])])
+    rows_.row([cell("vc-label", "Cell size", "label", weight=2.0),
+               cell("vc:-1", "-", weight=1.0),
+               cell("vc-value", volume_prefs.text(volume["cell"]), "label", weight=2.0),
+               cell("vc:1", "+", weight=1.0)])
+    rows_.row([cell("vc-hint", "Needs Keep uniform. Smaller cells keep more detail but take longer",
+                    "label")])
+
+
 def start_card(rows_, values):
     rows_.card("Start view")
     for name in start_view.NAMES:
@@ -77,6 +88,7 @@ def rows(rows_, state):
         shortcuts(rows_, settings)
         display(rows_, settings)
         brush_card(rows_, settings["distance"])
+        volume_card(rows_, settings["volume"])
         start_card(rows_, settings["start"])
         rows_.card("Panel")
         rows_.row([cell("plcopen", "Panel position", "panelhead")])

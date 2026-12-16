@@ -1,4 +1,4 @@
-from . import brush_distance
+from . import brush_distance, volume_prefs
 
 
 def prefs(menu):
@@ -57,6 +57,20 @@ def on_distance(menu, rest, item):
     saved.save()
 
 
+def on_volume(menu, rest, item):
+    saved = prefs(menu)
+    saved.volume = volume_prefs.toggled(saved.volume)
+    menu.tools.object_volume = saved.volume["on"]
+    saved.save()
+
+
+def on_cell(menu, rest, item):
+    saved = prefs(menu)
+    saved.volume = volume_prefs.nudged(saved.volume, 1 if rest == "1" else -1)
+    menu.tools.volume_cell = saved.volume["cell"]
+    saved.save()
+
+
 def on_nudge(menu, rest, item):
     name, _, direction = rest.partition(":")
     prefs(menu).nudge(name, 1 if direction == "1" else -1)
@@ -72,7 +86,7 @@ HANDLERS = {"bd": on_distance, "sv": on_start, "svgo": lambda menu, name, item: 
             "scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
             "screset": lambda menu, name, item: prefs(menu).reset(),
             "outline": on_outline, "showstatus": on_status, "showhints": on_hints, "showaxes": on_axes, "showhalo": on_halo,
-            "plc": on_nudge,
+            "plc": on_nudge, "ov": on_volume, "vc": on_cell,
             "plcreset": lambda menu, name, item: prefs(menu).reset_placement(),
             "plcopen": lambda menu, name, item: setattr(menu.tools, "placing",
                                                          not menu.tools.placing)}
@@ -83,6 +97,7 @@ def state(menu):
     return {"shortcuts": dict(shortcuts.prefs.shortcuts), "outline": shortcuts.prefs.outline,
             "status": shortcuts.prefs.status, "hints": shortcuts.prefs.hints, "axes": shortcuts.prefs.mirror_axes,
             "halo": shortcuts.prefs.mirror_halo, "distance": shortcuts.prefs.brush_distance,
+            "volume": dict(shortcuts.prefs.volume),
             "choosing": menu.tools.choosing,
             "capture": shortcuts.capture, "assigned": shortcuts.assigned,
             "placing": menu.tools.placing, "placement": dict(shortcuts.prefs.placement),

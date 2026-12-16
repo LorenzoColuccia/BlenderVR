@@ -1,4 +1,4 @@
-from . import brush_distance
+from . import brush_distance, volume_prefs
 
 BRUSH = "brush"
 SHAPE = "shape"
@@ -19,7 +19,7 @@ MODE_TABS = {"SCULPT": ("Brushes", "Mask"), "EDIT": ("Mesh",), "OBJECT": ("Objec
 
 
 class ToolState:
-    def __init__(self, distance=brush_distance.DEFAULT):
+    def __init__(self, distance=brush_distance.DEFAULT, volume=None):
         self.tool = BRUSH
         self.mode = "OBJECT"
         self.last = {}
@@ -56,6 +56,8 @@ class ToolState:
         self.xform_axis = "free"
         self.xform_note = None
         self.brush_distance = distance
+        saved = volume_prefs.clean(volume)
+        self.object_volume, self.volume_cell = saved["on"], saved["cell"]
         self.deform_strength = DEFORM_STRENGTH
         self.deform_rotate = True
         self.deform_continuous = False

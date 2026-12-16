@@ -10,10 +10,11 @@ from . import (
     placement,
     stabilizer,
     start_view,
+    volume_prefs,
 )
 from .files import SORTS
 from .quickmode import HELD, INVERT, PANEL, SMOOTH
-from .shortcut_tools import next_tool, shape_action
+from .shortcut_tools import change, next_tool, shape_action
 
 BUTTONS = ("a", "b", "stick_click")
 INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
@@ -59,6 +60,7 @@ class Preferences:
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
         self.brush_distance = brush_distance.clean(data.get("brush_distance"))
         self.lens = lens.clean(data.get("lens"))
+        self.volume = volume_prefs.clean(data.get("volume"))
         self.saver = save
 
     def to_dict(self):
@@ -66,7 +68,8 @@ class Preferences:
                 "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
                 "image_sort": self.image_sort, "placement": dict(self.placement), "start_view": dict(self.start),
                 "stabilizer": self.stabilizer, "brush_distance": self.brush_distance,
-                "lens": self.lens, "gizmo_key": True, "menu_hold": True, "clay_keys": True}
+                "lens": self.lens, "gizmo_key": True, "menu_hold": True, "clay_keys": True,
+                "volume": dict(self.volume)}
 
     def save(self):
         if self.saver is not None:
@@ -92,15 +95,6 @@ class Preferences:
     def reset_placement(self):
         self.placement = placement.clean(None)
         self.save()
-
-
-def change(session, action, label):
-    scene, log = session.scene, session.undo_log
-    mode = scene.current_mode()
-    if mode == "EDIT":
-        log.push("edit", 1 if scene.edit_op(action) else 0)
-    elif mode == "OBJECT" and scene.object_op(action) and scene.undo_push(label):
-        log.push("object", 1)
 
 
 def execute(session, action, hand):

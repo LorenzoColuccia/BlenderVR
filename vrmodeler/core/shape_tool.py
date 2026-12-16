@@ -31,6 +31,9 @@ class ShapeTool(StrokeMixin):
             return self.tools.tool == SHAPE
         return self.tools.clay_new and self.scene.current_mode() == "OBJECT"
 
+    def cell(self):
+        return self.tools.volume_cell if self.tools.object_volume and self.tools.uniform else None
+
     def sign(self):
         if self.scene.sculpt_target() is None:
             return SHAPE_SIGNS[0]
@@ -84,14 +87,17 @@ class ShapeTool(StrokeMixin):
         if self.sculpt.stabilize > 0.0:
             rope = stabilizer.Rope(ghost["tip"])
         sign = self.sign()
-        volume = None
+        volume = note = None
         if not self.tools.clay_single:
-            volume = self.scene.clay_volume(self.tools.shape, radius, ghost["right"], ghost["up"], sign)
+            volume = self.scene.clay_volume(self.tools.shape, radius, ghost["right"], ghost["up"], sign,
+                                            self.cell())
+            note = self.scene.volume_note
+            self.tools.note = note or self.tools.note
         self.stroke = stroke = {"side": side, "kind": self.tools.shape, "sign": sign,
                                 "radius": radius, "right": ghost["right"], "up": ghost["up"],
                                 "spacing": max(SPACING * radius, MIN_SPACING * self.sculpt.scale),
                                 "points": [ghost["tip"]], "flow": clay_flow.Flow(now), "total": 1,
-                                "rope": rope, "volume": volume}
+                                "rope": rope, "volume": volume, "note": note}
         self.pulse(side, 0.2)
         if volume is None:
             self.deposit(stroke, now)
@@ -133,12 +139,12 @@ class ShapeTool(StrokeMixin):
         steps, text = flow.steps, flow.failure
         if flow.applied:
             steps += self.scene.clay_commit()
-            if remesh and self.tools.uniform and self.scene.sculpt_target() is not None:
+            if remesh and self.tools.uniform and not stroke.get("solid") and self.scene.sculpt_target() is not None:
                 fixed, note = self.scene.clay_remesh()
                 steps += 1 if fixed else 0
                 text = text or note
         self.log.push("shape", steps)
-        self.tools.note = text
+        self.tools.note = text or stroke.get("note")
         done = flow.applied > 0
         self.placed += 1 if done else 0
         self.failed += 0 if done else 1

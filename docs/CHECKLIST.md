@@ -1,6 +1,6 @@
 # Checklist
 
-Aggiornata il 2026-12-16 (0.50.0 unita in `main`). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
+Aggiornata il 2026-12-17 (0.50.0 unita in `main`, 0.51.0 in prova nella pull request #51). `[x]` = fatto e provato con i test; `[ ]` = da fare o in attesa. "Nel visore" lo scrivo solo quando lo hai provato tu: l'elenco delle prove per versione e' in `docs/PROVE.md` e in `docs/STATO.md` (Non ancora provato).
 
 ## Richieste del 2026-12-05 (le sette)
 - [x] 7. Anello del pennello verde se aggiunge e rosso se toglie, con un alone al centro che segue la forza (0.33.0; dalla 0.37.0 forza 1 = cerchio pieno)
@@ -32,6 +32,12 @@ Aggiornata il 2026-12-16 (0.50.0 unita in `main`). `[x]` = fatto e provato con i
 - [ ] Tasti che fanno cose diverse per modalita' (Object/Sculpt/Edit): non fatto, deciso di non farlo ora
 ## Richiesta del 2026-12-05 (20:27)
 - [x] Ogni pennello come Deform: sfera davanti al controller, l'intersezione con l'oggetto dice la grandezza dell'effetto, linea di intersezione sempre visibile, distanza nelle Settings (0.45.0; il tocco vero di Blender non e' provato)
+
+## Richiesta del 2026-12-16 (23:49)
+- [x] "Ok, vai, la risoluzione e' una impostazione fissata": l'oggetto come volume di distanze, dietro un interruttore sperimentale nelle Settings (spento di serie, solo con Keep uniform), con la dimensione della cella fissa da 2 a 30 mm (0.51.0; non provato nel visore)
+- [x] Aggiunta e sottrazione lavorano sul campo dell'oggetto e al rilascio la mesh e' riscritta dalla sua superficie, senza Boolean e senza Remesh (misurato senza visore: 18-81 ms al posto di 156-935 ms; prima pressione 0,4-1,5 s)
+- [x] Gli oggetti che non si possono convertire (UV, colori, maschere, simmetria, scala negativa, mesh non chiusa, cella troppo fine) vanno come nella 0.50.0 con una nota che dice il motivo
+- [ ] Non fatto: bordo morbido (restano pieghe), simmetria in tempo reale, conservare UV, colori e maschere, Pressure, Hardness
 
 ## Richiesta del 2026-12-12 (01:59)
 - [x] "Funziona molto bene, cose da sistemare sono il subtract e il fatto che il cubo non segue la rotazione del controller": la 0.49.0 (aggiunta a volume) provata da te nel visore e giudicata buona

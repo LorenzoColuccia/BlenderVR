@@ -54,7 +54,7 @@ class Session:
                                          start=None if navigator is None else start_view.StartView(
                                              navigator, lambda: self.prefs.start))
         note = recorder.note if recorder is not None else None
-        self.tool_state = ToolState(self.prefs.brush_distance)
+        self.tool_state = ToolState(self.prefs.brush_distance, self.prefs.volume)
         self.sculpt = SculptTool(scene, self.undo_log, note=note, tools=self.tool_state,
                                  busy=lambda side: self.menu.covers(side),
                                  stabilize=self.prefs.stabilizer)

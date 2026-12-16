@@ -1,6 +1,7 @@
 class FakeVolume:
-    def __init__(self, kind, radius, right, up, sign="add"):
+    def __init__(self, kind, radius, right, up, sign="add", solid=False):
         self.kind, self.radius, self.right, self.up, self.sign = kind, radius, right, up, sign
+        self.solid, self.finished, self.result = solid, 0, (True, None)
         self.points, self.pumped, self.settled = [], [], 0
         self.frames, self.released = [], 0
         self.drawn = sign == "add"
@@ -27,6 +28,10 @@ class FakeVolume:
     def empty(self):
         return not self.points
 
+    def finish(self):
+        self.finished += 1
+        return self.result
+
     def shape(self):
         vertices = list(self.points)
         return {"vertices": vertices, "faces": [(0, 0, 0)] * len(vertices), "smooth": True,
@@ -46,11 +51,15 @@ class FakeClayMixin:
         self.commits = 0
         self.volumes = []
         self.carving = False
+        self.solids = False
+        self.cells = []
+        self.volume_note = None
 
-    def clay_volume(self, kind, radius, right, up, sign="add"):
+    def clay_volume(self, kind, radius, right, up, sign="add", cell=None):
+        self.cells.append(cell)
         if sign != "add" and not self.carving:
             return None
-        self.volumes.append(FakeVolume(kind, radius, right, up, sign))
+        self.volumes.append(FakeVolume(kind, radius, right, up, sign, self.solids and cell is not None))
         return self.volumes[-1]
 
     def shape_apply(self, shape, sign):

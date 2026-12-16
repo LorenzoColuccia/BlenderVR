@@ -67,6 +67,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.48.0 (in prova): il Clay aggiunge (o toglie) di continuo mentre tieni il grilletto, a pezzi uniti con il Boolean ogni 0,1 s o piu' se la mesh e' pesante; la parte non ancora applicata resta come anteprima traslucida; un solo passo di annulla per tratto; Single (un'impronta per pressione) e stabilizzatore.
 - 0.49.0 (in prova): il Clay che aggiunge cresce a ogni frame come in Substance: un campo di distanze del tratto (blocchi da 8 voxel), la superficie rifatta solo nei blocchi cambiati e disegnata solida; al rilascio un solo Boolean con la mesh e un solo passo di annulla; provato dall'utente per l'aggiunta (la cancellazione e' stata rifatta nella 0.50.0).
 - 0.50.0 (in prova): il cubo segue la rotazione del controller durante il tratto e il Subtract/Invert scava a ogni frame (i vertici dell'oggetto vanno sulla superficie del volume di taglio, al rilascio un solo Boolean esatto sulla mesh originale).
+- 0.51.0 (in prova): l'oggetto diventa un campo di distanze tenuto in memoria fra un tratto e l'altro (interruttore sperimentale nelle Settings, cella fissa da 2 a 30 mm, solo con Keep uniform): aggiunta e sottrazione lavorano sul campo e al rilascio la mesh e' riscritta dalla sua superficie, senza Boolean e senza Remesh a voxel.
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale
