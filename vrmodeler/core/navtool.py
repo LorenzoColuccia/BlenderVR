@@ -11,12 +11,13 @@ NO_TURN = (mathx.ORIGIN, mathx.IDENTITY_Q, 1.0)
 
 
 class NavigationTool:
-    def __init__(self, navigator, haptics=None, boost=1.0, scale_world=False, center=None):
+    def __init__(self, navigator, haptics=None, boost=1.0, scale_world=False, center=None, start=None):
         self.navigator = navigator
         self.haptics = haptics
         self.boost = boost
         self.scale_world = scale_world
         self.center = center or (lambda: mathx.ORIGIN)
+        self.start = start
         self.anchors = {}
         self.rots = {}
         self.axis = None
@@ -55,6 +56,8 @@ class NavigationTool:
 
     def go_home(self, side):
         if self.available():
+            if self.start is not None:
+                self.start.apply()
             self.navigator.set(self.home)
             self.anchors.clear()
             self.rots.clear()
@@ -99,6 +102,8 @@ class NavigationTool:
         current = self.navigator.get()
         if self.home is None:
             self.home = current
+            if self.start is not None:
+                self.start.apply()
         rest = self.handle(frame, events)
         current = self.navigator.get()
         delta = self.grab_delta(frame, current, dt)

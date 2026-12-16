@@ -2,8 +2,31 @@ import bpy
 
 from ..core import mathx
 
+BASE = ("base_pose_type", "base_pose_location", "base_pose_angle", "base_scale")
+
 
 class XrNavigator:
+    def __init__(self):
+        self.saved = None
+
+    def set_base(self, location, angle):
+        settings = bpy.context.window_manager.xr_session_settings
+        if self.saved is None:
+            self.saved = {name: getattr(settings, name) for name in BASE}
+            self.saved["base_pose_location"] = tuple(settings.base_pose_location)
+        settings.base_pose_type = "CUSTOM"
+        settings.base_pose_location = location
+        settings.base_pose_angle = angle
+        settings.base_scale = 1.0
+
+    def restore(self):
+        if self.saved is None:
+            return
+        settings = bpy.context.window_manager.xr_session_settings
+        for name, value in self.saved.items():
+            setattr(settings, name, value)
+        self.saved = None
+
     def state(self):
         context = bpy.context
         if not bpy.types.XrSessionState.is_running(context):

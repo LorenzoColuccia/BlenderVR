@@ -47,7 +47,14 @@ def on_nudge(menu, rest, item):
     prefs(menu).nudge(name, 1 if direction == "1" else -1)
 
 
-HANDLERS = {"scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
+def on_start(menu, rest, item):
+    name, _, direction = rest.partition(":")
+    prefs(menu).nudge_start(name, 1 if direction == "1" else -1)
+    menu.shortcuts.run("home", "right")
+
+
+HANDLERS = {"sv": on_start, "svgo": lambda menu, name, item: menu.shortcuts.run("home", "right"),
+            "scset": on_set, "scpick": on_pick, "sccancel": on_cancel,
             "screset": lambda menu, name, item: prefs(menu).reset(),
             "outline": on_outline, "showstatus": on_status, "showaxes": on_axes, "showhalo": on_halo,
             "plc": on_nudge,
@@ -63,4 +70,5 @@ def state(menu):
             "halo": shortcuts.prefs.mirror_halo,
             "choosing": menu.tools.choosing,
             "capture": shortcuts.capture, "assigned": shortcuts.assigned,
-            "placing": menu.tools.placing, "placement": dict(shortcuts.prefs.placement)}
+            "placing": menu.tools.placing, "placement": dict(shortcuts.prefs.placement),
+            "start": dict(shortcuts.prefs.start)}

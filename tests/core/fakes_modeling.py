@@ -9,6 +9,16 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
     def with_extras(self, state):
         return self.with_dyntopo(self.with_multires(self.with_paint(state)))
 
+    def set_origins(self, items):
+        self.origin_calls.append(list(items))
+        for name, point in items:
+            pose = self.objects[name]["pose"]
+            self.objects[name]["pose"] = (tuple(point), pose[1])
+        return bool(items) and self.origin_result
+
+    def depth(self, name):
+        return self.depths.get(name, 0)
+
     def place_shape(self, kind, sign, center, axes, size):
         self.placements.append((kind, sign, center, axes, size))
         return self.place_result
@@ -24,6 +34,9 @@ class FakeModelingMixin(FakeColorMixin, FakeMultiresMixin, FakeDyntopoMixin):
         self.mirror = None
         self.placements = []
         self.place_result = (True, None, 1)
+        self.origin_calls = []
+        self.origin_result = True
+        self.depths = {}
         self.knives = []
         self.knife_result = (True, None, 2)
         self.booleans = []

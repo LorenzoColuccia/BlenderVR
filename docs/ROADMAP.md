@@ -56,6 +56,7 @@ Pilotare `sculpt.brush_stroke` con punti 3D e pressione dal grilletto. Esito att
 - 0.37.0 (in prova): alone della forza che arriva al cerchio con la forza 1; l'anello si vede anche attraverso la geometria mentre scolpisci; due interruttori (assi sempre / alone della simmetria accesa); `docs/CHECKLIST.md`.
 - 0.38.0 (in prova): scheda Transform nella pagina Object: Move, Rotate, Scale come icone di Blender, asse Free/X/Y/Z, grilletto destro per trascinare, un solo passo di annullamento.
 - 0.39.0 (in prova): analogici liberi (tolti il volo e il giro a scatti); il grip nel vuoto con la destra sposta la scena e la rotazione del controller la gira attorno all'oggetto selezionato o all'origine, con una croce gialla sul centro.
+- 0.40.0 (in prova): la sessione VR parte sempre davanti all'origine del mondo in scala 1:1 (distanza e altezza regolabili in Settings > Start view); nella pagina Object il modo Origin del Transform e la scheda Origin (To Geometry, To World Origin).
 - Poi: inserimento numeri, menu radiali, piu' pagine delle Proprieta' (materiali, oggetto), opacita' e profondita' delle immagini dal visore.
 
 ## Fase 4: modellazione poligonale

@@ -54,13 +54,17 @@ class Commands:
         return result
 
 
+def parents_first(scene, items):
+    return sorted(items, key=lambda item: scene.depth(item[0]))
+
+
 def set_poses(scene, items):
-    for name, loc, rot in items:
+    for name, loc, rot in parents_first(scene, items):
         scene.set_pose(name, (tuple(loc), tuple(rot)))
 
 
 def set_transforms(scene, items):
-    for name, loc, rot, scale in items:
+    for name, loc, rot, scale in parents_first(scene, items):
         scene.set_transform(name, tuple(loc), tuple(rot), tuple(scale))
 
 

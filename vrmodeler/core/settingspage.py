@@ -1,4 +1,4 @@
-from . import file_actions, placement
+from . import file_actions, placement, start_view
 from .panel import ROW, cell
 from .shortcuts import ACTIONS, INPUTS, OUTLINES
 
@@ -41,6 +41,16 @@ def display(rows, settings):
                    on=settings["halo"])])
 
 
+def start_card(rows_, values):
+    rows_.card("Start view")
+    for name in start_view.NAMES:
+        rows_.row([cell("in:" + name, start_view.LABELS[name], "label", weight=2.0),
+                   cell(f"sv:{name}:-1", "-", weight=1.0),
+                   cell("val:" + name, start_view.text(values[name]), "label", weight=2.0),
+                   cell(f"sv:{name}:1", "+", weight=1.0)])
+    rows_.row([cell("svgo", "Go to the world origin", weight=3.0)])
+
+
 def rows(rows_, state):
     settings = state.get("settings")
     if not settings:
@@ -55,6 +65,7 @@ def rows(rows_, state):
         file_actions.card(rows_, state)
         shortcuts(rows_, settings)
         display(rows_, settings)
+        start_card(rows_, settings["start"])
         rows_.card("Panel")
         rows_.row([cell("plcopen", "Panel position", "panelhead")])
 

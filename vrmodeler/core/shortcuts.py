@@ -7,10 +7,11 @@ from . import (
     multires_actions,
     placement,
     stabilizer,
+    start_view,
 )
 from .files import SORTS
 from .quickmode import HOLD_ACTIONS, INVERT, SMOOTH
-from .toolstate import BRUSH, MODE_TOOLS, SHAPE, SHAPE_KINDS, SHAPE_SIGNS
+from .shortcut_tools import next_tool, shape_action
 
 BUTTONS = ("a", "b", "stick_click")
 INPUTS = (("right:a", "Right A"), ("right:b", "Right B"), ("left:a", "Left X"),
@@ -45,6 +46,7 @@ class Preferences:
         self.mirror_axes, self.mirror_halo = mirror_planes.stored(data)
         self.image_sort = data.get("image_sort") if data.get("image_sort") in SORTS else "name"
         self.placement = placement.clean(data.get("placement"))
+        self.start = start_view.clean(data.get("start_view"))
         self.stabilizer = stabilizer.clean(data.get("stabilizer"))
         self.lens = lens.clean(data.get("lens"))
         self.saver = save
@@ -52,7 +54,7 @@ class Preferences:
     def to_dict(self):
         return {"shortcuts": dict(self.shortcuts), "outline": self.outline, "status": self.status,
                 "mirror_axes": self.mirror_axes, "mirror_halo": self.mirror_halo,
-                "image_sort": self.image_sort, "placement": dict(self.placement),
+                "image_sort": self.image_sort, "placement": dict(self.placement), "start_view": dict(self.start),
                 "stabilizer": self.stabilizer, "lens": self.lens}
 
     def save(self):
@@ -72,27 +74,13 @@ class Preferences:
         placement.nudge(self.placement, name, direction)
         self.save()
 
+    def nudge_start(self, name, direction):
+        start_view.nudge(self.start, name, direction)
+        self.save()
+
     def reset_placement(self):
         self.placement = placement.clean(None)
         self.save()
-
-
-def next_tool(tools):
-    names = MODE_TOOLS.get(tools.mode, ())
-    if names:
-        tools.choose(names[(names.index(tools.tool) + 1) % len(names)]
-                     if tools.tool in names else names[0])
-
-
-def shape_action(tools, action):
-    if tools.mode != "SCULPT":
-        return
-    if action == "shape_tool":
-        tools.choose(BRUSH if tools.tool == SHAPE else SHAPE)
-    elif action == "shape_sign":
-        tools.sign = SHAPE_SIGNS[1 - SHAPE_SIGNS.index(tools.sign)]
-    else:
-        tools.shape = SHAPE_KINDS[1 - SHAPE_KINDS.index(tools.shape)]
 
 
 def change(session, action, label):

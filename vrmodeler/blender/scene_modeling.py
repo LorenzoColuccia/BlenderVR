@@ -8,6 +8,7 @@ from . import (
     knife_ops,
     mask_ops,
     object_ops,
+    origin_ops,
     paths,
     place_ops,
     shape_ops,
@@ -155,6 +156,12 @@ class ModelingScene:
 
     def object_op(self, name):
         return object_ops.object_op(name)
+
+    def set_origins(self, items):
+        return origin_ops.set_origins(items)
+
+    def depth(self, name):
+        return origin_ops.depth(name)
 
     def modifier_state(self):
         return self.mods.state()

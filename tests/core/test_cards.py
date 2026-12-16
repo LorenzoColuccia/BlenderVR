@@ -55,11 +55,11 @@ class CardTests(unittest.TestCase):
         self.assertEqual(titles(build("SCULPT", "Brushes")), ["Tool", "Brushes", "Remesh"])
         self.assertEqual(titles(build("SCULPT", "Mask")),
                          ["Brush", "Paint mask", "Change mask", "Use mask"])
-        self.assertEqual(titles(build("OBJECT", "Object")), ["Add Mesh", "Transform", "Object", "Boolean", "Array"])
+        self.assertEqual(titles(build("OBJECT", "Object")), ["Add Mesh", "Transform", "Origin", "Object", "Boolean", "Array"])
         self.assertEqual(titles(build("EDIT", "Mesh")), ["Select", "Tools", "Operations"])
         self.assertEqual(titles(build("OBJECT", "Images")), ["Places", "Files"])
         self.assertEqual(titles(build("OBJECT", "Settings")),
-                         ["File", "Controller shortcuts", "Display", "Panel"])
+                         ["File", "Controller shortcuts", "Display", "Start view", "Panel"])
         self.assertEqual(titles(build("OBJECT", "Look")), ["Look", "Lens"])
 
 

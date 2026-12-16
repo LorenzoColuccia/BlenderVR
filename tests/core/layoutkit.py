@@ -3,14 +3,15 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from vrmodeler.core import frame_layout, placement
+from vrmodeler.core import frame_layout, placement, start_view
 from vrmodeler.core.toolstate import MODE_TABS, UTILITIES
 
 FILES = {"folder": "C:\\", "page": 0, "pages": 1, "error": None, "can_up": False,
          "sort": "name", "places": [("Home", "")], "entries": []}
 SETTINGS = {"shortcuts": {}, "outline": "corners", "status": False, "axes": False, "halo": True,
             "choosing": None,
-            "capture": None, "assigned": None, "placing": False, "placement": placement.DEFAULTS}
+            "capture": None, "assigned": None, "placing": False, "placement": placement.DEFAULTS,
+            "start": start_view.DEFAULTS}
 SCULPT = {"mode": "SCULPT", "tool": "brush", "brush": "Draw", "radius": 0.04, "strength": 0.5,
           "direction": "ADD", "mirror": (False, False, False), "can_edit": True, "voxel": 0.005}
 
