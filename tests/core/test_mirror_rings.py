@@ -108,9 +108,10 @@ class MirrorInTheViewTests(unittest.TestCase):
         self.scene.mirror = None
         self.assertIsNone(self.view()["mirror"])
 
-    def test_it_does_not_need_the_planes_switch_and_the_ring_has_a_copy(self):
+    def test_the_ring_has_a_copy_whatever_the_planes_switches_say(self):
         self.scene.mirror = frame((True, False, False))
-        self.assertFalse(self.session.prefs.mirror_planes)
+        self.session.prefs.mirror_axes = False
+        self.session.prefs.mirror_halo = False
         view = self.view()
         self.assertEqual(view["mirror_planes"], [])
         self.assertEqual(view["mirror"], self.scene.mirror)
@@ -118,10 +119,21 @@ class MirrorInTheViewTests(unittest.TestCase):
         self.assertEqual([item.get("mirrored", False) for item in found], [False, True])
         self.assertEqual(found[1]["center"][0], -found[0]["center"][0])
 
-    def test_the_planes_still_follow_their_switch(self):
+    def test_the_planes_follow_their_two_switches(self):
         self.scene.mirror = frame((True, False, False))
-        self.session.prefs.mirror_planes = True
-        self.assertEqual(self.view()["mirror_planes"], [self.scene.mirror])
+        found = self.view()["mirror_planes"]
+        self.assertEqual(found, [dict(self.scene.mirror, fixed=False, halo=True)])
+        self.session.prefs.mirror_halo = False
+        self.assertEqual(self.view()["mirror_planes"], [])
+        self.session.prefs.mirror_axes = True
+        self.assertEqual(self.view()["mirror_planes"],
+                         [dict(self.scene.mirror, fixed=True, halo=False)])
+
+    def test_the_halo_alone_shows_nothing_while_no_symmetry_is_on(self):
+        self.scene.mirror = frame((False, False, False))
+        self.assertEqual(self.view()["mirror_planes"], [])
+        self.session.prefs.mirror_axes = True
+        self.assertEqual(len(self.view()["mirror_planes"]), 1)
 
 
 if __name__ == "__main__":

@@ -138,9 +138,10 @@ class Session:
         return [(state, self.scene.box(name)) for name, state in states.items()]
 
     def mirror_view(self, data):
-        wanted = self.prefs.mirror_planes
-        frame = self.scene.mirror_frame() if wanted or data["brushes"] else None
-        data["mirror_planes"] = [frame] if frame and wanted else []
+        fixed, halo = self.prefs.mirror_axes, self.prefs.mirror_halo
+        frame = self.scene.mirror_frame() if fixed or halo or data["brushes"] else None
+        shown = bool(frame) and (fixed or (halo and any(frame["on"])))
+        data["mirror_planes"] = [dict(frame, fixed=fixed, halo=halo)] if shown else []
         data["mirror"] = frame if frame and any(frame["on"]) else None
 
     def view(self):

@@ -1,5 +1,14 @@
 # Novita'
 
+## 0.37.0
+Correzioni dalle tue prove del 2026-12-05 sulle 0.33.0 e 0.34.0, e la checklist.
+
+- **Alone = forza.** Il raggio dell'alone e' la forza per il raggio dell'anello: con forza 1 il colore riempie tutto il cerchio fino all'anello (bordo morbido nel 30% esterno), con 0,5 arriva a meta' raggio, con 0,15 e' un punto. Prima la forza cambiava solo l'opacita' e l'alone arrivava sempre al bordo. Le copie dell'anello sul lato specchiato seguono la stessa regola, piu' tenui.
+- **L'anello non sparisce piu' sotto la geometria mentre scolpisci.** Causa (dedotta dal codice, e riprodotta con una superficie alzata a mano nel disegno di prova, non con un tratto vero in Blender): durante il tratto la mesh su cui e' disegnato l'anello non si ricostruisce (costerebbe troppo), quindi con un pennello che aggiunge materiale la superficie vera sale sopra l'anello e lo nasconde. Ora, con il pennello premuto, l'anello e' disegnato una seconda volta senza controllo di profondita': attraverso la geometria si vede solo la linea, piu' tenue (60%), senza l'alone. Finito il tratto la mesh si ricostruisce e l'anello torna normale. Solo con il pennello premuto: il costo in piu' e' un secondo passaggio degli anelli attivi.
+- **Piani della simmetria: due interruttori** in Settings > Display, al posto di uno: **Show mirror axes** (i tre piani e i tre assi, sempre, tenui; spento di serie) e **Light up the plane of an active symmetry** (l'alone del piano di ogni simmetria accesa; acceso di serie). Con tutti e due: piani tenui e quelli accesi evidenziati (come nella 0.34.0); solo assi: tre piani tenui uguali; solo alone: compaiono solo i piani delle simmetrie accese; tutti e due spenti: niente. Chi aveva acceso "Mirror planes" li trova tutti e due accesi.
+- **Checklist** in `docs/CHECKLIST.md`: le sette richieste con lo stato di ognuna, le tue correzioni, cosa aspetta una tua risposta o prova.
+- Non provato nel visore. Provato senza visore: nucleo (718 test, +8: piani con le due opzioni, interruttori in Settings con salvataggio, migrazione della vecchia impostazione, la vista che porta i due flag) e Blender 5.2.5 (477 test, +10, 32 sullo schermo; con il programma grafico software di Mesa: alone largo quanto la forza, a forza piena arriva all'anello e a mezza forza no, anello nascosto da geometria cresciuta se non premi e visibile ma piu' tenue se premi, senza alone; piani: solo alone senza il piano non acceso, solo assi tre piani uguali, niente se spenti). Immagini di `tools/render_ring.py` (casi nuovi: forza 0,5 e anello sepolto) e `tools/render_mirror.py` (assi, alone, nessuno) e del pannello guardate. **Non provato: il visore, la GPU e il Vulkan del PC.** Il programma grafico dell'anello ha un valore in piu' (Xray): costanti di spinta 168 byte (erano 164; sopra i 128 garantiti da Vulkan, nota di D42).
+
 ## 0.36.0
 Quarta delle sette cose chieste il 2026-12-05: le forme come icone, ancorate al controller, con Add e Subtract.
 

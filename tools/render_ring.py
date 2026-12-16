@@ -35,6 +35,10 @@ CASES = {
                  "strength": 0.8},
     "add_wide": {"center": (0.1, -0.28, 0.05), "radius": 0.2, "state": "ready", "sign": "add",
                  "strength": 0.5},
+    "add_half": {"center": (0.0, -0.3, 0.0), "radius": 0.12, "state": "ready", "sign": "add",
+                 "strength": 0.5},
+    "add_active": {"center": (0.0, -0.3, 0.0), "radius": 0.12, "state": "active", "sign": "add",
+                   "strength": 1.0},
 }
 
 
@@ -70,9 +74,10 @@ def make_sphere():
     return obj
 
 
-def draw_scene(obj):
+def draw_scene(obj, scale=1.0):
     positions, _, triangles = surface.mesh_arrays(obj)
     normals = positions / np.linalg.norm(positions, axis=1, keepdims=True)
+    positions = positions * np.float32(scale)
     light = np.array([-0.4, -0.7, 0.6], dtype=np.float32)
     shade = 0.25 + 0.6 * np.clip(normals @ light / np.linalg.norm(light), 0.0, 1.0)
     colors = np.repeat(shade[:, None], 3, axis=1)
@@ -91,7 +96,7 @@ def blade(state):
             "scale": 1.0}
 
 
-def pixels(obj, brush, cut=None, mirror=None):
+def pixels(obj, brush, cut=None, mirror=None, raised=0.0):
     offscreen = gpu.types.GPUOffScreen(WIDTH, HEIGHT)
     view = {"sculpt_target": obj.name, "blades": [blade(cut)] if cut else [],
             "brushes": [dict(brush, side="right", normal=(0.0, -1.0, 0.0))] if brush else [],
@@ -103,7 +108,7 @@ def pixels(obj, brush, cut=None, mirror=None):
         with gpu.matrix.push_pop(), gpu.matrix.push_pop_projection():
             gpu.matrix.load_projection_matrix(perspective(45.0, WIDTH / HEIGHT, 0.05, 10.0))
             gpu.matrix.load_matrix(look_at(EYE, Vector((0.0, 0.0, 0.0))))
-            draw_scene(obj)
+            draw_scene(obj, 1.0 + raised)
             surface.draw(view, "XR")
         buffer = fb.read_color(0, 0, WIDTH, HEIGHT, 4, 0, "UBYTE")
     offscreen.free()
@@ -111,9 +116,9 @@ def pixels(obj, brush, cut=None, mirror=None):
     return buffer
 
 
-def render(obj, name, folder, brush, cut=None, mirror=None):
+def render(obj, name, folder, brush, cut=None, mirror=None, raised=0.0):
     path = os.path.join(folder, f"ring_{name}.png")
-    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut, mirror)))
+    write_png(path, WIDTH, HEIGHT, list(pixels(obj, brush, cut, mirror, raised)))
     return path
 
 
@@ -126,6 +131,8 @@ def main():
         print(render(obj, name, folder, brush))
     for name, on in MIRRORS.items():
         print(render(obj, "mirror_" + name, folder, CASES["add_side"], mirror=axes_frame(on)))
+    for name in ("add", "add_active"):
+        print(render(obj, name + "_buried", folder, CASES[name], raised=0.06))
     print(render(obj, "cut_ready", folder, None, "ready"))
     print(render(obj, "cut_armed", folder, CASES["ready"], "armed"))
     print("failed:", surface.STATE["failed"] or "none", "| ring:", surface.RING["failed"] or "none")

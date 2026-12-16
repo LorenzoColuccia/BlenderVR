@@ -47,17 +47,50 @@ class RingOnScreen(unittest.TestCase):
         red, green, blue = self.centre("subtract")
         self.assertTrue(red > 20 and red > green + 20 and red > blue + 20, (red, green, blue))
 
-    def test_the_halo_grows_with_the_strength(self):
-        weak = self.centre("add_weak")
-        strong = self.centre("add")
-        self.assertGreater(strong[1] - strong[0], weak[1] - weak[0] + 10)
-        self.assertGreater(abs(weak).sum(), 0)
+    def tinted_width(self, name):
+        y, x = CENTRE
+        change = self.difference(name)[y, x - 120:x + 121]
+        return int(((change[:, 1] - change[:, 0]) > 25).sum())
 
-    def test_the_halo_is_at_the_centre_and_not_at_the_edge_of_the_disc(self):
+    def test_the_halo_is_as_wide_as_the_strength_and_full_strength_fills_the_circle(self):
+        weak, half, full = (self.tinted_width(n) for n in ("add_weak", "add_half", "add"))
+        self.assertTrue(20 < weak < 70, weak)
+        self.assertTrue(110 < half < 190, half)
+        self.assertGreaterEqual(full, 225)
+        self.assertLess(weak, half)
+        self.assertLess(half, full)
+
+    def test_at_full_strength_the_colour_reaches_the_ring_and_at_half_it_does_not(self):
+        y, x = CENTRE
+        full = self.difference("add")[y, x + 120]
+        half = self.difference("add_half")[y, x + 120]
+        self.assertGreater(full[1] - full[0], 25)
+        self.assertEqual(int(np.abs(half).sum()), 0)
+
+    def test_the_halo_is_see_through_so_the_surface_shows_under_it(self):
         change = np.abs(self.difference("add")).sum(axis=2)
         y, x = CENTRE
-        self.assertGreater(change[y, x], 40)
-        self.assertGreater(change[y, x], change[y, x + 100] + 20)
+        self.assertTrue(40 < change[y, x] < 300)
+
+    def buried(self, name):
+        plain = np.array(self.tool.pixels(self.obj, None, raised=0.06), dtype=np.int32)
+        drawn = np.array(self.tool.pixels(self.obj, self.tool.CASES[name], raised=0.06),
+                         dtype=np.int32)
+        return np.abs(drawn - plain).reshape(self.tool.HEIGHT, self.tool.WIDTH, 4)[::-1, :, :3]
+
+    def test_a_ready_ring_stays_hidden_under_geometry_that_has_grown_over_it(self):
+        self.assertEqual(int(self.buried("add").sum()), 0)
+
+    def test_an_active_ring_is_still_seen_through_geometry_that_has_grown_over_it(self):
+        change = self.buried("add_active").sum(axis=2)
+        self.assertGreater(int((change > 10).sum()), 3000)
+        clear = np.abs(self.difference("add_active")).sum(axis=2)
+        self.assertLess(int(change.max()), int(clear.max()))
+
+    def test_through_the_geometry_only_the_line_shows_and_not_the_halo(self):
+        change = self.buried("add_active").sum(axis=2)
+        y, x = CENTRE
+        self.assertEqual(int(change[y - 20:y + 20, x - 20:x + 20].sum()), 0)
 
     def mirror_pixels(self, name, mirror):
         brush = self.tool.CASES[name]
